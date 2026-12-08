@@ -480,8 +480,12 @@ body:has(.ws-dealer-page) .navbar {
     }
 }
 </style>
+{% if mode == 'login' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='dealer-login.css') }}">
+{% endif %}
 
-<div class="ws-dealer-topbar">
+
+<div class="ws-dealer-topbar{% if mode == 'login' %} ws-dealer-login-bar{% endif %}">
 
     <div class="ws-dealer-topbar-brand">
 
@@ -498,18 +502,24 @@ body:has(.ws-dealer-page) .navbar {
     <a
         class="ws-dealer-topbar-home"
         href="{{ url_for('home') }}">
-        ← Main Website
+        {% if mode == 'login' %}Back to WE-SELL{% else %}← Main Website{% endif %}
     </a>
 
 </div>
 
-<section class="ws-dealer-page">
+<section class="ws-dealer-page{% if mode == 'login' %} ws-dealer-login{% endif %}">
 
     <div class="ws-dealer-shell">
 
         <!-- LEFT SIDE -->
 
         <aside class="ws-dealer-left">
+            {% if mode == 'login' %}
+            <div class="ws-dealer-login-copy">
+                <h2>Connect with more buyers.</h2>
+                <p>Showcase your inventory and manage buyer inquiries.</p>
+            </div>
+            {% endif %}
 
             <div class="ws-dealer-brand">
 
@@ -578,7 +588,7 @@ body:has(.ws-dealer-page) .navbar {
         <div class="ws-dealer-right">
 
             <div class="ws-portal-tag">
-                DEALERSHIP PORTAL
+                {% if mode == 'login' %}Dealership Portal{% else %}DEALERSHIP PORTAL{% endif %}
             </div>
 
             {% if mode == 'register' %}
@@ -595,7 +605,7 @@ body:has(.ws-dealer-page) .navbar {
             {% else %}
 
                 <h2 class="ws-dealer-title">
-                    Welcome Back, Dealer!
+                    Sign in
                 </h2>
 
                 <p class="ws-dealer-subtitle">
@@ -607,7 +617,7 @@ body:has(.ws-dealer-page) .navbar {
 
             <form
                 method="POST"
-                action="{{ url_for('register') if mode == 'register' else url_for('login') }}">
+                action="{{ url_for('dealer_register') if mode == 'register' else url_for('login') }}">
 
                 <input
                     type="hidden"
@@ -615,6 +625,16 @@ body:has(.ws-dealer-page) .navbar {
                     value="{{ csrf }}">
 
                 {% if mode == 'register' %}
+
+
+                    <div class="ws-dealer-field">
+                        <label for="ws-dealership">Dealership name</label>
+                        <input id="ws-dealership" name="dealership" autocomplete="organization" maxlength="100" required>
+                    </div>
+                    <div class="ws-dealer-field">
+                        <label for="ws-city">City</label>
+                        <input id="ws-city" name="city" autocomplete="address-level2" maxlength="100" required>
+                    </div>
 
                 <div class="ws-dealer-field">
 
@@ -654,7 +674,7 @@ body:has(.ws-dealer-page) .navbar {
                 <div class="ws-dealer-field">
 
                     <label for="ws-email">
-                        Business Email Address
+                        {% if mode == 'login' %}Business email{% else %}Business Email Address{% endif %}
                     </label>
 
                     <input
@@ -705,7 +725,7 @@ body:has(.ws-dealer-page) .navbar {
                 <div class="ws-dealer-forgot">
 
                     <a href="{{ url_for('forgot_password') }}">
-                        Forgot Password?
+                        Forgot password?
                     </a>
 
                 </div>
@@ -722,7 +742,7 @@ body:has(.ws-dealer-page) .navbar {
 
                     {% else %}
 
-                        Sign In to Dealer Portal →
+                        Sign in
 
                     {% endif %}
 
@@ -731,7 +751,7 @@ body:has(.ws-dealer-page) .navbar {
             </form>
 
             <div class="ws-dealer-divider">
-                Or continue with
+                {% if mode == 'login' %}or{% else %}Or continue with{% endif %}
             </div>
 
             <!-- SOCIAL LOGIN OPTIONS -->
@@ -815,7 +835,7 @@ body:has(.ws-dealer-page) .navbar {
                 dealership account linked to the selected provider.
                 Connect your social accounts from your dealership
                 dashboard after signing in.
-                Apple sign-in is coming soon.
+                {% if mode != 'login' %}Apple sign-in is coming soon.{% endif %}
             </p>
 
             <div class="ws-dealer-switch">
@@ -830,11 +850,9 @@ body:has(.ws-dealer-page) .navbar {
 
                 {% else %}
 
-                    New dealership?
+                    New to WE-SELL?
 
-                    <a href="{{ url_for('register') }}">
-                        Register Your Dealership
-                    </a>
+                    <a href="{{ url_for('dealer_register') }}">Register your dealership</a>
 
                 {% endif %}
 

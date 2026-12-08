@@ -4,6 +4,50 @@
 {% block title %}Dealer Portal{% endblock %}
 
 {% block content %}
+<!-- WESELL_DEALER_SIDEBAR_UPDATE_V1 -->
+
+<style>
+.ws-more-tools-shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 66px)}
+.ws-more-tools-shell>.rail{position:sticky;top:0;align-self:start;height:100dvh;box-sizing:border-box;background:#102942;padding:24px 15px;display:flex;flex-direction:column;gap:28px;overflow:auto;color:white}
+.ws-more-tools-shell>.rail .brand{padding:0 12px}
+.ws-more-tools-shell>.rail .brand strong{font-size:25px;letter-spacing:-.055em;color:#ffcf49;display:block}
+.ws-more-tools-shell>.rail .brand span{font-size:13px;color:#cbdbe7}
+.ws-more-tools-shell>.rail nav{display:grid;gap:4px}
+.ws-more-tools-shell>.rail a{display:block;border-radius:9px;padding:10px 12px;color:#dbe7f0;text-decoration:none;font-weight:600}
+.ws-more-tools-shell>.rail a:hover{background:#284663}
+.ws-more-tools-shell>.rail a[aria-current]{background:#fae0a0;color:#19334b}
+.ws-more-tools-shell>.rail a:focus-visible{outline:3px solid #e3aa16;outline-offset:2px}
+.ws-more-tools-shell>.rail .account-nav{border-top:1px solid #38516a;padding-top:12px;margin-top:auto}
+.ws-more-tools-content{min-width:0;overflow-x:auto}
+@media(max-width:1000px){.ws-more-tools-shell{grid-template-columns:194px minmax(0,1fr)}}
+@media(max-width:700px){
+  .ws-more-tools-shell{display:block}
+  .ws-more-tools-shell>.rail{position:static;height:auto;padding:12px;gap:10px}
+  .ws-more-tools-shell>.rail nav{display:flex;flex-wrap:wrap;gap:2px}
+  .ws-more-tools-shell>.rail a{padding:6px 9px}
+}
+</style>
+<div class="ws-more-tools-shell">
+{% set tab = "manage" %}
+<aside class="rail">
+    <div class="brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
+    <nav aria-label="Dealership workspace">
+      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports')] %}
+        <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <nav class="account-nav" aria-label="Dealership account">
+      {% if not g.get('wesell_staff') %}
+        <small style="display:block;padding:4px 12px;color:#cbdbe7">Account</small>
+        <a href="{{ url_for('dealer_profile') }}">Dealership Settings</a>
+        <a href="{{ url_for('wesell_dealer_team') }}"{% if tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
+        <a href="{{ url_for('wesell_dealer_billing') }}"{% if tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
+        <a href="{{ url_for('dealer_dashboard', view='manage') }}" aria-current="page">More dealer tools</a>
+      {% endif %}
+    </nav>
+  </aside>
+<div class="ws-more-tools-content">
+
 
 <style>
     .ws-dealer-actions {
@@ -208,20 +252,7 @@
                 + Add Vehicle
             </a>
 
-            <form method="POST"
-                  action="{{ url_for('logout') }}"
-                  style="margin: 0;">
-
-                <input type="hidden"
-                       name="csrf"
-                       value="{{ csrf }}">
-
-                <button type="submit"
-                        class="ws-dealer-logout">
-                    Log Out
-                </button>
-
-            </form>
+            
 
         </div>
 
@@ -465,4 +496,7 @@
 
 </section>
 
+
+</div>
+</div>
 {% endblock %}

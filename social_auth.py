@@ -404,6 +404,7 @@ def valid_rental_account(conn, company_id):
         SELECT id
         FROM rental_companies
         WHERE id = ?
+          AND closed_at IS NULL
         """,
         (company_id,),
     ).fetchone()

@@ -1,0 +1,16 @@
+{% from "_ws_market_parts.html" import nav %}
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/seller.css') }}">
+
+<div class="wm-market wm-wrap wm-shop wm-seller">
+  {{ nav('sell') }}
+  <section class="wm-shop-hero wm-seller-hero" aria-labelledby="wm-seller-title">
+    <div class="wm-shop-intro">
+      <h1 id="wm-seller-title">Sell your car locally</h1>
+      <p>Tell us about your vehicle to request offers from participating buyers.</p>
+      <a class="wm-button wm-seller-start" href="#wm-seller-start">Get Started</a>
+    </div>
+    <img src="{{ url_for('static', filename='wesell-market/seller.webp') }}" alt="Two people talking beside a used car in a sunny public parking area" width="1200" height="800" fetchpriority="high">
+  </section>
+</div>

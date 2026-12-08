@@ -1,0 +1,67 @@
+<section id="explore-wesell" class="wm-explore wm-explore-refresh" aria-labelledby="wm-explore-title">
+  <h2 id="wm-explore-title">Explore WE-SELL</h2>
+  <div class="wm-explore-editorial">
+    <article class="wm-explore-card wm-featured">
+      <div class="wm-featured-media">
+        {% if featured_car and featured_car.image_url %}
+          <img src="{{ featured_car.image_url }}" alt="{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}" width="720" height="392" loading="lazy">
+        {% elif featured_car %}
+          <div class="wm-featured-no-photo">Listing photo unavailable</div>
+        {% else %}
+          <img src="{{ url_for('static', filename='wesell-market/home.webp') }}" alt="" width="720" height="392" loading="lazy">
+        {% endif %}
+        <h3>{{ 'Featured in ' ~ featured_zip if featured_zip else 'Featured Cars' }}</h3>
+      </div>
+      <div class="wm-featured-content">
+        {% if featured_car %}
+          <h4>{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }} {{ featured_car.trim or '' }}</h4>
+          <p class="wm-featured-price">${{ '{:,}'.format(featured_car.price) }}</p>
+          <p>{{ featured_car.city or featured_car.dealer_name }} · {{ '{:,}'.format(featured_car.mileage) }} miles</p>
+          <a class="wm-featured-action" href="{{ url_for('vehicle', vid=featured_car.id) }}">View Vehicle <span aria-hidden="true">→</span></a>
+        {% else %}
+          <h4>What to Check Before Buying a Used Car</h4>
+          {% if featured_message %}<p role="status">{{ featured_message }}</p>{% endif %}
+          <a class="wm-featured-action" href="{{ url_for('wesell_used_car_guide') }}">Read the Guide <span aria-hidden="true">→</span></a>
+        {% endif %}
+        <form class="wm-featured-zip" action="{{ url_for('home', _anchor='explore-wesell') }}" method="get">
+          <label for="wm-feature-zip">Find cars by ZIP code</label>
+          <div>
+            <input id="wm-feature-zip" name="feature_zip" value="{{ featured_zip }}" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="ZIP code" required>
+            <button type="submit">Find Cars</button>
+          </div>
+        </form>
+        {% if featured_zip %}<a class="wm-featured-note" href="{{ url_for('wesell_market_dealerships', zip=featured_zip) }}">Search within 50 miles <span aria-hidden="true">→</span></a>{% endif %}
+      </div>
+    </article>
+
+    <article class="wm-explore-card wm-editorial-card">
+      <h3>Car News &amp; Guides</h3>
+      <img src="{{ url_for('static', filename='wesell-market/used-car-guide.webp') }}" alt="A shopper looking at a used car’s front tire" width="640" height="420" loading="lazy">
+      {% if featured_car %}
+        <h4>What to Check Before Buying a Used Car</h4>
+        <a href="{{ url_for('wesell_used_car_guide') }}">Read the Guide <span aria-hidden="true">→</span></a>
+      {% else %}
+        <h4>New Models, First Drives &amp; Reviews</h4>
+      {% endif %}
+      <ul class="wm-news-links">
+        <li><a href="https://www.caranddriver.com/news/">Car and Driver <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.roadandtrack.com/news/">Road &amp; Track <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </article>
+
+    <article class="wm-explore-card wm-editorial-card">
+      <h3>Guess the Car</h3>
+      <img src="{{ url_for('static', filename='wesell-market/guess-the-car.webp') }}" alt="Illustration of a red 1960s coupe with a round headlight, chrome trim, and a slim grille" width="640" height="420" loading="lazy">
+      <p>Can you identify this classic from its headlight and grille?</p>
+      <details>
+        <summary>Reveal the Answer</summary>
+        <p>A first-generation Ford Mustang. This illustration depicts a 1965 coupe.</p>
+      </details>
+    </article>
+  </div>
+
+  <aside class="wm-ad-strip" aria-labelledby="wm-ad-strip-title">
+    <h3 id="wm-ad-strip-title">Advertise on WE-SELL</h3>
+    <a class="wm-featured-action" href="/support">Ask About Advertising <span aria-hidden="true">→</span></a>
+  </aside>
+</section>

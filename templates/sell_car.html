@@ -13,7 +13,7 @@
   background:
     linear-gradient(90deg, rgba(4,22,43,.95) 0%,
       rgba(4,22,43,.86) 45%, rgba(4,22,43,.4) 100%),
-    url("{{ url_for('static', filename='Luxury SUV Sunset Skyline Reflections.png') }}");
+    url("{{ url_for('static', filename='california_coast_suv.png') }}");
   background-size: cover;
   background-position: center;
   padding: 65px 24px 80px;
@@ -212,30 +212,304 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* WESELL SELL PAGE NAVIGATION */
+
+.sc-switch-bar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1180px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.12);
+  overflow: hidden;
+}
+
+.sc-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 8px 10px;
+  border-bottom: 4px solid transparent;
+  color: #102b46 !important;
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none !important;
+  transition: background .2s ease;
+}
+
+.sc-switch svg {
+  width: 42px;
+  height: 34px;
+}
+
+.sc-switch:hover,
+.sc-switch-active {
+  background: #fff8df;
+  border-bottom-color: #ffc107;
+}
+
+.sc-switch:focus-visible {
+  outline: 2px solid #102b46;
+  outline-offset: -4px;
+}
+
+.sc-hero {
+  padding-top: 30px;
+}
+
+.sc-form-card {
+  margin: 0 auto;
+}
+
+@media(max-width:700px) {
+  .sc-switch {
+    font-size: 12px;
+    padding: 10px 4px;
+  }
+
+  .sc-switch svg {
+    width: 34px;
+    height: 28px;
+  }
+
+  .sc-hero {
+    padding-top: 22px;
+  }
+}
+
+
+/* WESELL_APPROVED_SELL_LAYOUT */
+
+.sc-page {
+    background: #ffffff;
+}
+
+.sc-hero {
+    padding: 75px 24px 85px;
+    min-height: 460px;
+    box-sizing: border-box;
+    background-image:
+      linear-gradient(90deg,
+        rgba(4,22,43,.72),
+        rgba(4,22,43,.12)),
+      url("{{ url_for('static', filename='california_coast_suv.png') }}");
+    background-position: center;
+    background-size: cover;
+}
+
+.sc-hero h1 {
+    font-size: clamp(32px, 4.2vw, 58px);
+    margin: 0 0 18px;
+    max-width: 780px;
+}
+
+.sc-intro {
+    max-width: 520px;
+    margin-bottom: 0;
+    font-size: 20px;
+}
+
+.sc-switch-bar {
+    position: relative;
+    top: auto;
+    z-index: 10;
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    margin: -132px auto 0;
+    padding: 10px 24px 16px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(15,35,55,.13);
+}
+
+.sc-switch {
+    flex-direction: row;
+    gap: 14px;
+    min-height: 74px;
+    padding: 15px 8px;
+    box-sizing: border-box;
+    font-size: 17px;
+    border-bottom: 3px solid #e8edf3;
+    background: #ffffff;
+}
+
+.sc-switch svg {
+    width: 34px;
+    height: 30px;
+}
+
+.sc-switch-active,
+.sc-switch:hover {
+    background: #ffffff;
+    border-bottom-color: #ffc400;
+}
+
+.sc-form-section {
+    padding: 24px 24px 60px;
+    background: #ffffff;
+}
+
+.sc-form-card {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid #dce4ed;
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgba(15,35,55,.08);
+}
+
+.sc-form-grid {
+    gap: 24px 16px;
+}
+
+@media(max-width:700px) {
+    .sc-hero {
+        padding: 30px 20px 70px;
+    }
+
+    .sc-switch-bar {
+        width: calc(100% - 24px);
+        padding: 6px 10px 12px;
+        border-radius: 16px;
+    }
+
+    .sc-switch {
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .sc-form-section {
+        padding: 20px 12px 40px;
+    }
+
+    .sc-form-card {
+        padding: 20px;
+    }
+}
+
+
+/* SELL PAGE ALIGNMENT */
+@media (min-width: 701px) {
+    .sc-hero {
+        min-height: 460px;
+    }
+
+    .sc-switch-bar {
+        margin: -132px auto 0;
+        padding: 0;
+        border: 0;
+        border-radius: 18px;
+        box-shadow: none;
+    }
+
+    .sc-switch {
+        min-height: 82px;
+        padding: 16px 8px;
+        border-bottom: 3px solid transparent;
+    }
+
+    .sc-switch-active {
+        background: #f5f7fa;
+        border-bottom-color: #ffc400;
+    }
+
+    .sc-form-section {
+        padding: 20px 24px 60px;
+        background: transparent;
+    }
+
+    .sc-form-section .sc-container {
+        max-width: 1280px;
+    }
+
+    .sc-form-card {
+        max-width: 1280px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+}
+
 </style>
 
 <div class="sc-page">
+  
 
-  <section class="sc-hero">
+
+  
+  {# WESELL_SELLER_SPLIT_V1 #}
+{% include '_ws_market_seller_hero.html' %}
+<section class="sc-hero" data-wm-seller-previous>
     <div class="sc-container">
-
-      <div class="sc-label">
-        SELL SMARTER WITH WE-SELL
-      </div>
-
-      <h1>
-        WE-SELL Your Car for You<br>
-        for a <span>Great Price.</span>
-      </h1>
-
+      <h1>Your <span>Next Car</span> Starts Here.</h1>
       <p class="sc-intro">
-        Get competitive offers from trusted buyers through WE-SELL.
-        Compare offers, avoid negotiating with multiple buyers,
-        and sell your car at the price you choose—without the
-        hassle of private listings.
+        Buy it, Rent it, Sell it. WE-SELL connects you.
       </p>
+    </div>
+  </section>
 
-      <div class="sc-form-card">
+  <style>
+@media (min-width: 901px) {
+    [data-ws-seller-tab-position], [data-ws-seller-form-position] { translate: 0 -20px; }
+}
+</style>
+<div class="sc-switch-bar" aria-label="Marketplace navigation" data-ws-seller-tab-position data-wm-seller-previous>
+
+    <a class="sc-switch" href="{{ url_for('home') }}#ws-rent">
+      <svg viewBox="0 0 64 48" aria-hidden="true">
+          <path d="M15 22L23 7H41L49 22" fill="#dbeaf5" stroke="#102b46" stroke-width="4"/>
+          <rect x="8" y="21" width="48" height="20" rx="8" fill="#ffc400" stroke="#102b46" stroke-width="3"/>
+          <rect x="12" y="35" width="8" height="11" rx="3" fill="#102b46"/>
+          <rect x="44" y="35" width="8" height="11" rx="3" fill="#102b46"/>
+          <rect x="13" y="26" width="10" height="6" rx="3" fill="white"/>
+          <rect x="41" y="26" width="10" height="6" rx="3" fill="white"/>
+        </svg>
+      <span>Rent a Car</span>
+    </a>
+
+    <a class="sc-switch" href="{{ url_for('home') }}#ws-buy">
+      <svg viewBox="0 0 64 48" aria-hidden="true">
+          <path d="M5 26L17 19L28 7H43L56 23L61 28V39H5Z"
+                fill="#24577b" stroke="#102b46" stroke-width="3"/>
+          <path d="M22 20L30 11H41L49 20Z" fill="#dbeaf5"/>
+          <circle cx="17" cy="37" r="8" fill="#102b46"/>
+          <circle cx="49" cy="37" r="8" fill="#102b46"/>
+          <circle cx="17" cy="37" r="4" fill="#dbeaf5"/>
+          <circle cx="49" cy="37" r="4" fill="#dbeaf5"/>
+          <rect x="53" y="25" width="7" height="5" fill="#ffc400"/>
+        </svg>
+      <span>Buy a Car</span>
+    </a>
+
+    <a class="sc-switch sc-switch-active"
+       href="{{ url_for('sell_car') }}"
+       aria-current="page">
+      <svg viewBox="0 0 64 48" aria-hidden="true">
+          <path d="M9 25L33 3H56V25L32 46Z"
+                fill="#ffc400" stroke="#102b46" stroke-width="3"/>
+          <circle cx="47" cy="12" r="4" fill="white" stroke="#102b46" stroke-width="2"/>
+          <text x="29" y="32" text-anchor="middle"
+                font-size="25" font-weight="900" fill="#102b46">$</text>
+        </svg>
+      <span>Sell Your Car</span>
+    </a>
+
+  </div>
+
+  <section class="sc-form-section">
+    <div class="sc-container">
+      <div class="sc-form-card" data-ws-seller-form-position data-wm-seller-standalone data-wm-seller-panel>
+<span id="wm-seller-start"></span>
+
 
         <h2>Tell Us About Your Car</h2>
 
@@ -415,4 +689,36 @@ function handleSellPreview(event) {
 }
 </script>
 
+
+<style>
+.sc-intro {
+    font-size: 20px !important;
+}
+@media (min-width: 1000px) {
+    h1:has(+ .sc-intro) {
+        max-width: none !important;
+        width: max-content !important;
+        white-space: nowrap !important;
+        font-size: clamp(36px, 3.5vw, 58px) !important;
+    }
+}
+</style>
+
+<style>
+.sc-switch-bar {
+    position: relative;
+    top: -8px;
+    margin-bottom: -8px !important;
+}
+</style>
+
+<style>
+@media (min-width: 992px) {
+    .sc-hero h1,
+    .sc-hero .sc-intro {
+        position: relative;
+        left: -28px !important;
+    }
+}
+</style>
 {% endblock %}

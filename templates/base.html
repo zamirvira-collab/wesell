@@ -396,14 +396,490 @@
         display: none;
       }
     }
-  </style>
+  
+    /* WESELL_MAIN_NAV_V1 */
+
+    .nav nav > a.ws-main-switch {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 92px;
+      padding: 3px 8px 8px;
+      border-bottom: 3px solid transparent;
+      font-size: 14px;
+      font-weight: 800;
+      box-sizing: border-box;
+    }
+
+    .ws-main-switch svg {
+      width: 46px;
+      height: 35px;
+      overflow: visible;
+    }
+
+    .nav nav > a.ws-main-switch.ws-active,
+    .nav nav > a.ws-main-switch:hover {
+      color: #ffc229 !important;
+      border-bottom-color: #ffc229;
+    }
+
+    .nav nav a.ws-saved-nav {
+      border-left: 1px solid #52677c;
+      padding-left: 22px;
+    }
+
+    @media (max-width: 850px) {
+      .nav nav > a.ws-main-switch {
+        min-width: 80px;
+        font-size: 12px;
+      }
+
+      .ws-main-switch svg {
+        width: 36px;
+        height: 28px;
+      }
+
+      .nav nav a.ws-saved-nav {
+        border-left: 0;
+        padding-left: 0;
+      }
+    }
+
+
+.nav {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+.nav nav {
+    margin-left: auto !important;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.nav nav > a {
+    color: #102b46 !important;
+    font-size: 14px;
+    font-weight: 600;
+}
+.ws-account-menu {
+    position: relative;
+}
+.ws-account-menu summary {
+    background: #1456b8;
+    color: white;
+    padding: 10px 17px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.ws-account-dropdown {
+    position: absolute;
+    right: 0;
+    top: 45px;
+    background: white;
+    min-width: 180px;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px #0002;
+    z-index: 9999;
+}
+.ws-account-dropdown a {
+    display: block;
+    padding: 12px;
+    color: #102b46 !important;
+}
+
+/* WESELL_FINAL_HEADER_V3 */
+
+.nav {
+    background: #ffffff !important;
+    min-height: 88px;
+    padding: 12px max(28px, calc((100% - 1400px)/2));
+    border-bottom: 1px solid #e8edf3 !important;
+}
+
+.nav .brand {
+    padding: 0;
+    margin-right: auto;
+}
+
+.nav nav {
+    flex: 0 1 auto;
+    margin-left: auto !important;
+    justify-content: flex-end;
+    gap: 25px;
+}
+
+.nav nav > a,
+.nav nav > a.ws-active {
+    color: #10233e !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ws-nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ws-nav-icon {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.nav nav a.ws-saved-nav {
+    border-left: 0;
+    padding-left: 0;
+}
+
+.ws-heart-icon {
+    display: inline-flex;
+    color: #ffbf00;
+}
+
+.ws-business-menu {
+    margin-left: 0;
+    padding-left: 20px;
+    border-left: 1px solid #e0e6ee;
+}
+
+.nav .ws-business-button,
+.nav .ws-business-button:hover {
+    background: transparent !important;
+    color: #10233e !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 8px 0;
+    min-height: 36px;
+    font-size: 14px;
+    font-weight: 700;
+    transform: none;
+}
+
+.ws-account-menu summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg,#0864ad,#004580);
+    color: white !important;
+    border-radius: 15px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,65,120,.20);
+}
+
+.ws-account-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.ws-account-menu summary .ws-nav-icon {
+    width: 19px;
+    height: 19px;
+}
+
+.ws-account-dropdown {
+    top: calc(100% + 10px);
+    border: 1px solid #e5eaf0;
+}
+
+.ws-account-dropdown a:hover {
+    background: #f0f5fa;
+    border-radius: 8px;
+}
+
+.nav button:focus-visible,
+.nav summary:focus-visible,
+.nav a:focus-visible {
+    outline: 2px solid #00549e;
+    outline-offset: 3px;
+}
+
+@media (max-width: 1200px) {
+    .nav nav {
+        gap: 15px;
+    }
+    .nav nav > a {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 850px) {
+    .nav {
+        padding: 15px;
+    }
+    .nav .brand {
+        margin: 0 auto;
+    }
+    .nav nav {
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0 !important;
+    }
+    .ws-business-menu {
+        border-left: 0;
+        padding-left: 0;
+    }
+}
+
+</style>
+
+<style>
+/* WESELL_PREMIUM_FOOTER_V1 */
+
+footer.ws-premium-footer {
+  display: block !important;
+  background: #ffffff !important;
+  color: #102b46 !important;
+  border-top: 1px solid #e3e9ef;
+  padding: 48px 30px 22px !important;
+  margin-top: 60px;
+  text-align: left;
+}
+
+.ws-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.ws-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid #e3e9ef;
+}
+
+.ws-footer-logo {
+  width: 180px;
+  height: auto;
+}
+
+.ws-footer-top p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
+.ws-premium-footer .ws-footer-help {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f3f7fb;
+  padding: 16px 24px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #102b46 !important;
+}
+
+.ws-footer-help span {
+  font-size: 13px;
+  color: #1555a0;
+}
+
+.ws-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 35px;
+  padding: 34px 0;
+}
+
+.ws-footer-grid h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #102b46;
+  margin: 0 0 18px;
+}
+
+.ws-premium-footer .ws-footer-grid a {
+  display: block;
+  color: #526477 !important;
+  font-size: 14px;
+  text-decoration: none;
+  margin-bottom: 13px;
+}
+
+.ws-premium-footer .ws-footer-grid a:hover {
+  color: #1555a0 !important;
+  text-decoration: underline;
+}
+
+.ws-footer-accent {
+  width: 48px;
+  height: 3px;
+  background: #ffc400;
+  border-radius: 4px;
+  margin-bottom: 18px;
+}
+
+.ws-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-top: 1px solid #e3e9ef;
+  padding-top: 20px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+@media (max-width: 800px) {
+  .ws-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .ws-footer-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ws-footer-grid {
+    gap: 20px;
+  }
+}
+</style>
+
+
+<style>
+.ws-premium-footer .ws-business-menu {
+    display: inline-flex;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    max-width: 100%;
+}
+
+.ws-premium-footer .ws-business-button,
+.ws-premium-footer .ws-business-button:hover {
+    background: #ffffff;
+    color: #102b46;
+    border: 1px solid #d5dee8;
+    border-radius: 8px;
+    padding: 10px 15px;
+    min-height: 38px;
+    font-size: 14px;
+    box-shadow: none;
+    transform: none;
+}
+
+.ws-premium-footer .ws-business-button:focus-visible {
+    outline: 2px solid #00549e;
+}
+
+.ws-premium-footer .ws-business-dropdown {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 12px);
+    left: 0;
+    right: auto;
+    width: 335px;
+    max-width: calc(100vw - 60px);
+    box-sizing: border-box;
+    max-height: 65vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 35px rgba(0,0,0,.15);
+}
+
+.ws-premium-footer .ws-business-dropdown::before {
+    display: none;
+}
+
+.ws-premium-footer .ws-business-dropdown a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin: 0;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+.ws-premium-footer .ws-business-dropdown a:hover {
+    background: #f3f7fb;
+    text-decoration: none;
+}
+
+@media (max-width: 800px) {
+    .ws-premium-footer .ws-business-dropdown {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 20px;
+        width: auto;
+        max-width: none;
+    }
+}
+</style>
+
+<!-- WESELL_ORANGE_PUBLIC_BRAND --><style>img[src*="wesell-brand-orange.png"]{object-fit:contain}</style>
+<style id="wesell-header-logo-size">
+img[data-wesell-header-logo="true"][src] {
+  display: block;
+  width: auto !important;
+  height: 64px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  img[data-wesell-header-logo="true"][src] { height: 48px !important; }
+}
+</style>
 </head>
 
 <body>
 
   <!-- WE-SELL HEADER -->
 
-  <header class="nav">
+  
+{% if (request.endpoint == 'company_marketplace' or (request.path == '/rentals' and request.args.get('from_portal') == '1')) and session.get('rental_company_id') %}
+<header style="background:#071d36;padding:20px 30px;display:flex;align-items:center;justify-content:space-between;gap:15px;">
+    <strong style="color:#ffc400;font-size:24px;">WE-SELL Rental Marketplace</strong>
+    <a href="/rental-company/dashboard"
+       style="color:white;border:1px solid #8294a8;padding:10px 16px;border-radius:8px;text-decoration:none;">
+        &larr; Back to Rental Portal
+    </a>
+</header>
+{% else %}
+<!-- WESELL_DEALER_NAVIGATION_V1 -->
+{% if (wesell_show_dealer_header|default(false)) or (wesell_dealer_vehicle_preview_id|default(none) and v is defined and v.dealer_id == wesell_dealer_vehicle_preview_id) %}
+<style>
+.ws-dealer-return-header{background:#fff;border-bottom:1px solid #dce5ed;color:#102942}
+.ws-dealer-return-inner{max-width:1450px;min-height:66px;margin:auto;padding:10px clamp(16px,4vw,50px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ws-dealer-return-brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ws-dealer-return-brand strong{font-size:21px;letter-spacing:-.05em}
+.ws-dealer-return-brand span{font-size:13px;color:#516477}
+.ws-dealer-return-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ws-dealer-return-actions form{margin:0}
+.ws-dealer-return-actions a,.ws-dealer-return-actions button{display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid #c9d8e5;border-radius:8px;padding:8px 12px;background:#fff;color:#102942;text-decoration:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ws-dealer-return-actions a:hover,.ws-dealer-return-actions button:hover{background:#eef5fa}
+.ws-dealer-return-actions a:focus-visible,.ws-dealer-return-actions button:focus-visible{outline:3px solid #e3aa16;outline-offset:3px}
+</style>
+<header class="ws-dealer-return-header" aria-label="WE-SELL Dealership Portal">
+  <div class="ws-dealer-return-inner">
+    <div class="ws-dealer-return-brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
+    <div class="ws-dealer-return-actions">
+      <a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Back to Dealer Overview</a>
+      
+    </div>
+  </div>
+</header>
+{% else %}
+<header class="nav">
 
     <!-- ORIGINAL WE-SELL LOGO -->
 
@@ -411,8 +887,8 @@
        href="{{ url_for('home') }}"
        aria-label="WE-SELL Home">
 
-      <img
-        src="{{ url_for('static', filename='WE-SELL connected arrow logo.png') }}"
+      <img data-wesell-header-logo="true"
+        src="{{ url_for('static', filename='wesell-brand-orange.png') }}"
         alt="WE-SELL Logo">
 
     </a>
@@ -421,49 +897,14 @@
 
     <nav aria-label="Main navigation">
 
-      <!-- FIND CARS -->
+      
+      
 
-      <a
-        href="{{ url_for('home') }}"
-        class="{% if request.endpoint == 'home' %}ws-active{% endif %}"
-        {% if request.endpoint == 'home' %}
-          aria-current="page"
-        {% endif %}
-      >
-        Find Cars
-      </a>
-
-      <!-- RENT A CAR -->
-
-      <a
-        href="{{ url_for('rentals') }}"
-        class="{% if request.endpoint == 'rentals' %}ws-active{% endif %}"
-        {% if request.endpoint == 'rentals' %}
-          aria-current="page"
-        {% endif %}
-      >
-        Rent a Car
-      </a>
-
-      <!-- DEALERSHIPS -->
-
-      <a
-        href="{{ url_for('dealer_directory') }}"
-        class="{% if request.endpoint in ['dealer_directory', 'dealer_inventory'] %}ws-active{% endif %}"
-      >
-        Dealerships
-      </a>
-
-      <!-- HOW IT WORKS -->
-
-      <a
-        href="{{ url_for('how_it_works') }}"
-        class="{% if request.endpoint == 'how_it_works' %}ws-active{% endif %}"
-      >
-        How It Works
-      </a>
-
-      <!-- CUSTOMER DASHBOARD -->
+<!-- WESELL_FINAL_HEADER_V3 -->
+<a href="{{ url_for('home') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg> Find a Car</a>
+<a href="{{ url_for('how_it_works') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg> How It Works</a>
+<a href="{{ url_for('how_it_works') }}#support" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
+<!-- CUSTOMER DASHBOARD -->
 
       {% if me %}
 
@@ -483,10 +924,7 @@
         class="ws-saved-nav {% if request.endpoint == 'saved_cars' %}ws-active{% endif %}"
       >
 
-        <span class="ws-heart-icon"
-              aria-hidden="true">
-          ♡
-        </span>
+        <span class="ws-heart-icon"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-9.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
 
         <span>Saved Cars</span>
 
@@ -500,7 +938,109 @@
 
       </a>
 
-      <!-- BUSINESS PORTAL -->
+      {% if not me %}
+<details class="ws-account-menu">
+  <summary><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/></svg><span>Sign In / Sign Up</span><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+  <div class="ws-account-dropdown">
+    <a href="{{ url_for("customer_login") }}">Sign In</a>
+    <a href="{{ url_for("customer_register") }}">Create Account</a>
+  </div>
+</details>
+{% endif %}
+
+</nav>
+
+  </header>
+{% endif %}
+
+{% endif %}
+
+  <!-- FLASH MESSAGES -->
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+      <div class="flashwrap">
+
+        {% for category, message in messages %}
+
+          <div class="flash {{ category }}">
+            {{ message }}
+          </div>
+
+        {% endfor %}
+
+      </div>
+
+    {% endif %}
+
+  {% endwith %}
+
+  <!-- MAIN PAGE CONTENT -->
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+
+  {% if not ((request.endpoint == 'company_marketplace' or (request.path == '/rentals' and request.args.get('from_portal') == '1')) and session.get('rental_company_id')) %}
+
+<footer class="ws-premium-footer">
+  <div class="ws-footer-inner">
+
+    <div class="ws-footer-top">
+      <div>
+        <a href="{{ url_for('home') }}">
+          <img class="ws-footer-logo"
+               src="{{ url_for('static', filename='wesell-brand-orange.png') }}"
+               alt="WE-SELL">
+        </a>
+        <p>Your next car starts here.</p>
+      </div>
+
+      <a class="ws-footer-help"
+         href="{{ url_for('how_it_works') }}">
+        <strong>Need assistance?</strong>
+        <span>Learn how WE-SELL works &rarr;</span>
+      </a>
+    </div>
+
+    <div class="ws-footer-grid">
+
+      <section>
+        <h4>WE-SELL</h4>
+          <a href="{{ url_for('wesell_about_us') }}">About Us</a>
+{# WESELL_HOMEPAGE_POLICY_LINK #}{# WESELL_SHARED_POLICY_LINK #}<!-- WESELL_GENERAL_POLICIES_FOOTER_V2 -->
+{% if wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.index') }}">{% if (wesell_footer_policy_preview|default(false)) %}Terms and Policies{% else %}Terms and Conditions{% endif %}</a>
+<!-- WESELL_POLICY_GROUPS -->
+{% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='rental-terms') }}">Rental Terms and Conditions</a>{% endif %}
+{% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='dealership-terms') }}">Dealership Terms and Conditions</a>{% endif %}
+{% endif %}
+          {% if not ((wesell_footer_policy_preview|default(false))) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='privacy') }}"{% else %} aria-disabled="true"{% endif %}>Privacy Policy</a>{% endif %}
+          {% if not ((wesell_footer_policy_preview|default(false))) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='cookies') }}"{% else %} aria-disabled="true"{% endif %}>Cookie Policy</a>{% endif %}
+          {% if not wesell_footer_policy_preview|default(false) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='terms') }}"{% else %} aria-disabled="true"{% endif %}>Terms of Use</a>{% endif %}
+          <a href="{{ url_for('wesell_support') }}">Support</a>
+          <a href="{{ url_for('wesell_feedback') }}">Feedback</a>
+          
+      </section>
+
+      <section>
+        <h4>Discover</h4>
+        <a href="{{ url_for('rentals') }}">Rental Cars</a>
+        <a href="{{ url_for('home') }}#ws-buy">New &amp; Used Cars</a>
+        <a href="{{ url_for('sell_car') }}">Sell Your Car</a>
+        <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
+        <a href="{{ url_for('how_it_works') }}">How It Works</a>
+      </section>
+
+      <section>
+        <h4>Business Solutions</h4>
+        <a href="{{ url_for('rental_portal.login') }}">Rental Partners</a>
+        <a href="{{ url_for('dealers_page') }}">Dealership Partners</a>
+      
+<!-- BUSINESS PORTAL -->
 
       <div class="ws-business-menu">
 
@@ -513,16 +1053,9 @@
           aria-controls="ws-business-dropdown"
         >
 
-          <svg class="ws-business-icon"
-               viewBox="0 0 24 24"
-               aria-hidden="true">
-            <rect x="3" y="7" width="18" height="14" rx="2"></rect>
-            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            <path d="M3 12h18"></path>
-            <path d="M10 12v2h4v-2"></path>
-          </svg>
+          
 
-          <span>Business Portal</span>
+          <span>For Businesses</span>
 
           <svg class="ws-business-icon ws-business-chevron"
                viewBox="0 0 24 24"
@@ -656,84 +1189,32 @@
         </div>
 
       </div>
+</section>
 
-    </nav>
-
-  </header>
-
-  <!-- FLASH MESSAGES -->
-
-  {% with messages = get_flashed_messages(with_categories=true) %}
-
-    {% if messages %}
-
-      <div class="flashwrap">
-
-        {% for category, message in messages %}
-
-          <div class="flash {{ category }}">
-            {{ message }}
-          </div>
-
-        {% endfor %}
-
-      </div>
-
-    {% endif %}
-
-  {% endwith %}
-
-  <!-- MAIN PAGE CONTENT -->
-
-  <main>
-    {% block content %}{% endblock %}
-  </main>
-
-  <!-- FOOTER -->
-
-  <footer>
-
-    <div>
-
-      <b>WE-SELL</b>
-
-      <p>
-        Connecting buyers with the right dealership.
-      </p>
+      <section>
+        <h4>Your Account</h4>
+        {% if me %}
+          <a href="{{ url_for('dashboard') }}">My Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('customer_login') }}">Sign In</a>
+          <a href="{{ url_for('customer_register') }}">Create an Account</a>
+        {% endif %}
+        <a href="{{ url_for('saved_cars') }}">Saved Cars</a>
+      </section>
 
     </div>
 
-    <div>
+    <div class="ws-footer-accent"></div>
 
-      <a href="{{ url_for('home') }}">
-        Browse Cars
-      </a>
-
-      ·
-
-      <a href="{{ url_for('dealer_directory') }}">
-        Browse Dealerships
-      </a>
-
-      ·
-
-      <a href="{{ url_for('dealers_page') }}">
-        Dealer Partners
-      </a>
-
-      ·
-
-      <a href="{{ url_for('how_it_works') }}">
-        How It Works
-      </a>
-
+    <div class="ws-footer-bottom">
+      <span>&copy; 2026 WE-SELL. All rights reserved.</span>
+      <span>Advertising &amp; Connections</span>
     </div>
 
-    <small>
-      © 2026 WE-SELL. Demonstration inventory and pricing are illustrative.
-    </small>
+  </div>
+</footer>
 
-  </footer>
+{% endif %}
 
   <!-- JAVASCRIPT -->
 
@@ -870,5 +1351,9 @@
     });
   </script>
 
+{# WESELL_HOME_CHAT_V1 #}
+{% if request.path == '/' %}
+  {% include 'wesell/support_chat.html' %}
+{% endif %}
 </body>
 </html>

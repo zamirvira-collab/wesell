@@ -1,0 +1,11 @@
+{% if wesell_public_rental_supplier_mode() %}
+<div style="margin:14px 0">
+  <label for="ws-supplier-driver-age">Driver age for Hertz offers</label>
+  <input id="ws-supplier-driver-age" name="ws_supplier_age" type="number"
+         min="18" max="99" step="1" inputmode="numeric" style="width:7rem"
+         aria-describedby="ws-supplier-driver-age-help">
+  <small id="ws-supplier-driver-age-help" style="display:block">
+    Optional. For U.S. residents renting and returning at San Diego International Airport (SAN).
+  </small>
+</div>
+{% endif %}

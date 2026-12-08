@@ -1,0 +1,223 @@
+import re
+import secrets
+import psycopg2
+
+from contextlib import closing
+from flask import (
+    Blueprint, redirect, url_for, flash,
+    session, current_app, request
+)
+from werkzeug.security import generate_password_hash
+from social_auth import provider_client
+from authlib.common.security import generate_token
+
+customer_social = Blueprint(
+    "customer_social", __name__
+)
+
+PROVIDERS = ("google", "facebook")
+
+
+@customer_social.get("/customer/auth/<provider>")
+def start(provider):
+
+    if provider not in PROVIDERS:
+        return "Unsupported provider", 404
+
+    client = provider_client(provider)
+
+    if client is None:
+        flash("Social sign-in is not configured.", "error")
+        return redirect(url_for("customer_login"))
+
+    session["customer_social_provider"] = provider
+
+    callback = url_for(
+        "customer_social.callback",
+        provider=provider,
+        _external=True,
+        _scheme="http" if request.host in (
+            "127.0.0.1:5001", "localhost:5001"
+        ) else "https"
+    )
+
+    try:
+        if provider == "google":
+            return client.authorize_redirect(
+                callback,
+                nonce=generate_token(32),
+                prompt="select_account"
+            )
+
+        return client.authorize_redirect(callback)
+
+    except Exception:
+        session.pop("customer_social_provider", None)
+        flash("Unable to start social sign-in.", "error")
+        return redirect(url_for("customer_login"))
+
+
+@customer_social.get("/customer/auth/<provider>/callback")
+def callback(provider):
+
+    expected = session.pop(
+        "customer_social_provider", None
+    )
+
+    if provider not in PROVIDERS or expected != provider:
+        return "Invalid authentication session.", 400
+
+    client = provider_client(provider)
+
+    if client is None:
+        return "Provider unavailable.", 503
+
+    try:
+        token = client.authorize_access_token()
+
+        if provider == "google":
+            profile = token.get("userinfo")
+
+            if not profile:
+                raise ValueError("Missing Google identity")
+
+            if profile.get("email_verified") is not True:
+                raise ValueError("Unverified Google email")
+
+            provider_id = str(profile.get("sub") or "")
+
+        else:
+            response = client.get(
+                "me",
+                params={"fields": "id,name,email"},
+                token=token
+            )
+            response.raise_for_status()
+            profile = response.json()
+            provider_id = str(profile.get("id") or "")
+
+        if not provider_id:
+            raise ValueError("Missing provider identity")
+
+        email = str(
+            profile.get("email") or ""
+        ).strip().lower()
+
+        name = str(
+            profile.get("name") or "WE-SELL Customer"
+        ).strip()[:100]
+
+        from app import connect_main_db
+
+        with closing(connect_main_db()) as conn:
+
+            existing = conn.execute("""
+                SELECT u.id, u.role, u.customer_suspended_at, u.customer_session_version
+                FROM customer_social_identities s
+                JOIN users u ON u.id = s.user_id
+                WHERE s.provider = ?
+                AND s.provider_id = ?
+            """, (provider, provider_id)).fetchone()
+
+            if existing:
+
+                if existing["role"] != "buyer":
+                    return "Customer access only.", 403
+
+                if existing["customer_suspended_at"] is not None:
+                    flash('This WE-SELL account is suspended. Contact WE-SELL Support to request a review.', "error")
+                    return redirect(url_for("customer_login"))
+                user_id = existing["id"]
+                customer_session_version = existing["customer_session_version"]
+
+            else:
+
+                # Facebook email ownership must be
+                # independently verified before signup.
+                if provider == "facebook":
+                    flash(
+                        "Facebook registration requires "
+                        "email verification.",
+                        "error"
+                    )
+                    return redirect(
+                        url_for("customer_register")
+                    )
+
+                if (
+                    len(email) > 254
+                    or not re.fullmatch(
+                        r"[^@\s]+@[^@\s]+\.[^@\s]+",
+                        email
+                    )
+                ):
+                    raise ValueError("Invalid email")
+
+                duplicate = conn.execute("""
+                    SELECT id FROM users
+                    WHERE LOWER(email) = ?
+                """, (email,)).fetchone()
+
+                if duplicate:
+                    flash(
+                        "An account already uses this email. "
+                        "Please sign in with your password.",
+                        "error"
+                    )
+                    return redirect(
+                        url_for("customer_login")
+                    )
+
+                row = conn.execute("""
+                    INSERT INTO users(
+                        email, password_hash, name, role
+                    )
+                    VALUES (?, ?, ?, 'buyer')
+                    RETURNING id
+                """, (
+                    email,
+                    generate_password_hash(
+                        secrets.token_urlsafe(48)
+                    ),
+                    name
+                )).fetchone()
+
+                user_id = row["id"]
+                customer_session_version = 0
+
+                conn.execute("""
+                    INSERT INTO customer_social_identities(
+                        provider, provider_id, user_id
+                    )
+                    VALUES (?, ?, ?)
+                """, (
+                    provider, provider_id, user_id
+                ))
+
+                conn.commit()
+
+        session.clear()
+        session["uid"] = user_id
+        session["customer_session_version"] = customer_session_version
+
+        flash(
+            "Welcome to WE-SELL!",
+            "success"
+        )
+
+        return redirect(url_for("buyer_dashboard"))
+
+    except psycopg2.IntegrityError:
+        flash(
+            "This account is already registered.",
+            "error"
+        )
+
+    except Exception as exc:
+        current_app.logger.warning(
+            "Customer social authentication failed: %s",
+            type(exc).__name__
+        )
+        flash("Social sign-in failed. Try again.", "error")
+
+    return redirect(url_for("customer_login"))

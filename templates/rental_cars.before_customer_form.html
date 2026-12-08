@@ -1,0 +1,3158 @@
+{% extends 'base.html' %}
+{% block title %}Rental Cars | WE-SELL{% endblock %}
+{% block content %}
+
+<style>
+.rental-page {
+  background: #f4f7fb;
+  color: #071d36;
+  padding-bottom: 80px;
+}
+
+.rental-hero {
+  background: linear-gradient(120deg, #061b35, #103a62);
+  color: #fff;
+  text-align: center;
+  padding: 75px 24px 100px;
+}
+
+.rental-hero h1 {
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 18px;
+}
+
+.rental-hero h1 span {
+  color: #ffc400;
+}
+
+.rental-hero p {
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0 auto;
+  color: #e2e8f0;
+}
+
+.rental-container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.rental-search {
+  background: #fff;
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.12);
+  margin-top: -55px;
+  position: relative;
+  z-index: 2;
+}
+
+.rental-search h2 {
+  font-size: 27px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.rental-search-subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+.rental-location-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 20px;
+}
+
+.rental-datetime-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.rental-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px;
+  margin-top: 25px;
+  align-items: end;
+}
+
+.rental-field {
+  min-width: 0;
+}
+
+.rental-field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 9px;
+  color: #071d36;
+}
+
+.rental-field input,
+.rental-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 12px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #071d36;
+  font-size: 15px;
+  font-family: inherit;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.rental-field input:focus,
+.rental-field select:focus {
+  outline: none;
+  border-color: #e5a900;
+  box-shadow: 0 0 0 3px rgba(255,196,0,.18);
+}
+
+.rental-field input[readonly] {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.rental-field input[type="date"],
+.rental-field input[type="time"] {
+  cursor: pointer;
+}
+
+/* LOCATION ICONS */
+
+.rental-location-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rental-location-icon {
+  position: absolute;
+  left: 15px;
+  width: 23px;
+  height: 23px;
+  color: #071d36;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rental-location-wrapper input {
+  padding-left: 47px;
+}
+
+.rental-location-wrapper.has-location-button input {
+  padding-right: 52px;
+}
+
+.rental-current-location {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #071d36;
+  cursor: pointer;
+  transition: *background* .2s;
+}
+
+.rental-current-location:hover {
+  background: #fff3c4;
+}
+
+.rental-current-location:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.rental-current-location svg {
+  width: 23px;
+  height: 23px;
+}
+
+.rental-location-help {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.rental-use-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #1759a8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rental-use-location:hover {
+  text-decoration: underline;
+}
+
+.rental-use-location:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.rental-location-status {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rental-location-status.success {
+  color: #15803d;
+}
+
+.rental-location-status.error {
+  color: #9f1239;
+}
+
+.rental-location-privacy {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+
+.rental-same-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rental-same-location input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0875ee;
+  flex-shrink: 0;
+}
+
+.rental-btn {
+  background: #ffc400;
+  color: #071d36;
+  border: none;
+  border-radius: 9px;
+  padding: 15px 22px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: *background* .2s, transform .2s;
+}
+
+.rental-btn:hover {
+  background: #e9ad00;
+  transform: translateY(-1px);
+}
+
+.rental-search-button {
+  width: 100%;
+  min-height: 54px;
+}
+
+.rental-error {
+  display: none;
+  margin-top: 18px;
+  padding: 13px 16px;
+  background: #fff1f2;
+  color: #9f1239;
+  border: 1px solid #fecdd3;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rental-duration {
+  display: none;
+  margin-top: 20px;
+  padding: 15px 18px;
+  background: #f1f5f9;
+  border: 1px solid #d7e0ea;
+  border-radius: 9px;
+  color: #071d36;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rental-section-title {
+  text-align: center;
+  margin: 70px 0 30px;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.rental-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.rental-category {
+  padding: 13px 22px;
+  border-radius: 30px;
+  background: #fff;
+  border: 2px solid #d7e0ea;
+  color: #071d36;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.rental-category.active,
+.rental-category:hover {
+  background: #071d36;
+  color: #ffc400;
+  border-color: #ffc400;
+}
+
+.rental-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 24px;
+  margin-top: 32px;
+  scroll-margin-top: 30px;
+}
+
+.rental-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 25px rgba(0,0,0,.07);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.rental-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.1);
+}
+
+.rental-car-image {
+  height: 195px;
+  background: linear-gradient(135deg, #e4ebf4, #cbd8e7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 75px;
+}
+
+.rental-car-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rental-card-body {
+  padding: 24px;
+}
+
+.rental-card h3 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.rental-details {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.rental-vehicle-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rental-vehicle-location svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.rental-price {
+  font-size: 25px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.rental-estimate {
+  display: none;
+  background: #f1f5f9;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 18px;
+  color: #071d36;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rental-estimate strong {
+  display: block;
+  font-size: 20px;
+  color: #071d36;
+}
+
+.rental-card .rental-btn {
+  width: 100%;
+}
+
+.rental-how {
+  background: #071d36;
+  color: #fff;
+  padding: 65px 30px;
+  margin-top: 75px;
+  border-radius: 18px;
+}
+
+.rental-how h2 {
+  text-align: center;
+  margin: 0 0 40px;
+  font-size: 30px;
+}
+
+.rental-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 30px;
+  text-align: center;
+}
+
+.rental-step-number {
+  background: #ffc400;
+  color: #071d36;
+  border-radius: 50%;
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.rental-step h3 {
+  margin-bottom: 10px;
+}
+
+.rental-step p {
+  color: #cbd5e1;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.rental-notice {
+  color: #64748b;
+  text-align: center;
+  margin-top: 22px;
+  font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+  .rental-datetime-grid,
+  .rental-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .rental-location-grid,
+  .rental-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-search {
+    padding: 24px;
+  }
+
+  .rental-hero {
+    padding: 60px 20px 95px;
+  }
+}
+
+@media (max-width: 540px) {
+  .rental-datetime-grid,
+  .rental-grid,
+  .rental-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-search {
+    padding: 20px;
+  }
+
+  .rental-section-title {
+    font-size: 27px;
+  }
+
+  .rental-how {
+    padding: 45px 20px;
+  }
+}
+</style>
+
+<div class="rental-page">
+
+  <section class="rental-hero">
+
+    <h1>
+      Find Your Perfect <span>Rental Car</span>
+    </h1>
+
+    <p>
+      WE-SELL connects you with rental vehicle providers.
+      Compare rental options, prices, and available vehicles
+      from participating rental companies.
+    </p>
+
+  </section>
+
+  <div class="rental-container">
+
+    <div class="rental-search">
+
+      <h2>Find a Rental Car</h2>
+
+      <p class="rental-search-subtitle">
+        Enter your travel details to explore rental options.
+      </p>
+
+      <form id="rentalSearchForm" novalidate>
+
+        <div class="rental-location-grid">
+
+          <!-- PICKUP LOCATION -->
+
+          <div class="rental-field">
+
+            <label for="pickupLocation">
+              Pickup Location
+            </label>
+
+            <div class="rental-location-wrapper has-location-button">
+
+              <svg
+                class="rental-location-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/>
+                <circle cx="12" cy="10" r="2.8"/>
+              </svg>
+
+              <input
+                type="text"
+                id="pickupLocation"
+                name="pickup_location"
+                placeholder="Enter city or state"
+                autocomplete="off"
+                list="rentalCitySuggestions"
+                aria-describedby="rentalLocationStatus"
+                required
+              >
+
+              <button
+                type="button"
+                id="currentLocationButton"
+                class="rental-current-location"
+                title="Use my current location"
+                aria-label="Use my current location"
+              >
+
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="7"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                </svg>
+
+              </button>
+
+            </div>
+
+            <div class="rental-location-help">
+
+              <button
+                type="button"
+                id="useLocationButton"
+                class="rental-use-location"
+              >
+                Use my location
+              </button>
+
+              <span
+                id="rentalLocationStatus"
+                class="rental-location-status"
+                role="status"
+                aria-live="polite"
+              ></span>
+
+            </div>
+
+            <p class="rental-location-privacy">
+              With your permission, your approximate coordinates
+              are sent to BigDataCloud to identify your city.
+              You can also enter your location manually.
+            </p>
+
+          </div>
+
+          <!-- DROP-OFF LOCATION -->
+
+          <div class="rental-field">
+
+            <label for="dropoffLocation">
+              Drop-off Location
+            </label>
+
+            <div class="rental-location-wrapper">
+
+              <svg
+                class="rental-location-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/>
+                <circle cx="12" cy="10" r="2.8"/>
+              </svg>
+
+              <input
+                type="text"
+                id="dropoffLocation"
+                name="dropoff_location"
+                placeholder="Enter drop-off city"
+                autocomplete="off"
+                list="rentalCitySuggestions"
+                required
+              >
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CITY SUGGESTIONS FROM AVAILABLE INVENTORY -->
+
+        <datalist id="rentalCitySuggestions">
+
+          {% for vehicle in vehicles|default([]) %}
+
+            {% if vehicle.pickup_city %}
+
+              <option value="{{ vehicle.pickup_city }}"></option>
+
+            {% endif %}
+
+          {% endfor %}
+
+        </datalist>
+
+        <label class="rental-same-location">
+
+          <input
+            type="checkbox"
+            id="sameLocation"
+            name="same_location"
+            value="1"
+            checked
+          >
+
+          Return car to the same pickup location
+
+        </label>
+
+        <!-- PICKUP AND RETURN DATES -->
+
+        <div class="rental-datetime-grid">
+
+          <div class="rental-field">
+
+            <label for="pickupDate">
+              Pickup Date
+            </label>
+
+            <input
+              type="date"
+              id="pickupDate"
+              name="pickup_date"
+              required
+            >
+
+          </div>
+
+          <div class="rental-field">
+
+            <label for="pickupTime">
+              Pickup Time
+            </label>
+
+            <input
+              type="time"
+              id="pickupTime"
+              name="pickup_time"
+              value="10:00"
+              step="900"
+              required
+            >
+
+          </div>
+
+          <div class="rental-field">
+
+            <label for="returnDate">
+              Return Date
+            </label>
+
+            <input
+              type="date"
+              id="returnDate"
+              name="return_date"
+              required
+            >
+
+          </div>
+
+          <div class="rental-field">
+
+            <label for="returnTime">
+              Return Time
+            </label>
+
+            <input
+              type="time"
+              id="returnTime"
+              name="return_time"
+              value="10:00"
+              step="900"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <div
+          id="rentalDuration"
+          class="rental-duration"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <div class="rental-bottom-grid">
+
+          <div class="rental-field">
+
+            <label for="vehicleType">
+              Vehicle Type
+            </label>
+
+            <select
+              id="vehicleType"
+              name="vehicle_type"
+            >
+
+              <option value="all">All Vehicles</option>
+              <option value="economy">Economy</option>
+              <option value="sedan">Sedan</option>
+              <option value="suv">SUV</option>
+              <option value="luxury">Luxury</option>
+              <option value="van">Van</option>
+
+            </select>
+
+          </div>
+
+          <button
+            type="submit"
+            class="rental-btn rental-search-button"
+          >
+            Search Rental Cars →
+          </button>
+
+        </div>
+
+        <div
+          id="rentalError"
+          class="rental-error"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+      </form>
+
+    </div>
+
+    <!-- VEHICLE CATEGORIES -->
+
+    <h2 class="rental-section-title">
+      Browse Rental Vehicles
+    </h2>
+
+    <div class="rental-categories">
+
+      <button
+        type="button"
+        class="rental-category active"
+        data-category="all"
+      >
+        All Cars
+      </button>
+
+      <button
+        type="button"
+        class="rental-category"
+        data-category="economy"
+      >
+        Economy
+      </button>
+
+      <button
+        type="button"
+        class="rental-category"
+        data-category="sedan"
+      >
+        Sedans
+      </button>
+
+      <button
+        type="button"
+        class="rental-category"
+        data-category="suv"
+      >
+        SUVs
+      </button>
+
+      <button
+        type="button"
+        class="rental-category"
+        data-category="luxury"
+      >
+        Luxury
+      </button>
+
+      <button
+        type="button"
+        class="rental-category"
+        data-category="van"
+      >
+        Vans
+      </button>
+
+    </div>
+
+    <!-- LIVE RENTAL INVENTORY -->
+
+    <div class="rental-grid" id="rentalGrid">
+
+      {% for vehicle in vehicles|default([]) %}
+
+      <div
+        class="rental-card"
+        data-category="{{ vehicle.category|lower }}"
+        data-city="{{ vehicle.pickup_city or '' }}"
+        data-rate-cents="{{ vehicle.daily_rate_cents }}"
+        data-vehicle-id="{{ vehicle.id }}"
+      >
+
+        <div class="rental-car-image">
+
+          {% if vehicle.photo_id %}
+
+          <img
+            src="{{ url_for('rental_portal.rental_vehicle_photo', photo_id=vehicle.photo_id) }}"
+            alt="{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}"
+            loading="lazy"
+          >
+
+          {% else %}
+
+            🚗
+
+          {% endif %}
+
+        </div>
+
+        <div class="rental-card-body">
+
+          <h3>
+            {{ vehicle.year }}
+            {{ vehicle.make }}
+            {{ vehicle.model }}
+          </h3>
+
+          <p class="rental-details">
+
+            <strong>
+              {{ vehicle.company_name }}
+            </strong>
+
+            <br>
+
+            <span class="rental-vehicle-location">
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/>
+                <circle cx="12" cy="10" r="2.8"/>
+              </svg>
+
+              {{ vehicle.pickup_city }}
+
+            </span>
+
+            <br>
+
+            {% if vehicle.category|lower == 'suv' %}
+
+              SUV
+
+            {% else %}
+
+              {{ vehicle.category|title }}
+
+            {% endif %}
+
+            {% if vehicle.transmission %}
+
+              | {{ vehicle.transmission }}
+
+            {% endif %}
+
+          </p>
+
+          <div class="rental-price">
+
+            ${{ '%.2f'|format(vehicle.daily_rate_cents / 100) }}
+            / day
+
+          </div>
+
+          <div class="rental-estimate">
+
+            <span class="estimate-days"></span>
+
+            <strong class="estimate-total"></strong>
+
+            <small>
+              Estimated base rental.
+              Taxes and fees excluded.
+            </small>
+
+          </div>
+
+          <button
+            type="button"
+            class="rental-btn rental-request-button"
+            data-vehicle="{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}"
+            data-company="{{ vehicle.company_name }}"
+          >
+            Preview Rental Request
+          </button>
+
+        </div>
+
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+    <p
+      id="rentalEmpty"
+      class="rental-notice"
+      style="display:none;"
+      role="status"
+    >
+      No available vehicles match your search.
+      Try another pickup location or vehicle category.
+    </p>
+
+    <p class="rental-notice">
+
+      Search to check date availability against confirmed reservations. Drop-off locations and final prices require provider confirmation. A search does not reserve a vehicle.
+
+    </p>
+
+    <!-- HOW WE-SELL RENTALS WORK -->
+
+    <section class="rental-how">
+
+      <h2>How WE-SELL Rentals Work</h2>
+
+      <div class="rental-steps">
+
+        <div class="rental-step">
+
+          <div class="rental-step-number">1</div>
+
+          <h3>Search</h3>
+
+          <p>
+            Select your pickup and drop-off locations,
+            dates, times, and vehicle type.
+          </p>
+
+        </div>
+
+        <div class="rental-step">
+
+          <div class="rental-step-number">2</div>
+
+          <h3>Review</h3>
+
+          <p>
+            Compare rental vehicles, rental companies,
+            daily rates, estimated rental totals,
+            and your rental request details.
+          </p>
+
+        </div>
+
+        <div class="rental-step">
+
+          <div class="rental-step-number">3</div>
+
+          <h3>Confirmation</h3>
+
+          <p>
+            Rental availability and final pricing
+            must be confirmed by the rental provider.
+            Online reservations are not yet enabled.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  "use strict";
+
+  const pickupLocation =
+    document.getElementById("pickupLocation");
+
+  const dropoffLocation =
+    document.getElementById("dropoffLocation");
+
+  const sameLocation =
+    document.getElementById("sameLocation");
+
+  const pickupDate =
+    document.getElementById("pickupDate");
+
+  const pickupTime =
+    document.getElementById("pickupTime");
+
+  const returnDate =
+    document.getElementById("returnDate");
+
+  const returnTime =
+    document.getElementById("returnTime");
+
+  const vehicleType =
+    document.getElementById("vehicleType");
+
+  const form =
+    document.getElementById("rentalSearchForm");
+
+  const errorBox =
+    document.getElementById("rentalError");
+
+  const durationBox =
+    document.getElementById("rentalDuration");
+
+  const rentalGrid =
+    document.getElementById("rentalGrid");
+
+  const emptyMessage =
+    document.getElementById("rentalEmpty");
+
+  const locationStatus =
+    document.getElementById("rentalLocationStatus");
+
+  const currentLocationButton =
+    document.getElementById("currentLocationButton");
+
+  const useLocationButton =
+    document.getElementById("useLocationButton");
+
+  const citySuggestions =
+    document.getElementById("rentalCitySuggestions");
+
+  const buttons =
+    document.querySelectorAll(".rental-category");
+
+  const cards =
+    document.querySelectorAll(".rental-card");
+
+  const requestButtons =
+    document.querySelectorAll(".rental-request-button");
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  let searchedCity = "";
+
+  let locationRequestRunning = false;
+
+  let locationEditVersion = 0;
+
+  /*
+   * ERROR HANDLING
+   */
+
+  function clearError() {
+
+    errorBox.style.display = "none";
+
+    errorBox.textContent = "";
+
+  }
+
+  function showError(message, field) {
+
+    errorBox.textContent = message;
+
+    errorBox.style.display = "block";
+
+    if (field) {
+
+      field.focus();
+
+    }
+
+  }
+
+  /*
+   * LOCATION MANAGEMENT
+   */
+
+  function updateLocation() {
+
+    if (sameLocation.checked) {
+
+      dropoffLocation.value = pickupLocation.value;
+
+      dropoffLocation.readOnly = true;
+
+      dropoffLocation.placeholder =
+        "Same as pickup location";
+
+    } else {
+
+      dropoffLocation.readOnly = false;
+
+      dropoffLocation.placeholder =
+        "Enter drop-off city";
+
+    }
+
+    clearError();
+
+  }
+
+  function setLocationStatus(message, type = "") {
+
+    locationStatus.textContent = message;
+
+    locationStatus.className =
+      "rental-location-status";
+
+    if (type) {
+
+      locationStatus.classList.add(type);
+
+    }
+
+  }
+
+  function setLocationLoading(loading) {
+
+    locationRequestRunning = loading;
+
+    currentLocationButton.disabled = loading;
+
+    useLocationButton.disabled = loading;
+
+  }
+
+  /*
+   * CITY SUGGESTIONS
+   *
+   * Suggestions come from real rental inventory.
+   * Customers can also type any city manually.
+   */
+
+  function addCitySuggestion(city) {
+
+    const value = String(city || "").trim();
+
+    if (!value) {
+
+      return;
+
+    }
+
+    const exists = Array.from(
+      citySuggestions.options
+    ).some(function (option) {
+
+      return normalizeCity(option.value) ===
+        normalizeCity(value);
+
+    });
+
+    if (!exists) {
+
+      const option = document.createElement("option");
+
+      option.value = value;
+
+      citySuggestions.appendChild(option);
+
+    }
+
+  }
+
+  function initializeCitySuggestions() {
+
+    const cities = new Set();
+
+    Array.from(citySuggestions.options)
+      .forEach(function (option) {
+
+        const city = option.value.trim();
+
+        if (city) {
+
+          cities.add(city);
+
+        }
+
+      });
+
+    citySuggestions.replaceChildren();
+
+    Array.from(cities)
+      .sort(function (a, b) {
+
+        return a.localeCompare(b);
+
+      })
+      .forEach(addCitySuggestion);
+
+  }
+
+  /*
+   * AUTOMATIC CITY DETECTION
+   *
+   * Browser permission is required.
+   * Location coordinates are rounded before
+   * being sent to the reverse-geocoding provider.
+   *
+   * Automatic detection runs only when browser
+   * location permission has already been granted.
+   *
+   * The external service must be tested before
+   * production deployment.
+   */
+
+  async function reverseGeocode(latitude, longitude) {
+
+    const url = new URL(
+      "https://api.bigdatacloud.net/data/reverse-geocode-client"
+    );
+
+    url.searchParams.set(
+      "latitude",
+      Number(latitude).toFixed(2)
+    );
+
+    url.searchParams.set(
+      "longitude",
+      Number(longitude).toFixed(2)
+    );
+
+    url.searchParams.set(
+      "localityLanguage",
+      "en"
+    );
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(function () {
+
+      controller.abort();
+
+    }, 10000);
+
+    try {
+
+      const response = await fetch(
+        url.toString(),
+        {
+          method: "GET",
+          signal: controller.signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer"
+        }
+      );
+
+      if (!response.ok) {
+
+        throw new Error("Location lookup failed.");
+
+      }
+
+      const data = await response.json();
+
+      const city = String(
+        data.city || data.locality || ""
+      ).trim();
+
+      const state = String(
+        data.principalSubdivision || ""
+      ).trim();
+
+      if (!city) {
+
+        throw new Error("City not found.");
+
+      }
+
+      return {
+        city: city,
+        state: state
+      };
+
+    } finally {
+
+      clearTimeout(timeout);
+
+    }
+
+  }
+
+  function detectCurrentLocation(automatic = false) {
+
+    if (locationRequestRunning) {
+
+      return;
+
+    }
+
+    if (automatic && pickupLocation.value.trim()) {
+
+      return;
+
+    }
+
+    if (!navigator.geolocation) {
+
+      setLocationStatus(
+        "Location detection is unavailable. Enter your city.",
+        "error"
+      );
+
+      return;
+
+    }
+
+    if (!window.isSecureContext) {
+
+      setLocationStatus(
+        "Location detection requires HTTPS or localhost.",
+        "error"
+      );
+
+      return;
+
+    }
+
+    const requestVersion = locationEditVersion;
+
+    setLocationLoading(true);
+
+    setLocationStatus("Detecting your city...");
+
+    navigator.geolocation.getCurrentPosition(
+
+      async function (position) {
+
+        try {
+
+          const result = await reverseGeocode(
+
+            position.coords.latitude,
+
+            position.coords.longitude
+
+          );
+
+          if (requestVersion !== locationEditVersion) {
+
+            return;
+
+          }
+
+          if (
+            automatic &&
+            pickupLocation.value.trim()
+          ) {
+
+            return;
+
+          }
+
+          const displayLocation = [
+
+            result.city,
+
+            result.state
+
+          ].filter(Boolean).join(", ");
+
+          pickupLocation.value = displayLocation;
+
+          addCitySuggestion(displayLocation);
+
+          updateLocation();
+
+          setLocationStatus(
+            "Current city detected",
+            "success"
+          );
+
+        } catch (error) {
+
+          if (requestVersion === locationEditVersion) {
+
+            setLocationStatus(
+              "Unable to detect your city. Enter it manually.",
+              "error"
+            );
+
+          }
+
+        } finally {
+
+          setLocationLoading(false);
+
+        }
+
+      },
+
+      function (error) {
+
+        setLocationLoading(false);
+
+        if (requestVersion !== locationEditVersion) {
+
+          return;
+
+        }
+
+        if (error.code === 1) {
+
+          setLocationStatus(
+            "Location permission denied. Enter your city manually.",
+            "error"
+          );
+
+        } else if (error.code === 2) {
+
+          setLocationStatus(
+            "Your location is unavailable. Enter your city manually.",
+            "error"
+          );
+
+        } else if (error.code === 3) {
+
+          setLocationStatus(
+            "Location detection timed out. Please try again.",
+            "error"
+          );
+
+        } else {
+
+          setLocationStatus(
+            "Please enter your city manually.",
+            "error"
+          );
+
+        }
+
+      },
+
+      {
+        enableHighAccuracy: false,
+        timeout: 12000,
+        maximumAge: 300000
+      }
+
+    );
+
+  }
+
+  async function initializeAutomaticLocation() {
+
+    if (pickupLocation.value.trim()) {
+
+      return;
+
+    }
+
+    if (
+      !navigator.geolocation ||
+      !window.isSecureContext
+    ) {
+
+      return;
+
+    }
+
+    if (
+      !navigator.permissions ||
+      !navigator.permissions.query
+    ) {
+
+      return;
+
+    }
+
+    try {
+
+      const permission = await navigator.permissions.query({
+
+        name: "geolocation"
+
+      });
+
+      if (permission.state === "granted") {
+
+        detectCurrentLocation(true);
+
+      } else if (permission.state === "prompt") {
+
+        setLocationStatus(
+          "Select Use my location to find your city."
+        );
+
+      } else {
+
+        setLocationStatus(
+          "Enter your pickup city manually."
+        );
+
+      }
+
+    } catch (error) {
+
+      setLocationStatus(
+        "Enter your city or select Use my location."
+      );
+
+    }
+
+  }
+
+  currentLocationButton.addEventListener(
+
+    "click",
+
+    function () {
+
+      detectCurrentLocation(false);
+
+    }
+
+  );
+
+  useLocationButton.addEventListener(
+
+    "click",
+
+    function () {
+
+      detectCurrentLocation(false);
+
+    }
+
+  );
+
+  /*
+   * DATE AND TIME UTILITIES
+   */
+
+  function localDateString(date) {
+
+    const year = date.getFullYear();
+
+    const month = String(
+      date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+      date.getDate()
+    ).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+
+  }
+
+  function localTimeString(date) {
+
+    const hours = String(
+      date.getHours()
+    ).padStart(2, "0");
+
+    const minutes = String(
+      date.getMinutes()
+    ).padStart(2, "0");
+
+    return hours + ":" + minutes;
+
+  }
+
+  function addCalendarDays(dateValue, days) {
+
+    const date = new Date(
+      dateValue + "T12:00:00"
+    );
+
+    if (Number.isNaN(date.getTime())) {
+
+      return "";
+
+    }
+
+    date.setDate(date.getDate() + days);
+
+    return localDateString(date);
+
+  }
+
+  function nextPickupSlot() {
+
+    const now = new Date();
+
+    const interval = 15 * 60 * 1000;
+
+    return new Date(
+
+      (Math.floor(now.getTime() / interval) + 1)
+      * interval
+
+    );
+
+  }
+
+  function getPickupDateTime() {
+
+    if (!pickupDate.value || !pickupTime.value) {
+
+      return null;
+
+    }
+
+    const date = new Date(
+
+      pickupDate.value + "T" + pickupTime.value
+
+    );
+
+    return Number.isNaN(date.getTime())
+      ? null
+      : date;
+
+  }
+
+  function getReturnDateTime() {
+
+    if (!returnDate.value || !returnTime.value) {
+
+      return null;
+
+    }
+
+    const date = new Date(
+
+      returnDate.value + "T" + returnTime.value
+
+    );
+
+    return Number.isNaN(date.getTime())
+      ? null
+      : date;
+
+  }
+
+  /*
+   * PREVENT INVALID RENTAL DATES
+   */
+
+  function updateDateLimits() {
+
+    const today = localDateString(new Date());
+
+    const earliest = nextPickupSlot();
+
+    pickupDate.min = localDateString(earliest);
+
+    returnDate.min =
+
+      pickupDate.value &&
+      pickupDate.value >= pickupDate.min
+
+        ? pickupDate.value
+
+        : pickupDate.min;
+
+    pickupTime.removeAttribute("min");
+
+    returnTime.removeAttribute("min");
+
+    if (
+      pickupDate.value ===
+      localDateString(earliest)
+    ) {
+
+      pickupTime.min = localTimeString(earliest);
+
+    }
+
+    if (
+
+      pickupDate.value &&
+
+      returnDate.value === pickupDate.value &&
+
+      pickupTime.value
+
+    ) {
+
+      const pickup = getPickupDateTime();
+
+      if (pickup) {
+
+        const earliestReturn = new Date(
+
+          pickup.getTime() + 15 * 60 * 1000
+
+        );
+
+        if (
+
+          localDateString(earliestReturn) ===
+          pickupDate.value
+
+        ) {
+
+          returnTime.min =
+            localTimeString(earliestReturn);
+
+        } else {
+
+          returnDate.min =
+            localDateString(earliestReturn);
+
+        }
+
+      }
+
+    }
+
+  }
+
+  /*
+   * AUTOMATIC RETURN DATE ADJUSTMENT
+   */
+
+  function adjustReturnDate() {
+
+    if (!pickupDate.value) {
+
+      updateDateLimits();
+
+      updateRentalEstimates();
+
+      return;
+
+    }
+
+    const pickup = getPickupDateTime();
+
+    const dropoff = getReturnDateTime();
+
+    if (
+
+      !returnDate.value ||
+
+      returnDate.value < pickupDate.value ||
+
+      (pickup && dropoff && dropoff <= pickup)
+
+    ) {
+
+      returnDate.value =
+        addCalendarDays(pickupDate.value, 1);
+
+      returnTime.value =
+        pickupTime.value || "10:00";
+
+    }
+
+    updateDateLimits();
+
+    updateRentalEstimates();
+
+    clearError();
+
+  }
+
+  /*
+   * DEFAULT RENTAL DATES
+   */
+
+  function initializeDates() {
+
+    const today = localDateString(new Date());
+
+    if (!pickupDate.value) {
+
+      pickupDate.value =
+        addCalendarDays(today, 1);
+
+    }
+
+    if (!pickupTime.value) {
+
+      pickupTime.value = "10:00";
+
+    }
+
+    if (!returnDate.value) {
+
+      returnDate.value =
+        addCalendarDays(pickupDate.value, 1);
+
+    }
+
+    if (!returnTime.value) {
+
+      returnTime.value = pickupTime.value;
+
+    }
+
+    updateDateLimits();
+
+    adjustReturnDate();
+
+  }
+
+  /*
+   * RENTAL DURATION
+   *
+   * Estimates use the browser's local time zone
+   * and 24-hour rental periods.
+   *
+   * Partial periods round up to a full day.
+   * Provider billing rules may differ.
+   */
+
+  function calculateRentalDays() {
+
+    const pickup = getPickupDateTime();
+
+    const dropoff = getReturnDateTime();
+
+    if (!pickup || !dropoff) {
+
+      return 0;
+
+    }
+
+    if (pickup <= new Date()) {
+
+      return 0;
+
+    }
+
+    if (dropoff <= pickup) {
+
+      return 0;
+
+    }
+
+    const fields = [
+
+      pickupDate,
+
+      pickupTime,
+
+      returnDate,
+
+      returnTime
+
+    ];
+
+    if (
+
+      !fields.every(function (field) {
+
+        return field.validity.valid;
+
+      })
+
+    ) {
+
+      return 0;
+
+    }
+
+    const difference =
+      dropoff.getTime() - pickup.getTime();
+
+    return Math.max(
+
+      1,
+
+      Math.ceil(difference / DAY_MS)
+
+    );
+
+  }
+
+  /*
+   * CURRENCY FORMATTING
+   */
+
+  function formatCurrency(amount) {
+
+    return new Intl.NumberFormat(
+
+      "en-US",
+
+      {
+        style: "currency",
+        currency: "USD"
+      }
+
+    ).format(amount);
+
+  }
+
+  /*
+   * DATE FORMATTING
+   */
+
+  function formatDate(dateValue) {
+
+    const date = new Date(
+      dateValue + "T12:00:00"
+    );
+
+    if (Number.isNaN(date.getTime())) {
+
+      return dateValue;
+
+    }
+
+    return date.toLocaleDateString(
+
+      "en-US",
+
+      {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }
+
+    );
+
+  }
+
+  function formatTime(timeValue) {
+
+    if (!timeValue) {
+
+      return "";
+
+    }
+
+    const parts = timeValue.split(":");
+
+    const hour = Number(parts[0]);
+
+    const minute = parts[1];
+
+    const period =
+      hour >= 12 ? "PM" : "AM";
+
+    const displayHour =
+      hour % 12 || 12;
+
+    return (
+
+      displayHour +
+
+      ":" +
+
+      minute +
+
+      " " +
+
+      period
+
+    );
+
+  }
+
+  /*
+   * AUTOMATIC RENTAL PRICE ESTIMATES
+   */
+
+  function updateRentalEstimates() {
+
+    const days = calculateRentalDays();
+
+    if (days > 0) {
+
+      durationBox.style.display = "block";
+
+      durationBox.textContent =
+
+        "Estimated rental duration: " +
+
+        days +
+
+        (days === 1 ? " day" : " days") +
+
+        " | Pickup: " +
+
+        formatDate(pickupDate.value) +
+
+        " at " +
+
+        formatTime(pickupTime.value) +
+
+        " | Return: " +
+
+        formatDate(returnDate.value) +
+
+        " at " +
+
+        formatTime(returnTime.value);
+
+    } else {
+
+      durationBox.style.display = "none";
+
+      durationBox.textContent = "";
+
+    }
+
+    cards.forEach(function (card) {
+
+      const estimate =
+        card.querySelector(".rental-estimate");
+
+      const daysElement =
+        card.querySelector(".estimate-days");
+
+      const totalElement =
+        card.querySelector(".estimate-total");
+
+      const rateCents =
+        Number(card.dataset.rateCents);
+
+      if (
+
+        !estimate ||
+
+        !daysElement ||
+
+        !totalElement
+
+      ) {
+
+        return;
+
+      }
+
+      if (
+
+        days <= 0 ||
+
+        !Number.isFinite(rateCents) ||
+
+        rateCents < 0
+
+      ) {
+
+        estimate.style.display = "none";
+
+        daysElement.textContent = "";
+
+        totalElement.textContent = "";
+
+        return;
+
+      }
+
+      const total =
+        rateCents * days / 100;
+
+      daysElement.textContent =
+
+        days +
+
+        (days === 1
+          ? " rental day"
+          : " rental days");
+
+      totalElement.textContent =
+        formatCurrency(total);
+
+      estimate.style.display = "block";
+
+    });
+
+  }
+
+  /*
+   * RENTAL SEARCH VALIDATION
+   */
+
+  function validateRental() {
+
+    clearError();
+
+    updateDateLimits();
+
+    if (sameLocation.checked) {
+
+      dropoffLocation.value =
+        pickupLocation.value;
+
+    }
+
+    if (!pickupLocation.value.trim()) {
+
+      showError(
+
+        "Please enter your pickup location.",
+
+        pickupLocation
+
+      );
+
+      return false;
+
+    }
+
+    if (!dropoffLocation.value.trim()) {
+
+      showError(
+
+        "Please enter your drop-off location.",
+
+        dropoffLocation
+
+      );
+
+      return false;
+
+    }
+
+    if (!pickupDate.value) {
+
+      showError(
+
+        "Please select your pickup date.",
+
+        pickupDate
+
+      );
+
+      return false;
+
+    }
+
+    if (!pickupTime.value) {
+
+      showError(
+
+        "Please select your pickup time.",
+
+        pickupTime
+
+      );
+
+      return false;
+
+    }
+
+    if (!returnDate.value) {
+
+      showError(
+
+        "Please select your return date.",
+
+        returnDate
+
+      );
+
+      return false;
+
+    }
+
+    if (!returnTime.value) {
+
+      showError(
+
+        "Please select your return time.",
+
+        returnTime
+
+      );
+
+      return false;
+
+    }
+
+    const pickup = getPickupDateTime();
+
+    const dropoff = getReturnDateTime();
+
+    if (!pickup || !dropoff) {
+
+      showError(
+        "Please select valid rental dates and times."
+      );
+
+      return false;
+
+    }
+
+    if (pickup <= new Date()) {
+
+      showError(
+
+        "Pickup date and time must be in the future.",
+
+        pickupDate
+
+      );
+
+      return false;
+
+    }
+
+    if (dropoff <= pickup) {
+
+      showError(
+
+        "Return date and time must be after pickup.",
+
+        returnDate
+
+      );
+
+      return false;
+
+    }
+
+    if (!form.checkValidity()) {
+
+      showError(
+        "Please check your rental dates and times."
+      );
+
+      form.reportValidity();
+
+      return false;
+
+    }
+
+    if (calculateRentalDays() < 1) {
+
+      showError(
+        "Please select a valid rental period."
+      );
+
+      return false;
+
+    }
+
+    return true;
+
+  }
+
+  /*
+   * CITY NORMALIZATION
+   */
+
+  const stateNames = {
+
+    al: "alabama",
+    ak: "alaska",
+    az: "arizona",
+    ar: "arkansas",
+    ca: "california",
+    co: "colorado",
+    ct: "connecticut",
+    de: "delaware",
+    fl: "florida",
+    ga: "georgia",
+    hi: "hawaii",
+    id: "idaho",
+    il: "illinois",
+    in: "indiana",
+    ia: "iowa",
+    ks: "kansas",
+    ky: "kentucky",
+    la: "louisiana",
+    me: "maine",
+    md: "maryland",
+    ma: "massachusetts",
+    mi: "michigan",
+    mn: "minnesota",
+    ms: "mississippi",
+    mo: "missouri",
+    mt: "montana",
+    ne: "nebraska",
+    nv: "nevada",
+    nh: "new hampshire",
+    nj: "new jersey",
+    nm: "new mexico",
+    ny: "new york",
+    nc: "north carolina",
+    nd: "north dakota",
+    oh: "ohio",
+    ok: "oklahoma",
+    or: "oregon",
+    pa: "pennsylvania",
+    ri: "rhode island",
+    sc: "south carolina",
+    sd: "south dakota",
+    tn: "tennessee",
+    tx: "texas",
+    ut: "utah",
+    vt: "vermont",
+    va: "virginia",
+    wa: "washington",
+    wv: "west virginia",
+    wi: "wisconsin",
+    wy: "wyoming",
+    dc: "district of columbia"
+
+  };
+
+  function normalizeCity(value) {
+
+    return String(value || "")
+
+      .normalize("NFD")
+
+      .replace(/[\u0300-\u036f]/g, "")
+
+      .trim()
+
+      .toLowerCase()
+
+      .replace(/\s+/g, " ");
+
+  }
+
+  function parseCity(value) {
+
+    const normalized = normalizeCity(value);
+
+    const parts = normalized
+      .split(",")
+      .map(function (part) {
+
+        return part.trim();
+
+      })
+      .filter(Boolean);
+
+    let city = parts[0] || "";
+
+    let state = parts[1] || "";
+
+    if (stateNames[state]) {
+
+      state = stateNames[state];
+
+    }
+
+    if (parts.length === 1) {
+
+      const stateMatch = city.match(
+        /\s+([a-z]{2})$/
+      );
+
+      if (
+        stateMatch &&
+        stateNames[stateMatch[1]]
+      ) {
+
+        state = stateNames[stateMatch[1]];
+
+        city = city.slice(
+          0,
+          -stateMatch[0].length
+        ).trim();
+
+      }
+
+    }
+
+    return {
+      city: city,
+      state: state
+    };
+
+  }
+
+  function locationMatches(vehicleLocation, searchLocation) {
+
+    if (!String(searchLocation || "").trim()) {
+
+      return true;
+
+    }
+
+    const vehicle = parseCity(vehicleLocation);
+
+    const search = parseCity(searchLocation);
+
+    if (!vehicle.city || !search.city) {
+
+      return false;
+
+    }
+
+    if (!vehicle.city.includes(search.city)) {
+
+      return false;
+
+    }
+
+    if (
+
+      search.state &&
+
+      vehicle.state &&
+
+      search.state !== vehicle.state
+
+    ) {
+
+      return false;
+
+    }
+
+    return true;
+
+  }
+
+  /*
+   * LIVE VEHICLE FILTERING
+   *
+   * Filters current inventory by city and category.
+   * Date availability is checked by the rental portal API.
+   */
+
+  let checkedIds = null;
+  let checkedKey = "";
+  let availabilityRevision = 0;
+  let availabilityController;
+  const availabilityStatus = document.createElement("p");
+  availabilityStatus.className = "rental-notice";
+  availabilityStatus.setAttribute("role", "status");
+  availabilityStatus.textContent = "Search your dates to check availability. Times use your device time zone.";
+  rentalGrid.before(availabilityStatus);
+
+  function dateKey() {
+    const start = getPickupDateTime(), end = getReturnDateTime();
+    return start && end && Number.isFinite(+start) && Number.isFinite(+end)
+      ? start.toISOString() + "|" + end.toISOString() : "";
+  }
+  function invalidateAvailability() {
+    availabilityRevision++;
+    if (availabilityController) availabilityController.abort();
+    checkedIds = null;
+    checkedKey = "";
+    availabilityStatus.textContent = "Search again to check availability for your selected dates.";
+    filterVehicles(vehicleType.value || "all", searchedCity);
+  }
+  async function checkAvailability() {
+    const key = dateKey();
+    if (!key) return false;
+    const revision = ++availabilityRevision;
+    if (availabilityController) availabilityController.abort();
+    availabilityController = new AbortController();
+    const controller = availabilityController;
+    checkedIds = null;
+    checkedKey = "";
+    availabilityStatus.textContent = "Checking availability for your dates...";
+    filterVehicles(vehicleType.value || "all", searchedCity);
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const [pickup_at, dropoff_at] = key.split("|");
+      const response = await fetch({{ url_for('rental_portal.rental_date_availability') | tojson }} + "?" + new URLSearchParams({pickup_at, dropoff_at}), {signal: controller.signal, cache: "no-store"});
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.vehicle_ids)) throw new Error("Availability check failed");
+      if (revision !== availabilityRevision || key !== dateKey()) return false;
+      checkedIds = new Set(data.vehicle_ids.map(String));
+      checkedKey = key;
+      availabilityStatus.textContent = "Availability checked for your dates. No vehicle is held or reserved.";
+      filterVehicles(vehicleType.value || "all", searchedCity);
+      return true;
+    } catch (error) {
+      if (revision === availabilityRevision) availabilityStatus.textContent = "Availability could not be checked. Please search again.";
+      return false;
+    } finally { clearTimeout(timeout); }
+  }
+  [pickupDate, pickupTime, returnDate, returnTime, pickupLocation, dropoffLocation, sameLocation].forEach(field => {
+    field.addEventListener("input", invalidateAvailability);
+    field.addEventListener("change", invalidateAvailability);
+  });
+
+  function filterVehicles(category, city = "") {
+
+    let count = 0;
+
+    cards.forEach(function (card) {
+
+      const categoryMatches =
+
+        category === "all" ||
+
+        card.dataset.category === category;
+
+      const cityMatches = locationMatches(
+
+        card.dataset.city,
+
+        city
+
+      );
+
+      const matches =
+        categoryMatches && cityMatches &&
+        (checkedIds === null || checkedIds.has(card.dataset.vehicleId));
+
+      card.style.display =
+        matches ? "" : "none";
+
+      if (matches) {
+
+        count++;
+
+      }
+
+    });
+
+    emptyMessage.style.display =
+      count === 0 ? "block" : "none";
+    emptyMessage.textContent = checkedIds === null ? "No listed vehicles match your location or category." : "No available vehicles match your selected dates, location and category.";
+
+    buttons.forEach(function (button) {
+
+      const active =
+        button.dataset.category === category;
+
+      button.classList.toggle(
+        "active",
+        active
+      );
+
+      button.setAttribute(
+
+        "aria-pressed",
+
+        active ? "true" : "false"
+
+      );
+
+    });
+
+  }
+
+  /*
+   * PICKUP AND DROP-OFF LOCATION EVENTS
+   */
+
+  sameLocation.addEventListener(
+
+    "change",
+
+    updateLocation
+
+  );
+
+  pickupLocation.addEventListener(
+
+    "input",
+
+    function () {
+
+      locationEditVersion++;
+
+      setLocationStatus("");
+
+      updateLocation();
+
+    }
+
+  );
+
+  dropoffLocation.addEventListener(
+
+    "input",
+
+    clearError
+
+  );
+
+  /*
+   * PICKUP DATE EVENTS
+   */
+
+  pickupDate.addEventListener(
+
+    "change",
+
+    function () {
+
+      updateDateLimits();
+
+      const pickup = getPickupDateTime();
+
+      if (pickup && pickup <= new Date()) {
+
+        const earliest = nextPickupSlot();
+
+        pickupDate.value =
+          localDateString(earliest);
+
+        pickupTime.value =
+          localTimeString(earliest);
+
+      }
+
+      adjustReturnDate();
+
+    }
+
+  );
+
+  /*
+   * PICKUP TIME EVENTS
+   */
+
+  pickupTime.addEventListener(
+
+    "change",
+
+    function () {
+
+      updateDateLimits();
+
+      const pickup = getPickupDateTime();
+
+      if (pickup && pickup <= new Date()) {
+
+        const earliest = nextPickupSlot();
+
+        pickupDate.value =
+          localDateString(earliest);
+
+        pickupTime.value =
+          localTimeString(earliest);
+
+      }
+
+      adjustReturnDate();
+
+    }
+
+  );
+
+  /*
+   * RETURN DATE EVENTS
+   */
+
+  returnDate.addEventListener(
+
+    "change",
+
+    function () {
+
+      updateDateLimits();
+
+      clearError();
+
+      updateRentalEstimates();
+
+    }
+
+  );
+
+  /*
+   * RETURN TIME EVENTS
+   */
+
+  returnTime.addEventListener(
+
+    "change",
+
+    function () {
+
+      updateDateLimits();
+
+      clearError();
+
+      updateRentalEstimates();
+
+    }
+
+  );
+
+  /*
+   * REFRESH RENTAL ESTIMATES
+   */
+
+  [
+
+    pickupDate,
+
+    pickupTime,
+
+    returnDate,
+
+    returnTime
+
+  ].forEach(function (field) {
+
+    field.addEventListener(
+
+      "input",
+
+      function () {
+
+        clearError();
+
+        updateDateLimits();
+
+        updateRentalEstimates();
+
+      }
+
+    );
+
+  });
+
+  /*
+   * VEHICLE CATEGORY BUTTONS
+   */
+
+  buttons.forEach(function (button) {
+
+    button.addEventListener(
+
+      "click",
+
+      function () {
+
+        const category =
+          button.dataset.category;
+
+        vehicleType.value = category;
+
+        filterVehicles(
+
+          category,
+
+          searchedCity
+
+        );
+
+        updateRentalEstimates();
+
+      }
+
+    );
+
+  });
+
+  vehicleType.addEventListener(
+
+    "change",
+
+    clearError
+
+  );
+
+  /*
+   * SEARCH RENTAL CARS
+   */
+
+  form.addEventListener(
+
+    "submit",
+
+    async function (event) {
+
+      event.preventDefault();
+
+      if (!validateRental()) {
+
+        return;
+
+      }
+
+      searchedCity =
+        pickupLocation.value.trim();
+      if (!(await checkAvailability())) return;
+
+      filterVehicles(
+
+        vehicleType.value,
+
+        searchedCity
+
+      );
+
+      updateRentalEstimates();
+
+      rentalGrid.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+      });
+
+    }
+
+  );
+
+  /*
+   * RENTAL REQUEST PREVIEW
+   *
+   * No reservation is submitted or stored.
+   */
+
+  async function requestRental(button) {
+
+    if (!validateRental()) {
+
+      form.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
+
+      });
+
+      return;
+
+    }
+
+    const card =
+      button.closest(".rental-card");
+
+    if (!card) {
+
+      return;
+
+    }
+    if (!(await checkAvailability())) return;
+    if (checkedKey !== dateKey() || !checkedIds.has(card.dataset.vehicleId)) {
+      showError("This vehicle is not available for the selected dates. Please choose another vehicle.");
+      return;
+    }
+
+    if (
+
+      !locationMatches(
+
+        card.dataset.city,
+
+        pickupLocation.value
+
+      )
+
+    ) {
+
+      showError(
+
+        "This vehicle does not match your pickup location. Please search again.",
+
+        pickupLocation
+
+      );
+
+      form.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
+
+      });
+
+      return;
+
+    }
+
+    const vehicle =
+      button.dataset.vehicle;
+
+    const company =
+      button.dataset.company;
+
+    const vehicleId =
+      card.dataset.vehicleId;
+
+    const rateCents =
+      Number(card.dataset.rateCents);
+
+    const days =
+      calculateRentalDays();
+
+    if (
+
+      !Number.isFinite(rateCents) ||
+
+      rateCents < 0 ||
+
+      days < 1
+
+    ) {
+
+      showError(
+        "Unable to calculate the rental estimate."
+      );
+
+      return;
+
+    }
+
+    const dailyRate =
+      rateCents / 100;
+
+    const estimatedTotal =
+      rateCents * days / 100;
+
+    alert(
+
+      "WE-SELL Rental Request Preview\n\n" +
+
+      "Vehicle: " +
+
+      vehicle +
+
+      "\n" +
+
+      "Vehicle ID: " +
+
+      vehicleId +
+
+      "\n" +
+
+      "Rental Company: " +
+
+      company +
+
+      "\n\n" +
+
+      "Pickup Location: " +
+
+      pickupLocation.value.trim() +
+
+      "\n" +
+
+      "Pickup Date: " +
+
+      formatDate(pickupDate.value) +
+
+      "\n" +
+
+      "Pickup Time: " +
+
+      formatTime(pickupTime.value) +
+
+      "\n\n" +
+
+      "Drop-off Location: " +
+
+      dropoffLocation.value.trim() +
+
+      "\n" +
+
+      "Return Date: " +
+
+      formatDate(returnDate.value) +
+
+      "\n" +
+
+      "Return Time: " +
+
+      formatTime(returnTime.value) +
+
+      "\n\n" +
+
+      "Rental Duration: " +
+
+      days +
+
+      (days === 1 ? " day" : " days") +
+
+      "\n" +
+
+      "Daily Rate: " +
+
+      formatCurrency(dailyRate) +
+
+      "\n" +
+
+      "Estimated Base Total: " +
+
+      formatCurrency(estimatedTotal) +
+
+      "\n\n" +
+
+      "Taxes, insurance, deposits, and additional fees are not included.\n\n" +
+
+      "Availability and final pricing must be confirmed by the rental provider.\n\n" +
+
+      "This is a preview only. No reservation has been submitted."
+
+    );
+
+  }
+
+  /*
+   * CONNECT RENTAL REQUEST BUTTONS
+   */
+
+  requestButtons.forEach(function (button) {
+
+    button.addEventListener(
+
+      "click",
+
+      function () {
+
+        requestRental(button);
+
+      }
+
+    );
+
+  });
+
+  /*
+   * REFRESH WHEN RETURNING TO THE PAGE
+   */
+
+  window.addEventListener(
+
+    "focus",
+
+    function () {
+
+      updateDateLimits();
+
+      updateRentalEstimates();
+
+    }
+
+  );
+
+  /*
+   * INITIALIZE WE-SELL RENTAL MARKETPLACE
+   */
+
+  initializeCitySuggestions();
+
+  initializeDates();
+
+  updateLocation();
+
+  filterVehicles(vehicleType.value || "all");
+
+  updateRentalEstimates();
+
+  initializeAutomaticLocation();
+
+});
+
+</script>
+
+{% endblock %}

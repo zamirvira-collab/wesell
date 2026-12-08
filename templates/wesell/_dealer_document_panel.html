@@ -1,0 +1,47 @@
+    <details>
+      <summary>Upload a document</summary>
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('owner_portal.wesell_dealer_documents_upload', dealer_id=selected.id) }}">
+        <input type="hidden" name="csrf" value="{{ token }}">
+        {% if from_dealer_file|default(false) %}<input type="hidden" name="return_to_dealer_file" value="1">{% endif %}
+        <label>Document type
+          <select name="kind" required>
+            <option value="">Choose a document type</option>
+            {% for kind, label in types.items() %}<option value="{{ kind }}">{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>PDF file (up to 5 MB)<input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
+        <label>Expiration date, if shown on the document<input type="date" name="expires_on"></label>
+        <button>Upload for review</button>
+      </form>
+    </details>
+    {% for document in documents %}
+    {% set expired = document.expires_on and document.expires_on < today %}
+    <article>
+      <h3>{{ types.get(document.kind, 'Supporting Document') }}</h3>
+      <a href="{{ url_for('owner_portal.wesell_dealer_documents_pdf', dealer_id=selected.id, document_id=document.id) }}">Download PDF</a>
+      <small>{{ document.filename }} · Uploaded {{ document.created_at.strftime('%Y-%m-%d') }}</small>
+      <p><strong>{{ statuses[document.status] }}</strong>
+        {% if document.expires_on %} · <span{% if expired %} class="expired"{% endif %}>{{ 'Expired' if expired else 'Expires' }} {{ document.expires_on }}</span>{% endif %}
+      </p>
+      <form method="post" action="{{ url_for('owner_portal.wesell_dealer_documents_review', dealer_id=selected.id, document_id=document.id) }}">
+        <input type="hidden" name="csrf" value="{{ token }}">
+        {% if from_dealer_file|default(false) %}<input type="hidden" name="return_to_dealer_file" value="1">{% endif %}
+        <input type="hidden" name="revision" value="{{ document.revision }}">
+        <label>Review note<textarea name="note" maxlength="500" rows="2"{% if document.status != 'pending' or expired %} required{% endif %}></textarea></label>
+        {% if document.status == 'pending' and not expired %}<small>Enter a reason to reject this document.</small>{% endif %}
+        <div class="actions">
+        {% if document.status == 'pending' %}
+          {% if not expired %}<button name="action" value="approve">Approve</button>{% endif %}
+          <button class="secondary" name="action" value="reject">Reject</button>
+        {% else %}<button class="secondary" name="action" value="reopen">Reopen review</button>{% endif %}
+        </div>
+      </form>
+      {% if reviews.get(document.id) %}
+      <details><summary>Review history</summary>
+        <ul>{% for review in reviews[document.id] %}
+          <li>{{ statuses[review.status] }} · {{ review.reviewed_at.strftime('%Y-%m-%d %H:%M %Z') }}{% if review.note %}<br><span>{{ review.note }}</span>{% endif %}</li>
+        {% endfor %}</ul>
+      </details>
+      {% endif %}
+    </article>
+    {% else %}<p>No documents have been uploaded for this dealership.</p>{% endfor %}

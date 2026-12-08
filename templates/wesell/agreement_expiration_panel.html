@@ -1,0 +1,56 @@
+{% if owner and agreement.status == 'signed' %}
+<section class="card" id="expiration">
+  <h2>Contract expiration notice</h2>
+  <p class="muted">WE-SELL emails the dealership {{ expiration_lead }} calendar days before the renewal date or, if the agreement expires, before the term end date.</p>
+  <p><a href="{{ url_for('owner_portal.wesell_agreement_expiration_document') }}">Download expiration notice template (PDF)</a></p>
+  {% if expiration %}
+    <p><strong>{{ {'review': 'Delivery needs review', 'sending': 'Sending', 'sent': 'Sent', 'paused': 'Paused', 'scheduled': 'Scheduled'}[expiration.status] }}</strong>
+    {% if expiration.status == 'scheduled' and (expiration.cancel_by or expiration.term_end) < expiration_today %} · Notice window closed
+    {% elif expiration.sent_at %} · {{ timestamp(expiration.sent_at) }}
+    {% else %} · Reminder date {{ expiration.send_on }}{% endif %}</p>
+    {% if expiration.status == 'review' %}<p>Check the email provider’s delivery records before contacting the dealership again.</p>{% endif %}
+  {% endif %}
+  {% if not expiration or expiration.status in ['scheduled', 'paused'] %}
+  <form class="form" method="post" action="{{ url_for('owner_portal.wesell_agreement_expiration_schedule', agreement_id=agreement.id) }}">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <p>Use the dates and formal notice emails from the signed agreement. Complete the renewal fields only if the agreement renews.</p>
+    <label>Term end date
+      <input type="date" name="term_end" required value="{{ expiration.term_end if expiration else '' }}">
+    </label>
+    <label>At the end of the term
+      <select name="renewal" required>
+        <option value="">Select the signed option</option>
+        <option value="no"{% if expiration and not expiration.renewal_on %} selected{% endif %}>Agreement expires</option>
+        <option value="yes"{% if expiration and expiration.renewal_on and not expiration.annual_auto_charge %} selected{% endif %}>Agreement renews under its signed terms</option>
+        {% if agreement.term_months == 12 %}
+        <option value="annual"{% if expiration and expiration.annual_auto_charge %} selected{% endif %}>Automatically renews for 12 months with automatic billing</option>
+        {% endif %}
+      </select>
+    </label>
+    {% if agreement.term_months == 12 %}<p class="muted">Select automatic billing only when the signed agreement provides for both a 12-month renewal and automatic charges.</p>{% endif %}
+    <label>Renewal date
+      <input type="date" name="renewal_on" value="{{ expiration.renewal_on if expiration and expiration.renewal_on else '' }}">
+    </label>
+    <label>Cancellation deadline
+      <input type="date" name="cancel_by" value="{{ expiration.cancel_by if expiration and expiration.cancel_by else '' }}">
+    </label>
+    <label>Dealership notice email
+      <input type="email" name="dealer_email" maxlength="254" required value="{{ expiration.dealer_email if expiration else '' }}">
+    </label>
+    <label>WE-SELL cancellation email
+      <input type="email" name="cancellation_email" maxlength="254" value="{{ expiration.cancellation_email if expiration and expiration.cancellation_email else '' }}">
+    </label>
+    <p><button type="submit" name="action" value="schedule">Save notice schedule</button></p>
+  </form>
+  {% if expiration and expiration.status == 'scheduled' %}
+  <form class="form" method="post" action="{{ url_for('owner_portal.wesell_agreement_expiration_schedule', agreement_id=agreement.id) }}">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <button class="secondary" type="submit" name="action" value="pause">Pause notice</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p>Term end {{ expiration.term_end }}{% if expiration.renewal_on %} · Renewal {{ expiration.renewal_on }} · Cancellation deadline {{ expiration.cancel_by }}{% endif %}</p>
+  <p>Dealership notice email {{ expiration.dealer_email }}</p>
+  {% endif %}
+</section>
+{% endif %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}What to Check Before Buying a Used Car | WE-SELL{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
+<article class="wm-market wm-wrap wm-used-guide">
+  <a href="{{ url_for('home', _anchor='explore-wesell') }}">← Back to Explore WE-SELL</a>
+  <h1>What to Check Before Buying a Used Car</h1>
+  <img src="{{ url_for('static', filename='wesell-market/used-car-guide.webp') }}" alt="A shopper looking at a used car’s front tire" width="960" height="540">
+  <ol>
+    <li><strong>Get the VIN and check the history.</strong> Match the VIN on the listing with the vehicle and its paperwork. Ask for the history report and any maintenance records.</li>
+    <li><strong>Read the dealer’s Buyers Guide.</strong> Check whether the vehicle is sold as is or with a warranty, and ask for any promises in writing.</li>
+    <li><strong>Test-drive the car.</strong> Check visibility, seating comfort, and how the car feels when braking, steering, and accelerating.</li>
+    <li><strong>Arrange an independent inspection.</strong> Ask a mechanic you choose to look at the car before you commit.</li>
+  </ol>
+  <p><a href="https://consumer.ftc.gov/articles/buying-used-car-dealer">Read the FTC’s used-car buying advice</a></p>
+  <a class="wm-featured-action" href="{{ url_for('wesell_market_dealerships', condition='used') }}">Browse Used Cars <span aria-hidden="true">→</span></a>
+</article>
+{% endblock %}

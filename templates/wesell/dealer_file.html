@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ selected.name }} | WE-SELL Owner Portal</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,sans-serif;color:#152d44;background:#f3f6fa}
+*{box-sizing:border-box}
+body{margin:0}
+body>header{display:flex;align-items:center;gap:16px;min-height:62px;padding:12px max(24px,calc((100% - 1200px)/2));background:#0b223a;color:#e6edf6}
+body>header strong{color:#ffc942;letter-spacing:.02em;white-space:nowrap}
+main{width:min(1200px,calc(100% - 48px));margin:26px auto 52px}
+.section-anchor{display:block;height:0;scroll-margin-top:24px}
+a{color:#194e79;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #1d679c;outline-offset:3px}
+.back-link{display:inline-block;margin-bottom:14px;font-weight:650}
+.dealer-profile,.card{background:#fff;border:1px solid #dce4ed;border-radius:14px}
+.dealer-profile{padding:22px 26px 0}
+.dealer-heading{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+h1,h2,h3{color:#132b43;line-height:1.2}
+h1{margin:0;font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.035em;overflow-wrap:anywhere}
+h2{margin:0 0 16px;font-size:1.45rem;letter-spacing:-.02em}
+h3{margin:20px 0 6px;font-size:1rem}
+p{margin:8px 0 12px}
+small{display:block;margin-top:4px;color:#4a6075}
+dl{display:grid;grid-template-columns:1fr 1.55fr 1fr .85fr .8fr;gap:14px 20px;margin:18px 0 20px}
+dt{color:#495e73;font-size:.82rem;font-weight:650}
+dd{margin:2px 0 0;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#eaf0f7;font-size:.82rem;font-weight:700}
+.tag.approved{background:#e1f3e8;color:#195e3d}
+.tag.pending{background:#fff2cf;color:#744d06}
+.tag.rejected,.tag.revoked{background:#fbe8ea;color:#8c2d35}
+.section-nav{display:flex;gap:6px 16px;flex-wrap:wrap;border-top:1px solid #e4ebf3;padding:5px 0 0}
+.section-nav a{border-bottom:3px solid transparent;color:#405a72;display:block;padding:10px 6px 9px;font-weight:650;text-decoration:none}
+.section-nav a:hover{color:#143e62;background:#f4f8fc}
+.section-nav a[aria-current="location"]{color:#163e60;border-bottom-color:#194e79}
+.card{padding:24px 26px;margin:16px 0;scroll-margin-top:18px}
+article{background:#fff;border:1px solid #dce4ed;border-radius:10px;padding:16px;margin:12px 0}
+.panel-heading,.actions,.row,.pagination{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.panel-heading,.row{justify-content:space-between}
+.panel-heading h2{margin:0}
+.panel-heading{padding-bottom:14px;border-bottom:1px solid #e5ebf3}
+.button,button{display:inline-block;padding:8px 12px;border:1px solid #d7e2ed;border-radius:7px;background:#f0f5fa;color:#173d60;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
+.button:hover,button:hover{filter:brightness(.96)}
+button,.button.primary{background:#19456f;border-color:#19456f;color:white}
+button.secondary{background:#eaf0f7;border-color:#d7e2ed;color:#142b46}
+button.danger{background:#faecee;border-color:#f0cfd3;color:#8f2630}
+form{margin:12px 0}
+label{display:block;margin:8px 0;font-weight:600}
+input,select,textarea{display:block;width:100%;max-width:38rem;border:1px solid #aabbcd;border-radius:7px;padding:8px;margin-top:4px;color:inherit;font:inherit}
+.notice{background:#e5f3e9;border-radius:8px;padding:10px 12px}.expired{color:#9a292e;font-weight:650}
+.row{border-top:1px solid #e6edf4;padding:11px 0}
+.empty-state{color:#4a6075}
+summary{cursor:pointer;margin-top:12px}
+li{margin:8px 0}li span{white-space:pre-wrap;overflow-wrap:anywhere}
+.table{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #e5ebf3;padding:10px;vertical-align:top}
+.pagination:not(:empty){margin-top:12px}
+@supports selector(main:has(.section-anchor:target)){
+  main:not(:has(.section-anchor:target)) .card:not(#panel-agreements),
+  main:has(#agreements:target) .card:not(#panel-agreements),
+  main:has(#documents:target) .card:not(#panel-documents),
+  main:has(#approval:target) .card:not(#panel-approval),
+  main:has(#inventory:target) .card:not(#panel-inventory),
+  main:has(#inquiries:target) .card:not(#panel-inquiries){display:none}
+  main:not(:has(.section-anchor:target)) a[href="#agreements"],
+  main:has(#agreements:target) a[href="#agreements"],
+  main:has(#documents:target) a[href="#documents"],
+  main:has(#approval:target) a[href="#approval"],
+  main:has(#inventory:target) a[href="#inventory"],
+  main:has(#inquiries:target) a[href="#inquiries"]{color:#163e60;border-bottom-color:#194e79}
+}
+@media(max-width:870px){dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){main{width:calc(100% - 24px);margin-top:16px}.dealer-profile,.card{padding-inline:15px}dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.section-nav{gap:0 10px}.section-nav a{font-size:.88rem;padding-inline:2px}.panel-heading{align-items:flex-start;flex-direction:column}}
+
+.draft-delete summary{margin:0;padding:5px 9px;border-radius:7px;background:#faecee;color:#8f2630;font-weight:650}
+.draft-delete[open]{align-self:flex-start}
+.draft-delete form{margin:8px 0 0;padding:9px 11px;border:1px solid #eed4d7;border-radius:7px;background:#fff}
+.draft-delete p{margin:0 0 7px}
+</style>
+</head>
+<body>
+<header><strong>WE-SELL</strong>Owner Portal</header>
+<main>
+{% set sections = [('agreements', 'Agreements'), ('documents', 'Documents'), ('approval', 'Approval'), ('inventory', 'Sales inventory'), ('inquiries', 'Inquiries & appointments')] %}
+{% for id, label in sections %}<span id="{{ id }}" class="section-anchor" aria-hidden="true"></span>{% endfor %}
+<a class="back-link" href="{{ url_for('owner_portal.dashboard', tab='dealers') }}">Back to Dealerships</a>
+<div class="dealer-profile">
+<div class="dealer-heading">
+<h1>{{ selected.name }}</h1>
+<span class="tag {{ selected.status|lower }}">{{ selected.status }}</span>
+</div>
+<dl aria-label="Dealership profile">
+  <div><dt>Contact</dt><dd>{{ selected.contact_name or '—' }}</dd></div>
+  <div><dt>Email</dt><dd>{{ selected.email or '—' }}</dd></div>
+  <div><dt>Phone</dt><dd>{{ selected.sales_phone or '—' }}</dd></div>
+  <div><dt>City</dt><dd>{{ selected.city or '—' }}</dd></div>
+  <div><dt>Registered</dt><dd>{{ (selected.created_at|string)[:10] if selected.created_at else '—' }}</dd></div>
+</dl>
+
+<!-- WESELL_DEALERSHIP_FEED_ID_V1 -->
+<div style="border-top:1px solid #e4ebf3;padding:14px 0;">
+  <label for="wesell-inventory-feed-id" style="margin:0;color:#183d62;">
+    WE-SELL inventory feed ID
+  </label>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+    <input type="text" id="wesell-inventory-feed-id" value="{{ selected.wesell_inventory_feed_id }}"
+           readonly spellcheck="false"
+           style="width:12rem;max-width:100%;margin:0;font-family:ui-monospace,monospace;">
+    <button type="button" class="secondary" id="wesell-copy-feed-id" hidden>Copy ID</button>
+    <small id="wesell-feed-id-copy-status" role="status"></small>
+  </div>
+  <p class="empty-state">Share this ID with the dealership for WE-SELL inventory export setup. DealerCenter must enable the WE-SELL export destination before the dealership can enter it.</p>
+</div>
+<script>
+(() => {
+  const button = document.getElementById("wesell-copy-feed-id");
+  const input = document.getElementById("wesell-inventory-feed-id");
+  const status = document.getElementById("wesell-feed-id-copy-status");
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = "Copied";
+    } catch {
+      input.focus();
+      input.select();
+      status.textContent = "Press Command+C or Ctrl+C to copy.";
+    }
+  });
+})();
+</script>
+
+<nav class="section-nav" aria-label="Dealership file sections">
+  {% for id, label in sections %}
+  <a href="#{{ id }}" aria-controls="panel-{{ id }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+</div>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+
+<section class="card" id="panel-agreements" aria-labelledby="agreements-title">
+  <div class="panel-heading">
+  <h2 id="agreements-title">Agreements</h2>
+  <div class="actions">
+    <a class="button primary" href="{{ url_for('owner_portal.wesell_agreement_new', dealer_id=selected.id) }}">Create agreement</a>
+    <a class="button" href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id) }}">Manage agreements</a>
+    <a href="{{ url_for('owner_portal.wesell_agreement_dealer_profile', dealer_id=selected.id) }}">Agreement profile</a>
+  </div>
+  </div>
+  <h3>Signed agreements</h3>
+  {% for agreement in signed %}
+  <div class="row">
+    <div><a href="{{ url_for('owner_portal.wesell_agreements_detail', agreement_id=agreement.id) }}">{{ agreement.title }}</a>
+    <small>{{ agreement.term_months }} months · Sent {{ timestamp(agreement.sent_at) }}</small></div>
+    <a class="button" href="{{ url_for('owner_portal.wesell_agreements_file', agreement_id=agreement.id, copy='signed-pdf') }}">Download signed PDF</a>
+  </div>
+  {% else %}<p class="empty-state">No fully signed agreements yet.</p>{% endfor %}
+  {% if open_agreements or drafts %}
+  <h3>In progress</h3>
+  {% for draft in drafts %}
+  <div class="row"><div><a href="{{ url_for('owner_portal.wesell_agreement_edit', draft_id=draft.id) }}">{{ draft.fields.title or 'Untitled agreement' }}</a>{% if draft.updated_at %}<small>Updated {{ timestamp(draft.updated_at) }}</small>{% endif %}</div><div class="actions">
+      <span class="tag">Draft</span>
+      <details class="draft-delete">
+        <summary>Delete</summary>
+        <form method="post" action="{{ url_for('owner_portal.wesell_delete_dealer_agreement_draft', dealer_id=selected.id, draft_id=draft.id) }}">
+          <input type="hidden" name="csrf" value="{{ token }}">
+          <p>Permanently delete this draft?</p>
+          <button class="danger" type="submit">Delete draft</button>
+        </form>
+      </details>
+    </div></div>
+  {% endfor %}
+  {% for agreement in open_agreements %}
+  <div class="row"><div><a href="{{ url_for('owner_portal.wesell_agreements_detail', agreement_id=agreement.id) }}">{{ agreement.title }}</a>
+  <small>{{ agreement.term_months }} months · {{ timestamp(agreement.sent_at) }}</small></div><span class="tag">{{ states[agreement.status] }}</span></div>
+  {% endfor %}
+  {% endif %}
+</section>
+
+<section class="card" id="panel-documents" aria-labelledby="documents-title">
+  <h2 id="documents-title">Documents</h2>
+  <h3>Signed agreement copies</h3>
+  {% for agreement in signed %}
+  <div class="row">
+    <div><strong>{{ agreement.title }}</strong><small>{{ agreement.term_months }} months · Sent {{ timestamp(agreement.sent_at) }}</small></div>
+    <a class="button" href="{{ url_for('owner_portal.wesell_agreements_file', agreement_id=agreement.id, copy='signed-pdf') }}">Download signed PDF</a>
+  </div>
+  {% else %}<p class="empty-state">No fully signed agreements on file.</p>{% endfor %}
+  <h3>Supporting documents</h3>
+  {% include 'wesell/_dealer_document_panel.html' %}
+</section>
+
+<section class="card" id="panel-approval" aria-labelledby="approval-title">
+  <h2 id="approval-title">Approval</h2>
+  <p><strong>{{ selected.status }}</strong>{% if selected.rejection_reason %} · {{ selected.rejection_reason }}{% endif %}</p>
+  <form method="post" action="{{ url_for('owner_portal.change_dealer_status', dealer_id=selected.id) }}">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <input type="hidden" name="return_to_dealer_file" value="1">
+    <label>Decision reason<textarea name="reason" maxlength="1000" rows="2" required></textarea></label>
+    <div class="actions">
+    {% if selected.status == 'Pending' %}
+      <button name="action" value="approve">Approve dealership</button>
+      <button class="danger" name="action" value="reject">Reject application</button>
+    {% elif selected.status == 'Approved' %}
+      <button class="danger" name="action" value="revoke">Revoke approval</button>
+    {% else %}<button name="action" value="reapprove">Reapprove dealership</button>{% endif %}
+    </div>
+  </form>
+  <h3>Decision history</h3>
+  {% if history %}<ul>{% for review in history %}
+    <li><strong>{{ review_labels.get(review.action, review.action) }}</strong> · {{ timestamp(review.created_at) }}<br><span>{{ review.reason }}</span></li>
+  {% endfor %}</ul>{% else %}<p>No decisions recorded yet.</p>{% endif %}
+</section>
+
+<section class="card" id="panel-inventory" aria-labelledby="inventory-title">
+  <h2 id="inventory-title">Sales Inventory</h2>
+  {% if inventory %}
+  <div class="table"><table>
+    <thead><tr><th scope="col">Vehicle</th><th scope="col">Price</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for vehicle in inventory %}<tr>
+      <td>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} <small>Vehicle #{{ vehicle.id }}</small></td>
+      <td>{{ '${:,.2f}'.format(vehicle.price) if vehicle.price is not none else '—' }}</td><td>{{ vehicle.status }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>No vehicles on this page.</p>{% endif %}
+  <div class="pagination">
+  {% if inventory_page > 1 %}<a href="{{ url_for('owner_portal.wesell_dealer_file', dealer_id=selected.id, inventory_page=inventory_page-1, inquiry_page=inquiry_page, _anchor='inventory') }}">Previous vehicles</a>{% endif %}
+  {% if more_inventory %}<a href="{{ url_for('owner_portal.wesell_dealer_file', dealer_id=selected.id, inventory_page=inventory_page+1, inquiry_page=inquiry_page, _anchor='inventory') }}">More vehicles</a>{% endif %}
+  </div>
+</section>
+
+<section class="card" id="panel-inquiries" aria-labelledby="inquiries-title">
+  <h2 id="inquiries-title">Inquiries &amp; Appointments</h2>
+  {% if inquiries %}
+  <div class="table"><table>
+    <thead><tr><th scope="col">Buyer</th><th scope="col">Status</th><th scope="col">Appointment</th><th scope="col">Started</th></tr></thead>
+    <tbody>{% for inquiry in inquiries %}<tr>
+      <td>{{ inquiry.buyer or '—' }} <small>Inquiry #{{ inquiry.id }}</small></td>
+      <td>{{ inquiry.status|replace('_', ' ')|capitalize }}</td><td>{{ inquiry.appointment_time or '—' }}</td><td>{{ timestamp(inquiry.created_at) }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p>No inquiries on this page.</p>{% endif %}
+  <div class="pagination">
+  {% if inquiry_page > 1 %}<a href="{{ url_for('owner_portal.wesell_dealer_file', dealer_id=selected.id, inventory_page=inventory_page, inquiry_page=inquiry_page-1, _anchor='inquiries') }}">Previous inquiries</a>{% endif %}
+  {% if more_inquiries %}<a href="{{ url_for('owner_portal.wesell_dealer_file', dealer_id=selected.id, inventory_page=inventory_page, inquiry_page=inquiry_page+1, _anchor='inquiries') }}">More inquiries</a>{% endif %}
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  const links = document.querySelectorAll('.section-nav a');
+  const update = () => {
+    const hash = [...links].some(link => link.hash === location.hash) ? location.hash : '#agreements';
+    links.forEach(link => {
+      if (link.hash === hash) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  window.addEventListener('hashchange', update);
+  update();
+})();
+</script>
+</body>
+</html>

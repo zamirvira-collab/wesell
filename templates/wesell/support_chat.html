@@ -1,0 +1,55 @@
+{% set ai_enabled = wesell_support_ai_available() %}
+<style>
+#ws-chat-launcher[hidden]{display:none}
+#ws-chat-launcher{position:fixed;right:clamp(12px,3vw,32px);bottom:max(16px,env(safe-area-inset-bottom));z-index:50;border:0;border-radius:999px;background:#11685f;color:white;padding:13px 20px;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 5px 18px #102b2e38}
+#ws-chat{box-sizing:border-box;position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;max-width:calc(100vw - 24px);width:420px;max-height:calc(100dvh - 24px);height:555px;padding:0;border:1px solid #c6dbd7;border-radius:18px;background:white;color:#153235;box-shadow:0 20px 70px #112b3540;font:inherit;overflow:hidden}
+#ws-chat[open]{display:flex;flex-direction:column}
+#ws-chat::backdrop{background:#102a3540}
+#ws-chat header{background:#e7f5f1;color:#143e3c;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ws-chat h2{font:inherit;font-size:1.2rem;font-weight:800;margin:0}
+#ws-chat-mode,#ws-chat .ws-chat-notice{font-size:.83rem;line-height:1.4;margin:0}
+#ws-chat button{font:inherit;cursor:pointer}
+#ws-chat .ws-chat-close{font-size:1.3rem;line-height:1;background:white;color:#154d48;border:1px solid #9ebfba;border-radius:9px;width:44px;height:44px}
+#ws-chat-log{flex:1;min-height:0;overflow:auto;padding:15px 16px;display:flex;flex-direction:column;gap:10px}
+#ws-chat-log p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-width:89%;width:fit-content;padding:10px 12px;border-radius:12px;background:#eef4f4;line-height:1.45;color:#153235}
+#ws-chat-log .ws-chat-question{align-self:flex-end;background:#176b62;color:#fff}
+#ws-chat-log .ws-chat-author{font-size:.73rem;font-weight:750;display:block;margin-bottom:3px}
+#ws-chat .ws-chat-controls{border-top:1px solid #e0eae8;padding:10px 14px;display:grid;gap:8px;background:#fff}
+#ws-chat .ws-chat-topics{display:flex;gap:6px;overflow:auto;padding:2px 1px 4px}
+#ws-chat .ws-chat-topics button{white-space:nowrap;border:1px solid #b0cbc7;border-radius:999px;background:#fff;color:#164b45;padding:5px 9px;font-size:.86rem}
+#ws-chat form{display:flex;gap:8px;margin:0}
+#ws-chat input{min-width:0;flex:1;border:1px solid #a8bfbd;border-radius:8px;padding:9px;color:#153235;background:white;font:inherit;margin:0}
+#ws-chat [type="submit"]{border:0;border-radius:8px;padding:8px 13px;background:#11685f;color:#fff;font-weight:750}
+#ws-chat button:disabled{opacity:.6;cursor:wait}
+#ws-chat a{color:#115f59;text-decoration:underline;text-underline-offset:3px;font-weight:750}
+#ws-chat :focus-visible,#ws-chat-launcher:focus-visible,#ws-chat-open:focus-visible{outline:2px solid #0e625b;outline-offset:2px}
+#ws-chat :focus-visible:is([type="submit"]){outline-color:#0b423d}
+#ws-chat-state:empty{display:none}
+</style>
+<button id="ws-chat-launcher" type="button" aria-haspopup="dialog" aria-controls="ws-chat" hidden>Ask WE-SELL</button>
+<dialog id="ws-chat" aria-labelledby="ws-chat-title" data-url="{{ url_for('wesell_support_chat') }}" data-mode="{{ 'ai' if ai_enabled else 'guide' }}">
+  <header>
+    <div><h2 id="ws-chat-title">Ask WE-SELL</h2><p id="ws-chat-mode">{{ 'AI assistant' if ai_enabled else 'Guided help' }}</p></div>
+    <button class="ws-chat-close" type="button" aria-label="Close chat">×</button>
+  </header>
+  <div id="ws-chat-log" role="log" aria-label="Conversation" aria-relevant="additions" tabindex="0">
+    <p>I can help with rentals, vehicle listings, and WE-SELL accounts. Choose a topic or ask a question below.</p>
+  </div>
+  <div class="ws-chat-controls">
+    <div class="ws-chat-topics" role="group" aria-label="Help topics">
+      <button type="button" data-topic="rental">Renting a car</button>
+      <button type="button" data-topic="listing">Vehicle listings</button>
+      <button type="button" data-topic="account">Sign-in help</button>
+      <button type="button" data-topic="partner">Business accounts</button>
+    </div>
+    <p id="ws-chat-state" class="ws-chat-notice" role="status"></p>
+    <form>
+      <input name="question" aria-label="Your question" placeholder="Ask a question" maxlength="600" autocomplete="off" required>
+      <input name="csrf" type="hidden" value="{{ csrf }}">
+      <button type="submit">Send</button>
+    </form>
+    <p class="ws-chat-notice">{% if ai_enabled %}AI questions and recent AI replies are sent to OpenAI. {% endif %}Keep passwords, card details, and IDs out of chat.</p>
+    <a class="ws-chat-contact" href="{{ '' if request.endpoint == 'wesell_support' else url_for('wesell_support') }}#ws-support-request">Contact support</a>
+  </div>
+</dialog>
+<script defer src="{{ url_for('static', filename='wesell_support_chat.js', v=2) }}"></script>

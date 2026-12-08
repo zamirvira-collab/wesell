@@ -1,0 +1,28 @@
+{% macro hero(title, subtitle, photo, alt) %}
+<section class="wm-hero">
+  <div><h1>{{ title }}</h1><p>{{ subtitle }}</p>{{ caller() }}</div>
+  <img class="wm-hero-image" src="{{ url_for('static', filename='wesell-market/' ~ photo ~ '.webp') }}" alt="{{ alt }}" width="1200" height="700" fetchpriority="high">
+</section>
+{% endmacro %}
+
+{% macro nav(active='') %}
+<nav class="wm-nav" aria-label="Marketplace">
+  <a href="{{ url_for('home') }}">Marketplace home</a>
+  <a href="{{ url_for('rentals') }}"{% if active == 'rent' %} aria-current="page"{% endif %}>{{ 'Rentals' if active == 'rent' else 'Rent a Car' }}</a>
+  <a href="{{ url_for('wesell_market_dealerships') }}"{% if active == 'buy' %} aria-current="page"{% endif %}>Buy a Car</a>
+  <a href="{{ url_for('sell_car') }}"{% if active == 'sell' %} aria-current="page"{% endif %}>Sell Your Car</a>
+</nav>
+{% endmacro %}
+
+{% macro categories() %}
+<section class="wm-categories" aria-labelledby="wm-categories-title">
+  <h2 id="wm-categories-title">Explore Rental Cars</h2>
+  <div class="wm-grid">
+  {% for key, label in [('economy', 'Economy'), ('suv', 'SUV'), ('luxury', 'Premium')] %}
+    <a class="wm-category" href="{{ url_for('rentals', category=key, _anchor='rental-search') }}">
+      <span><strong>{{ label }}</strong><small>or similar</small></span><span aria-hidden="true">→</span>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endmacro %}

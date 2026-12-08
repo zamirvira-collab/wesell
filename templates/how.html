@@ -1,1 +1,549 @@
-{% extends 'base.html' %}{% block title %}How It Works{% endblock %}{% block content %}<section class="pagehero"><div class="eyebrow">SIMPLE. TRANSPARENT. CONVENIENT.</div><h1>Car shopping made easier.</h1><p>WE-SELL helps you connect with participating dealerships without the back-and-forth.</p></section><section class="section"><div class="stepgrid"><div class="step"><span>01</span><h2>Search</h2><p>Find a vehicle that fits your needs and budget.</p></div><div class="step"><span>02</span><h2>Request</h2><p>Tell WE-SELL you're interested. We send your inquiry to the dealership.</p></div><div class="step"><span>03</span><h2>Confirm</h2><p>The dealership proposes an appointment, and you confirm it through WE-SELL.</p></div><div class="step"><span>04</span><h2>Visit</h2><p>Visit the dealership for your scheduled appointment.</p></div><div class="step"><span>05</span><h2>Purchase</h2><p>If you buy the vehicle, the dealer reports the sale for verification.</p></div><div class="step"><span>06</span><h2>Reward</h2><p>After purchase verification, WE-SELL queues your $25 gas gift card.</p></div></div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}How It Works{% endblock %}
+{% block content %}
+
+<style>
+.ws-how-hero {
+    background:
+        linear-gradient(90deg, rgba(4,27,52,.85), rgba(4,27,52,.08)),
+        url("{{ url_for('static', filename='california_coast_suv.png') }}");
+    background-size: cover;
+    background-position: center;
+    padding: 85px 8%;
+    color: white;
+}
+
+.ws-how-hero h1 {
+    font-size: clamp(34px, 5vw, 58px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 15px 0;
+    color: white;
+}
+
+.ws-how-hero h1 span {
+    color: #ffc400;
+}
+
+.ws-how-hero p {
+    font-size: 18px;
+    max-width: 580px;
+    line-height: 1.7;
+    color: white;
+}
+
+.ws-how-eyebrow {
+    color: #ffc400;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.ws-how-container {
+    max-width: 1280px;
+    margin: auto;
+    padding: 55px 24px;
+    color: #09243f;
+}
+
+.ws-how-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.ws-how-heading h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.ws-how-heading p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.ws-how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 24px;
+}
+
+.ws-how-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(9,36,63,.06);
+}
+
+.ws-how-card h2 {
+    font-size: 25px;
+    margin: 16px 0 8px;
+}
+
+.ws-how-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: #fff6d6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+.ws-how-description {
+    color: #64748b;
+    line-height: 1.7;
+    min-height: 80px;
+}
+
+.ws-how-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 0;
+    border-top: 1px solid #edf0f4;
+}
+
+.ws-how-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fff5d0;
+    color: #09243f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.ws-how-step h3 {
+    font-size: 16px;
+    margin: 3px 0 7px;
+}
+
+.ws-how-step p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.ws-how-button {
+    display: block;
+    margin-top: auto;
+    padding: 15px;
+    border-radius: 10px;
+    background: #ffc400;
+    color: #09243f !important;
+    text-align: center;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ws-how-button:hover {
+    background: #efb700;
+}
+
+.ws-how-notice {
+    margin-top: 40px;
+    padding: 28px;
+    border-radius: 16px;
+    background: #f5f7fa;
+    text-align: center;
+}
+
+.ws-how-notice p {
+    color: #64748b;
+    line-height: 1.8;
+    max-width: 900px;
+    margin: 10px auto 0;
+}
+
+@media(max-width: 900px) {
+    .ws-how-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ws-how-description {
+        min-height: 0;
+    }
+
+    .ws-how-hero {
+        padding: 55px 24px;
+    }
+}
+</style>
+
+{# WESELL_HOW_IT_WORKS_SPLIT_HERO #}
+<style>
+.ws-how-intro {
+    --how-navy: #092742;
+    --how-gold: #f7c344;
+    --how-muted: #4c6073;
+    padding: clamp(26px, 5vw, 68px) clamp(18px, 5vw, 72px);
+    background: #f8f6f1;
+}
+.ws-how-intro, .ws-how-intro * { box-sizing: border-box; }
+.ws-how-intro .ws-how-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(28px, 4vw, 62px);
+    align-items: center;
+    max-width: 1310px;
+    margin: 0 auto;
+}
+.ws-how-intro .ws-how-hero-copy { min-width: 0; padding: clamp(12px, 2vw, 30px) 0; }
+.ws-how-intro .ws-how-hero-copy h1 {
+    margin: 0;
+    color: var(--how-navy);
+    font-size: clamp(2.55rem, 4.2vw, 4.35rem);
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -.047em;
+    text-wrap: balance;
+}
+.ws-how-intro .ws-how-hero-copy h1::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-top: 22px;
+    background: var(--how-gold);
+    border-radius: 2px;
+}
+.ws-how-intro .ws-how-hero-copy p {
+    max-width: 43ch;
+    margin: 20px 0 0;
+    color: var(--how-muted);
+    font-size: clamp(1rem, 1.5vw, 1.19rem);
+    line-height: 1.55;
+}
+.ws-how-intro .ws-how-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+}
+.ws-how-intro .ws-how-hero-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 15px;
+    color: var(--how-navy);
+    background: #fff;
+    border: 1px solid #b6c3ce;
+    border-radius: 8px;
+    font-size: .94rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+}
+.ws-how-intro .ws-how-hero-actions a:first-child { background: var(--how-gold); border-color: #dba934; }
+.ws-how-intro .ws-how-hero-actions a:hover { background: #fff4ca; border-color: #aa8124; }
+.ws-how-intro .ws-how-hero-actions a:focus-visible { outline: 3px solid #246a9e; outline-offset: 3px; }
+.ws-how-intro .ws-how-hero-photo {
+    position: relative;
+    min-width: 0;
+    height: clamp(290px, 30vw, 394px);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 18px;
+    background: #264858;
+}
+[data-ws-how-guide] { scroll-margin-top: 112px; }
+[data-ws-how-guide-intro] { padding-block-start: clamp(28px, 4vw, 55px) !important; }
+[data-ws-how-guide-title] { margin-block-start: 0 !important; }
+@media (max-width: 850px) {
+    .ws-how-intro .ws-how-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .ws-how-intro .ws-how-hero-copy { padding: 5px 0 0; }
+    .ws-how-intro .ws-how-hero-copy h1 { text-wrap: wrap; }
+    .ws-how-intro .ws-how-hero-photo { height: clamp(170px, 49vw, 320px); border-radius: 14px; }
+}
+
+.ws-how-intro [data-ws-how-google-map] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    background: #edf2f6;
+    border: 1px solid #d7e0e7;
+}
+.ws-how-intro [data-ws-how-google-map] iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.ws-how-intro .ws-how-map-link {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 15px;
+    border-top: 1px solid #d7e0e7;
+    background: #fff;
+}
+.ws-how-intro .ws-how-map-link a {
+    color: #174d79;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ws-how-intro .ws-how-map-link a:focus-visible { outline: 2px solid #246a9e; outline-offset: 3px; }
+@media (max-width: 850px) {
+    .ws-how-intro [data-ws-how-google-map] { height: clamp(250px, 62vw, 350px); }
+}
+
+
+/* WESELL_HOW_MAP_GUIDE_ROW */
+.ws-how-intro { padding: 0; }
+.ws-how-intro .ws-how-map-panel {
+    height: clamp(280px, 30vw, 420px);
+    background: #edf2f6;
+}
+.ws-how-intro .ws-how-map-panel iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.ws-how-intro .ws-how-hero-copy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(14px, 2vw, 30px);
+    width: min(calc(100% - 2 * clamp(18px, 5vw, 72px)), 1310px);
+    margin-inline: auto;
+    padding: clamp(20px, 3.2vw, 42px) 0;
+}
+.ws-how-intro .ws-how-hero-copy h1 {
+    font-size: clamp(1.6rem, 2.35vw, 2.5rem);
+    letter-spacing: -.035em;
+    text-wrap: wrap;
+}
+.ws-how-intro .ws-how-hero-copy h1::after {
+    width: 32px;
+    height: 3px;
+    margin-top: 10px;
+}
+.ws-how-intro .ws-how-hero-copy p {
+    max-width: 37ch;
+    margin: 0;
+    font-size: 1rem;
+}
+.ws-how-intro .ws-how-hero-actions { margin: 0; }
+.ws-how-intro .ws-how-hero-actions a { padding-inline: 12px; white-space: nowrap; }
+@media (max-width: 1080px) {
+    .ws-how-intro .ws-how-hero-copy { grid-template-columns: minmax(0, 1fr) auto; }
+    .ws-how-intro .ws-how-hero-copy p { grid-row: 2; }
+    .ws-how-intro .ws-how-hero-actions { grid-area: 1 / 2 / span 2; }
+}
+@media (max-width: 720px) {
+    .ws-how-intro .ws-how-map-panel { height: clamp(215px, 57vw, 310px); }
+    .ws-how-intro .ws-how-hero-copy { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ws-how-intro .ws-how-hero-actions { grid-area: auto; }
+}
+</style>
+<section class="ws-how-intro" aria-labelledby="wesell-how-title">
+    <div class="ws-how-map-panel">
+        <iframe title="Google Maps of the San Diego area"
+            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d429156.3510674016!2d-117.10775999999998!3d32.824487899999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sus!4v1796272624870!5m2!1sen!2sus"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+    </div>
+    <div class="ws-how-hero-copy">
+            <h1 id="wesell-how-title">How WE-SELL Works</h1>
+            <p>Compare rental offers, contact a dealership about a car, or connect with buyers for yours.</p>
+            <nav class="ws-how-hero-actions" aria-label="Jump to a marketplace guide">
+            <a href="#wesell-how-rent-a-car">Rent a Car <span aria-hidden="true">↓</span></a>
+            <a href="#wesell-how-buy-a-car">Buy a Car <span aria-hidden="true">↓</span></a>
+            <a href="#wesell-how-sell-your-car">Sell Your Car <span aria-hidden="true">↓</span></a>
+            </nav>
+        </div>
+</section>
+
+<section class="ws-how-container" data-ws-how-guide-intro>
+
+    <div class="ws-how-heading">
+        <h2 data-ws-how-guide-title>Explore the guides</h2>
+        
+    </div>
+
+    <div class="ws-how-grid">
+
+        <!-- RENT A CAR -->
+
+        <article class="ws-how-card">
+
+            <div class="ws-how-icon">&#128663;</div>
+
+            <h2 data-ws-how-guide id="wesell-how-rent-a-car" tabindex="-1">Rent a Car</h2>
+
+            <p class="ws-how-description">
+                Compare rental offers from participating companies and choose the one that fits your trip.
+            </p>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">1</span>
+                <div>
+                    <h3>Search Rentals</h3>
+                    <p>Enter your pickup location, rental dates, and preferred vehicle class.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">2</span>
+                <div>
+                    <h3>Compare Rental Offers</h3>
+                    <p>Compare rates and check mileage, extra charges, pickup requirements, and the cancellation deadline. “Or similar” means you may receive a comparable car in the same class.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">3</span>
+                <div>
+                    <h3>Book or Request a Rental</h3>
+                    <p>Book on the rental company’s website or request a rental through WE-SELL when available. Wait for confirmation before counting on the reservation. The rental company handles pickup and payment. {% if wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='rental-terms') }}">Read the Rental Terms and Conditions</a>.{% endif %}</p>
+                </div>
+            </div>
+
+            <a class="ws-how-button"
+               href="{{ url_for('home') }}#ws-rent">
+                Find Rental Cars
+            </a>
+
+        </article>
+
+        <!-- BUY A CAR -->
+
+        <article class="ws-how-card">
+
+            <div class="ws-how-icon">&#128665;</div>
+
+            <h2 data-ws-how-guide id="wesell-how-buy-a-car" tabindex="-1">Buy a Car</h2>
+
+            <p class="ws-how-description">
+                Browse new and used vehicles from participating dealerships and contact the dealer about a listing.
+            </p>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">1</span>
+                <div>
+                    <h3>Explore Vehicles</h3>
+                    <p>Compare listings by price, mileage, and features to find a car that fits your needs.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">2</span>
+                <div>
+                    <h3>Send an Inquiry</h3>
+                    <p>Ask about the vehicle through its listing. WE-SELL sends your inquiry to the dealership.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">3</span>
+                <div>
+                    <h3>Buy From the Dealership</h3>
+                    <p>Confirm price and availability, arrange a test drive, and complete the purchase directly with the dealership. {% if wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='dealership-terms') }}#customers-and-private-sellers">Read the buying terms</a>.{% endif %}</p>
+                </div>
+            </div>
+
+            <a class="ws-how-button"
+               href="{{ url_for('home') }}#ws-buy">
+                Explore Cars
+            </a>
+
+        </article>
+
+        <!-- SELL YOUR CAR -->
+
+        <article class="ws-how-card">
+
+            <div class="ws-how-icon">&#127991;</div>
+
+            <h2 data-ws-how-guide id="wesell-how-sell-your-car" tabindex="-1">Sell Your Car</h2>
+
+            <p class="ws-how-description">
+                Share your vehicle details on WE-SELL and communicate directly with interested buyers.
+            </p>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">1</span>
+                <div>
+                    <h3>Tell Us About Your Car</h3>
+                    <p>Enter your car’s year, make, model, mileage, and condition. Describe any known issues clearly.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">2</span>
+                <div>
+                    <h3>Connect With Buyers</h3>
+                    <p>Respond to inquiries, answer questions about the car, and arrange a time to meet.</p>
+                </div>
+            </div>
+
+            <div class="ws-how-step">
+                <span class="ws-how-number">3</span>
+                <div>
+                    <h3>Complete Your Sale</h3>
+                    <p>Agree on the price and handle payment and paperwork directly with the buyer. {% if wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='dealership-terms') }}#customers-and-private-sellers">Read the selling terms</a>.{% endif %}</p>
+                </div>
+            </div>
+
+            <div style="background:#fff9e8;
+    border:1px solid #f0d58a;
+    border-radius:12px;
+    padding:16px;
+    margin:0 0 20px;">
+
+    <h3 style="color:#09243f;
+        font-size:16px;margin:0 0 8px;">
+        &#128737; Safety First
+    </h3>
+
+    <p style="font-size:14px;
+        line-height:1.7;color:#475569;margin:0;">
+        Always meet buyers or sellers in a busy,
+        well-lit public location during daylight
+        hours. Avoid isolated locations. Report a suspicious listing or message through <a href="/support">WE-SELL Support</a>.
+        <a href="{{ url_for('buyer_seller_safety') }}"
+style="display:block;margin-top:12px;color:#005da8 !important;font-weight:700;text-decoration:underline !important;">
+Read Our Buyer &amp; Seller Safety Policy &rarr;
+</a>
+    </p>
+</div>
+
+<a class="ws-how-button"
+               href="/sell-your-car">
+                Sell Your Car
+            </a>
+
+        </article>
+
+    </div>
+
+    <div class="ws-how-notice">
+        <h2>Connecting People. Creating Opportunities.</h2>
+
+        <p>
+            WE-SELL is an automotive advertising and
+            connection marketplace. We help customers,
+            dealerships, rental companies and private
+            sellers connect. Vehicle sales and rental
+            services are provided by the respective
+            sellers and rental providers.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}
+
+{# WESELL_HOW_IT_WORKS_CARD_COPY #}

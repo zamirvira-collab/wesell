@@ -4,6 +4,19 @@
 {% block title %}{{ dealer.name }} Inventory | WE-SELL{% endblock %}
 
 {% block content %}
+{% if wesell_dealership_rating_summary is defined %}
+  {% set ws_summary = wesell_dealership_rating_summary(dealer.id) %}
+  <section aria-label="Dealership customer rating" style="max-width:1280px;margin:12px auto;padding:0 18px">
+    {% if ws_summary.total %}
+      <strong>{{ '%.1f'|format(ws_summary.average) }} out of 5</strong> ·
+      <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">{{ ws_summary.total }}
+      verified purchase {{ 'review' if ws_summary.total == 1 else 'reviews' }}</a>
+    {% else %}
+      <small>No verified purchase reviews yet</small>
+    {% endif %}
+  </section>
+{% endif %}
+
 
 <style>
 :root {
@@ -691,6 +704,28 @@
         </div>
 
     </section>
+{% if wesell_showroom_details is defined %}
+  {% set showroom = wesell_showroom_details(dealer.id) %}
+  {% if showroom and (showroom.has_logo or showroom.website or showroom.description or showroom.hours) %}
+    <section aria-labelledby="ws-showroom-about" style="max-width:1280px;margin:24px auto;padding:0 18px;color:#173047">
+      <div style="border:1px solid #d8e4ed;border-radius:14px;padding:20px;display:grid;gap:12px;background:#fff">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          {% if showroom.has_logo %}
+            <img src="{{ url_for('wesell_showroom_logo', dealer_id=dealer.id) }}" alt="{{ dealer.name }} logo"
+                 width="112" height="70" loading="lazy" style="width:112px;height:70px;object-fit:contain">
+          {% endif %}
+          <h2 id="ws-showroom-about" style="margin:0">About {{ dealer.name }}</h2>
+        </div>
+        {% if showroom.description %}<p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.description }}</p>{% endif %}
+        {% if showroom.hours %}
+          <div><h3 style="margin:0 0 4px">Business hours</h3><p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.hours }}</p></div>
+        {% endif %}
+        {% if showroom.website %}<div><a href="{{ showroom.website }}" rel="nofollow noopener">Visit dealership website</a></div>{% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+
 
 
     <!-- INVENTORY CONTENT -->
@@ -854,7 +889,9 @@
                         Clear All Filters
                     </a>
 
-                </form>
+                
+{{ wesell_shopper_controls | safe }}
+</form>
 
             </aside>
 

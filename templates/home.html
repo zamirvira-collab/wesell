@@ -14,7 +14,7 @@ html { scroll-behavior: smooth; }
       rgba(4,19,40,.55) 0%,
       rgba(4,19,40,.12) 55%,
       rgba(4,19,40,.05) 100%),
-    url("{{ url_for('static', filename='Luxury SUV Sunset Skyline Reflections.png') }}");
+    url("{{ url_for('static', filename='california_coast_suv.png') }}");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -398,6 +398,640 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   .ws-tab,.ws-benefit-card { transition: none; }
 }
+
+/* WE-SELL SPLIT MARKETPLACE */
+
+.ws-welcome {
+  text-align: center;
+  padding: 22px 0 28px;
+}
+
+.ws-welcome h1 {
+  color: #fff;
+  font-size: clamp(34px, 5vw, 60px);
+  font-weight: 900;
+  margin: 0 0 12px;
+  letter-spacing: -1.5px;
+}
+
+.ws-welcome p {
+  color: #fff;
+  font-size: 20px;
+  margin: 0;
+}
+
+.ws-marketplace-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.ws-marketplace-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 290px;
+  padding: 34px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.22);
+}
+
+.ws-rental-card {
+  background: linear-gradient(135deg,#071d34,#164b73);
+}
+
+.ws-buy-card {
+  background: linear-gradient(135deg,#071d34,#103652);
+}
+
+.ws-marketplace-label {
+  color: #ffc400;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.ws-marketplace-card h2 {
+  color: white;
+  font-size: clamp(30px,4vw,46px);
+  font-weight: 900;
+  margin: 18px 0 12px;
+}
+
+.ws-marketplace-card p {
+  color: #e2e8f0;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0 0 26px;
+  flex-grow: 1;
+}
+
+.ws-marketplace-action {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border-radius: 13px;
+  background: #ffc400;
+  color: #071b31;
+  text-align: center;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ws-marketplace-action:hover {
+  background: #ffda55;
+  color: #071b31;
+}
+
+.ws-buy-card .ws-tabs {
+  width: 100%;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin: 0;
+}
+
+.ws-buy-card .ws-tab {
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+.ws-buy-search-heading {
+  color: white;
+  font-size: 21px;
+  margin: 4px 6px 16px;
+}
+
+@media(max-width: 800px) {
+  .ws-marketplace-split {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-marketplace-card {
+    padding: 24px;
+    min-height: 240px;
+  }
+}
+
+@media(max-width: 400px) {
+  .ws-buy-card .ws-tab {
+    font-size: 12px;
+  }
+}
+
+
+/* WESELL_HOMEPAGE_V2 */
+
+.ws-welcome {
+    padding: 24px 0 30px;
+}
+
+.ws-welcome h1 {
+    font-size: clamp(32px, 4vw, 52px);
+    color: #ffffff;
+    letter-spacing: -1px;
+}
+
+.ws-welcome p {
+    color: #f1f5f9;
+    font-size: 19px;
+}
+
+.ws-marketplace-split {
+    gap: 20px;
+    max-width: 1060px;
+    margin: 0 auto 25px;
+}
+
+.ws-marketplace-card {
+    background: #eef3f8;
+    border: 1px solid #dce4ed;
+    border-radius: 20px;
+    padding: 24px;
+    min-height: 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+
+.ws-marketplace-card h2 {
+    color: #09243f;
+    font-size: 32px;
+    margin: 0 0 10px;
+    letter-spacing: -.6px;
+}
+
+.ws-marketplace-card p {
+    color: #475569;
+    font-size: 16px;
+    margin: 0 0 18px;
+    flex-grow: 0;
+}
+
+.ws-marketplace-action {
+    background: #ffc400;
+    color: #09243f;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.ws-buy-card .ws-marketplace-action {
+    background: #09243f;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.ws-buy-card .ws-marketplace-action:hover {
+    background: #164568;
+    color: white;
+}
+
+.ws-buy-card .ws-tabs {
+    grid-template-columns: 1fr;
+    gap: 9px;
+}
+
+.ws-buy-card .ws-tab {
+    background: transparent;
+    color: #09243f;
+    border: 1px solid #cbd5e1;
+    min-height: 42px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.ws-buy-card .ws-tab.active {
+    background: #fff3c4;
+    border-color: #ffc400;
+}
+
+.ws-buy-card .ws-tab:hover {
+    background: #ffffff;
+    color: #09243f;
+    transform: none;
+    box-shadow: none;
+}
+
+.ws-buy-card .ws-tab:focus-visible {
+    outline: 3px solid #09243f;
+}
+
+.ws-benefits {
+    display: none;
+}
+
+#ws-buy-search {
+    scroll-margin-top: 100px;
+}
+
+@media(max-width:800px) {
+    .ws-marketplace-split {
+        grid-template-columns: 1fr;
+    }
+    .ws-marketplace-card {
+        padding: 20px;
+    }
+}
+
+
+/* WESELL_MAIN_SEARCH_V4 */
+
+.ws-hero {
+    min-height: 580px;
+    padding: 35px 24px 90px;
+}
+
+.ws-welcome {
+    padding: 15px 0 35px;
+}
+
+.ws-main-navigation {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 20px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-main-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 16px 8px;
+    background: white;
+    color: #09243f;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ws-main-option svg {
+    width: 72px;
+    height: 58px;
+}
+
+.ws-main-option.active {
+    border-bottom-color: #ffc400;
+    background: #fff9e5;
+}
+
+.ws-main-option:hover {
+    background: #fff9e5;
+    color: #09243f;
+    text-decoration: none;
+}
+
+.ws-rental-search {
+    background: white;
+    padding: 25px;
+    border-radius: 0 0 20px 20px;
+    color: #09243f;
+}
+
+.ws-rental-fields {
+    display: grid;
+    grid-template-columns: 1.7fr repeat(4,1fr) auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.ws-rental-fields label {
+    display: block;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ws-rental-fields input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 49px;
+    padding: 8px;
+    margin-top: 8px;
+    background: white;
+    color: #09243f;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+#ws-buy-search {
+    display: none;
+    background: white;
+    border: 0;
+    border-radius: 0 0 20px 20px;
+    box-shadow: none;
+}
+
+.ws-buy-options {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px;
+}
+
+.ws-buy-options .ws-tab {
+    width: auto;
+    min-width: 120px;
+    background: #eef3f8;
+    color: #09243f;
+    border: 1px solid #cbd5e1;
+    font-size: 15px;
+}
+
+.ws-buy-options .ws-tab.active {
+    background: #ffc400;
+    border-color: #ffc400;
+}
+
+@media(max-width:1000px) {
+    .ws-rental-fields {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .ws-main-navigation {
+        padding: 5px 8px 0;
+    }
+    .ws-main-option {
+        font-size: 13px;
+    }
+    .ws-main-option svg {
+        width: 50px;
+        height: 45px;
+    }
+    .ws-rental-search {
+        padding: 15px;
+    }
+    .ws-rental-fields label:first-child,
+    .ws-rental-fields button {
+        grid-column: 1 / -1;
+    }
+}
+
+
+
+/* WESELL_FLOATING_SEARCH_DESIGN */
+
+.ws-hero {
+    position: relative;
+    isolation: isolate;
+    background: #ffffff;
+    min-height: 0;
+    padding: 24px 24px 75px;
+}
+
+.ws-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 20px;
+    left: 24px;
+    right: 24px;
+    height: 380px;
+    border-radius: 32px;
+    background:
+        linear-gradient(90deg,
+            rgba(4,19,40,.65),
+            rgba(4,19,40,.08)),
+        url("{{ url_for('static', filename='california_coast_suv.png') }}");
+    background-size: cover;
+    background-position: center;
+}
+
+.ws-inner {
+    max-width: 1280px;
+    margin: auto;
+}
+
+.ws-welcome {
+    text-align: left;
+    padding: 65px 35px 85px;
+}
+
+.ws-welcome h1 {
+    max-width: 680px;
+    font-size: clamp(34px,4.5vw,64px);
+    font-weight: 800;
+    line-height: 1.12;
+    color: white;
+}
+
+.ws-welcome h1 span {
+    color: #ffc400;
+}
+
+.ws-welcome p {
+    color: white;
+    font-size: 19px;
+}
+
+.ws-floating-search {
+    position: relative;
+    width: 94%;
+    margin: 0 auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 26px;
+    box-shadow: 0 12px 32px rgba(9,36,63,.14);
+    overflow: hidden;
+}
+
+.ws-main-navigation {
+    display: grid !important;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    padding: 0 24px;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ws-main-option {
+    flex-direction: row;
+    gap: 12px;
+    padding: 20px 10px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #09243f;
+    background: white;
+    border: 0;
+    border-bottom: 3px solid transparent;
+}
+
+.ws-main-option svg {
+    width: 36px;
+    height: 36px;
+}
+
+.ws-main-option.active {
+    background: white;
+    border-bottom-color: #ffc400;
+}
+
+.ws-main-option:hover {
+    background: #f8fafc;
+    color: #09243f;
+}
+
+.ws-main-option:focus-visible {
+    outline: 2px solid #09243f;
+    outline-offset: -4px;
+}
+
+#ws-rental-search,
+#ws-buy-search {
+    box-sizing: border-box;
+    padding: 24px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+}
+
+.ws-rental-fields input {
+    height: 52px;
+    border-radius: 12px;
+    border-color: #d6dde5;
+}
+
+.ws-search-button {
+    background: #ffc400;
+    border-radius: 12px;
+}
+
+@media(max-width:700px) {
+    .ws-hero {
+        padding: 12px 12px 40px;
+    }
+
+    .ws-hero::before {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        height: 320px;
+        border-radius: 22px;
+    }
+
+    .ws-welcome {
+        padding: 40px 20px 50px;
+    }
+
+    .ws-floating-search {
+        width: 96%;
+        border-radius: 20px;
+    }
+
+    .ws-main-navigation {
+        padding: 0 8px;
+    }
+
+    .ws-main-option {
+        flex-direction: column;
+        gap: 5px;
+        padding: 12px 4px;
+        font-size: 12px;
+    }
+
+    .ws-main-option svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    #ws-rental-search,
+    #ws-buy-search {
+        padding: 15px;
+    }
+}
+
+
+/* WE-SELL FINAL HOMEPAGE DESIGN */
+
+header.nav {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+header.nav nav > a {
+    color: #09243f !important;
+}
+
+header.nav nav > a:hover,
+header.nav nav > a.ws-active {
+    color: #09243f !important;
+    border-bottom-color: #ffc400;
+}
+
+header.nav nav a.ws-saved-nav {
+    border-left-color: #d6dde5;
+}
+
+header.nav .ws-business-button:focus-visible {
+    outline-color: #09243f;
+}
+
+.ws-hero {
+    padding: 0 24px 45px;
+    background: #ffffff;
+}
+
+.ws-hero::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 460px;
+    border-radius: 0;
+    background-position: center;
+}
+
+.ws-welcome {
+    min-height: 300px;
+    box-sizing: border-box;
+    padding: 75px 20px 45px;
+}
+
+.ws-welcome h1 {
+    max-width: 650px;
+}
+
+.ws-floating-search {
+    width: 100%;
+    max-width: 1280px;
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+.ws-main-option {
+    background: #ffffff;
+}
+
+@media(max-width:700px) {
+    .ws-hero {
+        padding: 0 12px 35px;
+    }
+
+    .ws-hero::before {
+        height: 320px;
+    }
+
+    .ws-welcome {
+        min-height: 290px;
+        padding: 45px 15px;
+    }
+}
+
+
 </style>
 
 <!-- HERO -->
@@ -405,54 +1039,677 @@ html { scroll-behavior: smooth; }
 <section class="ws-hero">
   <div class="ws-inner">
 
-    <h1 class="ws-main-heading">
-      Find Your Perfect Car.
-      <span class="ws-heading-line">
-        <em>WE-SELL</em> Takes You to the Right Place.
-      </span>
-    </h1>
 
-    <p class="ws-description">
-      Search vehicles from trusted dealerships.
-      We handle the communication and appointment scheduling,
-      so you can shop with confidence.
+    <div class="ws-welcome">
+      <h1>Your <span>Next Car</span> Starts Here.</h1>
+      <p>Buy it, Rent it, Sell it. WE-SELL connects you.</p>
+    </div>
+
+    
+<div class="ws-floating-search">
+<div class="ws-main-navigation">
+  <button type="button" class="ws-main-option active"
+          id="ws-rent-tab" onclick="wsMode('rent')">
+    <svg viewBox="0 0 80 60" aria-hidden="true">
+      <path d="M15 28 L23 12 H57 L65 28" fill="#ffc400" stroke="#09243f" stroke-width="3"/>
+      <rect x="9" y="25" width="62" height="26" rx="9" fill="#ffc400" stroke="#09243f" stroke-width="3"/>
+      <path d="M25 15 H55 L60 26 H20Z" fill="#dce9f5"/>
+      <rect x="14" y="43" width="10" height="14" rx="3" fill="#09243f"/>
+      <rect x="56" y="43" width="10" height="14" rx="3" fill="#09243f"/>
+      <rect x="15" y="31" width="12" height="7" rx="3" fill="white"/>
+      <rect x="53" y="31" width="12" height="7" rx="3" fill="white"/>
+    </svg>
+    <span>Rent a Car</span>
+  </button>
+
+  <button type="button" class="ws-main-option"
+          id="ws-buy-tab" onclick="wsMode('buy')">
+    <svg viewBox="0 0 80 60" aria-hidden="true">
+      <path d="M8 35 L18 28 L30 13 H52 L66 29 L73 35 V46 H7Z" fill="#12395d" stroke="#09243f" stroke-width="3"/>
+      <path d="M32 17 H49 L59 28 H24Z" fill="#dce9f5"/>
+      <circle cx="22" cy="46" r="9" fill="#09243f"/>
+      <circle cx="59" cy="46" r="9" fill="#09243f"/>
+      <circle cx="22" cy="46" r="4" fill="#dce9f5"/>
+      <circle cx="59" cy="46" r="4" fill="#dce9f5"/>
+      <path d="M63 32 H72 V38 H63Z" fill="#ffc400"/>
+    </svg>
+    <span>Buy a Car</span>
+  </button>
+
+  <a class="ws-main-option"
+     href="{{ url_for('sell_car') }}">
+    <svg viewBox="0 0 80 60" aria-hidden="true">
+      <path d="M12 29 L37 5 H68 V35 L42 58Z" fill="#ffc400" stroke="#09243f" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="57" cy="16" r="5" fill="white" stroke="#09243f" stroke-width="2"/>
+      <text x="39" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#09243f">$</text>
+    </svg>
+    <span>Sell Your Car</span>
+  </a>
+</div>
+
+
+<div id="ws-rental-search" class="ws-rental-search">
+
+  <form action="{{ url_for('rentals') }}" method="get"
+        id="ws-rental-form">
+
+    <input type="hidden" name="from_home" value="1">
+    <input type="hidden" name="pickup_time" value="10:00">
+    <input type="hidden" name="return_time" value="10:00">
+
+    <div class="ws-rental-fields ws-rental-new">
+
+      <label>Pick-up location
+        <input name="pickup_location"
+               id="ws-pickup-location"
+               placeholder="Enter city or airport"
+               required>
+      </label>
+
+      <label>Drop-off location
+        <input name="dropoff_location"
+               id="ws-dropoff-location"
+               placeholder="Same as pick-up">
+      </label>
+
+      <div class="ws-date-field">
+        <label for="ws-date-range">Rental dates</label>
+
+        <input id="ws-date-range"
+               placeholder="Select rental dates"
+               autocomplete="off">
+
+        <div id="ws-native-dates">
+          <label>Pick-up date
+            <input type="date" name="pickup_date"
+                   id="ws-pickup-date" required>
+          </label>
+
+          <label>Return date
+            <input type="date" name="return_date"
+                   id="ws-return-date" required>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="ws-search-button">
+        Search Rental Cars
+      </button>
+
+    </div>
+  </form>
+{# WESELL_HOMEPAGE_RETURN_LOCATION_V1 #}
+<style>
+  #ws-home-return-option {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    margin: 8px 0 0;
+    color: #14243a;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #ws-home-return-option[hidden] {
+    display: none !important;
+  }
+  #ws-home-return-option label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 5px 12px;
+    background: #fff;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  #ws-home-return-option input[type="checkbox"] {
+    appearance: auto;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: #18385a;
+  }
+  #ws-home-return-option input:focus-visible {
+    outline: 2px solid #235984;
+    outline-offset: 3px;
+  }
+  #ws-rental-search input[name="dropoff_location"][data-ws-same-return] {
+    background: #f5f7fa;
+    color: #33475f;
+  }
+</style>
+<div id="ws-home-return-option" hidden>
+  <label for="ws-home-same-return">
+    <input id="ws-home-same-return" type="checkbox" checked>
+    <span>Return to the same location</span>
+  </label>
+</div>
+<script>
+(() => {
+  const option = document.getElementById("ws-home-return-option");
+  const form = document.getElementById("ws-rental-form");
+  if (!(form instanceof HTMLFormElement) || !option) return;
+
+  const pickup = form.elements.namedItem("pickup_location");
+  const dropoff = form.elements.namedItem("dropoff_location");
+  const same = document.getElementById("ws-home-same-return");
+  if (!(pickup instanceof HTMLInputElement) ||
+      !(dropoff instanceof HTMLInputElement) ||
+      !(same instanceof HTMLInputElement)) return;
+
+  const initialPlaceholder = dropoff.getAttribute("placeholder");
+  let alternate = dropoff.value.trim() !== pickup.value.trim() ? dropoff.value : "";
+  same.setAttribute("aria-controls", dropoff.id || (dropoff.id = "ws-home-dropoff-location"));
+  same.checked = !alternate.trim();
+
+  function copyPickup() {
+    if (same.checked) dropoff.value = pickup.value;
+  }
+
+  function updateReturn() {
+    dropoff.readOnly = same.checked;
+    dropoff.required = !same.checked;
+    dropoff.toggleAttribute("data-ws-same-return", same.checked);
+    if (same.checked) {
+      dropoff.placeholder = initialPlaceholder || "Same as pick-up";
+      copyPickup();
+    } else {
+      dropoff.placeholder = "Enter return city or airport";
+      dropoff.value = alternate;
+    }
+  }
+
+  same.addEventListener("change", () => {
+    updateReturn();
+    if (!same.checked) dropoff.focus();
+  });
+  pickup.addEventListener("input", copyPickup);
+  pickup.addEventListener("change", copyPickup);
+  dropoff.addEventListener("input", () => {
+    if (!same.checked) alternate = dropoff.value;
+  });
+  form.addEventListener("submit", () => {
+    copyPickup();
+  }, {capture: true});
+  form.addEventListener("formdata", (event) => {
+    if (same.checked) event.formData.set(dropoff.name, pickup.value.trim());
+  });
+  window.addEventListener("pageshow", () => {
+    if (!same.checked) alternate = dropoff.value;
+    updateReturn();
+  });
+
+  updateReturn();
+  function updateOptionVisibility() {
+    option.hidden = !form.getClientRects().length;
+  }
+
+  updateOptionVisibility();
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(updateOptionVisibility).observe(form);
+  }
+})();
+</script>
+
+</div>
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+
+<style>
+#ws-rental-search .ws-rental-new {
+    display: grid;
+    grid-template-columns:
+        minmax(0,1fr)
+        minmax(0,1fr)
+        minmax(0,1.3fr)
+        auto;
+    gap: 12px;
+    align-items: end;
+}
+
+#ws-rental-search .ws-rental-new input {
+    height: 54px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #09243f;
+}
+
+#ws-rental-search .ws-search-button {
+    height: 54px;
+    margin: 0;
+}
+
+#ws-date-range {
+    display: none;
+    cursor: pointer;
+}
+
+#ws-native-dates {
+    display: flex;
+    gap: 8px;
+}
+
+#ws-native-dates label {
+    flex: 1;
+}
+
+.flatpickr-calendar {
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 12px 40px rgba(9,36,63,.18);
+    font-family: Arial, sans-serif;
+    z-index: 99999 !important;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: #09243f !important;
+    border-color: #09243f !important;
+    color: white !important;
+}
+
+.flatpickr-day.inRange {
+    background: #fff3c4 !important;
+    border-color: #fff3c4 !important;
+    box-shadow: none !important;
+}
+
+.flatpickr-months {
+    margin-bottom: 15px;
+}
+
+@media(max-width: 900px) {
+    #ws-rental-search .ws-rental-new {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    #ws-rental-search .ws-rental-new {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("ws-rental-form");
+    const pickup = document.getElementById("ws-pickup-date");
+    const dropoff = document.getElementById("ws-return-date");
+    const range = document.getElementById("ws-date-range");
+
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    pickup.min = localToday;
+    dropoff.min = localToday;
+
+    pickup.addEventListener("change", function () {
+        dropoff.min = pickup.value;
+    });
+
+    if (typeof flatpickr === "function") {
+
+        flatpickr(range, {
+            mode: "range",
+            minDate: "today",
+            dateFormat: "D, M j",
+            locale: {
+                rangeSeparator: " - "
+            },
+            defaultDate: [
+                new Date(new Date().setDate(new Date().getDate() + 2)),
+                new Date(new Date().setDate(new Date().getDate() + 5))
+            ],
+
+            onReady: function(dates, text, instance) {
+                if (dates.length === 2) {
+                    pickup.value = instance.formatDate(
+                        dates[0], "Y-m-d"
+                    );
+                    dropoff.value = instance.formatDate(
+                        dates[1], "Y-m-d"
+                    );
+                }
+            },
+            showMonths: window.innerWidth > 700 ? 2 : 1,
+            disableMobile: true,
+
+            onChange: function (dates, text, instance) {
+
+                pickup.value = "";
+                dropoff.value = "";
+
+                if (dates.length > 0) {
+                    pickup.value = instance.formatDate(
+                        dates[0], "Y-m-d"
+                    );
+                }
+
+                if (dates.length === 2) {
+                    dropoff.value = instance.formatDate(
+                        dates[1], "Y-m-d"
+                    );
+                }
+            }
+        });
+
+        range.style.display = "block";
+        document.getElementById("ws-native-dates")
+            .style.display = "none";
+
+        pickup.required = false;
+        dropoff.required = false;
+    }
+
+    form.addEventListener("submit", function (event) {
+
+        if (!pickup.value || !dropoff.value ||
+            pickup.value < localToday ||
+            dropoff.value <= pickup.value) {
+
+            event.preventDefault();
+            alert("Please select valid pick-up and return dates.");
+            return;
+        }
+
+        const pickupLocation =
+            document.getElementById("ws-pickup-location");
+
+        const dropoffLocation =
+            document.getElementById("ws-dropoff-location");
+
+        if (!dropoffLocation.value.trim()) {
+            dropoffLocation.value = pickupLocation.value;
+        }
+    });
+});
+</script>
+
+<style>
+#ws-rental-inventory {
+    max-width: 1160px;
+    margin: 35px auto;
+    padding: 0 15px;
+}
+.ws-live-rental-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+.ws-live-rental-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+.ws-live-rental-image {
+    height: 190px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ws-live-rental-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.ws-live-rental-body {
+    padding: 20px;
+    color: #09243f;
+}
+.ws-live-rental-price {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 16px 0;
+}
+.ws-live-rental-link {
+    display: block;
+    background: #ffc400;
+    color: #09243f;
+    text-align: center;
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    text-decoration: none;
+}
+</style>
+
+<section id="ws-rental-inventory">
+    <h2 style="color:#09243f;margin-bottom:22px;">
+        Explore Rental Cars
+    </h2>
+
+    <div class="ws-live-rental-grid">
+    {% for car in rental_vehicles %}
+        <article class="ws-live-rental-card">
+            <div class="ws-live-rental-image">
+                {% if car.photo_id %}
+                <img src="{{ url_for('rental_portal.rental_vehicle_photo', photo_id=car.photo_id) }}"
+                     alt="{{ car.make }} {{ car.model }}"
+                     loading="lazy">
+                {% else %}
+                <span>Photo coming soon</span>
+                {% endif %}
+            </div>
+
+            <div class="ws-live-rental-body">
+                <h3>{{ car.category|title }}</h3>
+
+                <p>{{ car.year }} {{ car.make }} {{ car.model }}
+                {% if car.booking_method in ('category', 'both') %}
+                    or similar
+                {% endif %}
+                </p>
+
+                <strong>{{ car.company_name }}</strong>
+                <p>{{ car.pickup_city }}</p>
+
+                <p>
+                    {{ car.transmission or '' }}
+                    {% if car.passenger_capacity %}
+                    | {{ car.passenger_capacity }} passengers
+                    {% endif %}
+                    {% if car.luggage_capacity is not none %}
+                    | {{ car.luggage_capacity }} bags
+                    {% endif %}
+                </p>
+
+                <div class="ws-live-rental-price">
+                    ${{ '%.2f'|format(car.daily_rate_cents / 100) }}
+                    <small style="font-size:14px;">/ day</small>
+                </div>
+
+                <a class="ws-live-rental-link"
+                   href="{{ url_for('rentals') }}#rentalGrid">
+                    Check Availability
+                </a>
+            </div>
+        </article>
+    {% else %}
+        <p>No rental vehicles are currently listed.</p>
+    {% endfor %}
+    </div>
+
+    <p style="color:#64748b;font-size:13px;margin-top:18px;">
+        Rates are subject to availability. Taxes and additional fees may apply.
     </p>
 
-    <div class="ws-search-panel">
-
-      <!-- FOUR HORIZONTAL BUTTONS -->
-
-      <div class="ws-tabs"
-           role="group"
-           aria-label="Vehicle shopping options">
-
-        <button type="button"
-                class="ws-tab active"
-                data-type="used"
-                aria-pressed="true"
-                onclick="selectCarType(this)">
-          Used Cars
-        </button>
-
-        <button type="button"
-                class="ws-tab"
-                data-type="new"
-                aria-pressed="false"
-                onclick="selectCarType(this)">
-          New Cars
-        </button>
-
-        <a href="{{ url_for('sell_car') }}"
-           class="ws-tab">
-          Sell Your Car
-        </a>
-
-        <a href="{{ url_for('rentals') }}"
-           class="ws-tab">
-          Rent a Car
-        </a>
-
+{# WESELL_HOME_RENTAL_BENEFITS_V1 #}
+<style>
+  #ws-home-rental-benefits {
+    box-sizing: border-box;
+    width: 100%;
+    margin: clamp(28px, 5vw, 54px) auto 0;
+    color: #182b43;
+    text-align: left;
+  }
+  #ws-home-rental-benefits .ws-benefits-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin: 0 0 16px;
+  }
+  #ws-home-rental-benefits .ws-benefits-title {
+    margin: 0;
+    color: #182b43;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.035em;
+  }
+  #ws-home-rental-benefits .ws-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #ws-home-rental-benefits .ws-benefits-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: clamp(14px, 2.2vw, 23px);
+    background: #fff;
+    border: 1px solid #e0e7ef;
+    border-radius: 16px;
+  }
+  #ws-home-rental-benefits .ws-benefits-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 13px;
+    background: #fff0e6;
+    border-radius: 12px;
+  }
+  #ws-home-rental-benefits .ws-benefits-icon img {
+    display: block;
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+  }
+  #ws-home-rental-benefits .ws-benefits-card h3 {
+    margin: 0 0 6px;
+    color: #182b43;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  #ws-home-rental-benefits .ws-benefits-card p {
+    margin: 0;
+    color: #46586b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  #ws-home-rental-benefits .ws-benefits-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    gap: 6px;
+    color: #19476e;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #ws-home-rental-benefits .ws-benefits-link:hover {
+    color: #a3431b;
+  }
+  #ws-home-rental-benefits .ws-benefits-link:focus-visible {
+    outline: 2px solid #235984;
+    outline-offset: 3px;
+  }
+  @media (max-width: 880px) {
+    #ws-home-rental-benefits .ws-benefits-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    #ws-home-rental-benefits .ws-benefits-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #ws-home-rental-benefits .ws-benefits-card {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+    #ws-home-rental-benefits .ws-benefits-card .ws-benefits-icon {
+      margin-bottom: 0;
+    }
+  }
+</style>
+<section id="ws-home-rental-benefits" aria-labelledby="ws-home-rental-benefits-title">
+  <div class="ws-benefits-header">
+    <h2 id="ws-home-rental-benefits-title" class="ws-benefits-title">Know your rental options</h2>
+    <a class="ws-benefits-link" href="{{ url_for('rentals') }}">
+      Browse rental cars <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="ws-benefits-grid">
+    <article class="ws-benefits-card">
+      <div class="ws-benefits-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAABQdJREFUeJztm09oHFUcx7+/t5uuFTRaRQibLWFDTqaKhR5dWZKltRHRw15MIr20pAi9FOohh7DQixUv2kMlIqEJeNhLe0gwbEIg8Vb0UIKXkBCzGwJC1VgonWRnfh6ysZvZWd9vNjs7s3U+x9/M+773vjvze3/mLTEzQuqj/G5A0AkN0hAapCE0SENokIbQIA2hQRpCgzREvRLOZ3o7DWsvCwAxdSKfLazvtpP+IeTFTDqf6e002HgAoK8SWotR7FyzOuG1fjWevGKVX7avKtR3+Gu3g3413uQg4jdEsaDqVxEmaQ2hQRqOlaR/SMdfL0dVCoxuYpz8V5SQZvD5IxWB5pmxdIy2PtMS6JPCE1gomcTLny6UHjVcVyMG3R1MvKXANwFcBBBptPIWYYIwy0qNj85vrbot7NqgmUziCphvA+hwW5nPlBl0fXSh+LWbQq4Mmh6Mf0ag266bFiCYcXV0sXRHer/YoMpr9TM8nH23iH2OqLPS103c2UrOcbr/ITPPEdRfh4EgJGmG9QoRDQE4YyveAZNvAvhIUpfIoLuD3a+pg4Rsb+qXI4ulz2F7DGcGuyMAjnSAwcsji6UvJPXpkOrncjSeXInfIuD6kVaDh/IXEqeyPxb/0NUlmgdFmFKoHa0eOpkTJCYm2Np4d/sGGPbXKWqUrZREQzZRVOi2h5h5LsjmHDIxwRYUz9Zc4No+OSEyiJlfsseI6HH9AvS7KNYobvWZ/q6JEb0sqcqTpUZMncgDWKsKrVVibaFfjScGZQvruzGKnQPTZTBdbvZejdf61TQ8pyFQamYgYUruNay9sZmBRKNVHVufiFKMxtKl1KAX7AEGnwcdHWqDSh1ravrkhOwVY+oXt6ZdEPYp3A/SIDOI2PU2QeAR9kmag57W6DdxbeU1Tms3OPTJiYZHsWaurbzGae0mJcxBGkKDNARy86tVn5UlBO4Jmkp39Rhs/ALiSRBPGmw8yGd6O/1qT6AMmkp39XREIksAklVhzz4rSwiMQYfmMNDjd1uqCYRBGnM2vNrKkOC7QdOZ+OloJLJYx5wtRZGMn0na11FM91oRYc6yrKxmq+SRlyOdbwblM72d//HkAACYMQbS7+MYbNzIZ3rb5wCVhMrIlNTeKKPNDlA9R/hmUGVk2miSnGeb9r7loGxhfXcq3TWgSdJ32KJNjdTzmaQB4NLSzuZ0Jv4eMdlnzwAAZlxUSqU/KfzWrCfNNb7noNHC9lbZNAcI2HS4fNpis/C/X4tdWtrZ3DfNdB2TkuFaDFqTfCMwBgHPTMLR0c2zEUpCoAwCDkyKUexsKz4rSxCNYkT02H7SxenER7OoGPJds/QI1Fnz6Zm59sSHA7InyEKpplKioVyOAvcE2jloozVkj1sKRUl5UQdN4mUAZVv4THIlfivIJuVypJI/xb9i0Ju2S+Xo0+iyREN8ynUm030fjA9rLjBWoXgWlvpTJNQqlPUqMT5wMAcA3RtZKH4skRHPpFmpcTKt92E/QE7oB1O/ZFuipTDVO9WxRyiPS2XEr8fo/NYqEY9J7w8w14YXdn6V3uwqfwwXtr8noisA9l03y3/KRHRtZKH0rZtCrhPscKE4aVqRdxh0H7WJO4iUAbpHMN8eLhS/cVv4WH+Hyl9InDLKVopIJdjCiw0LeQApPDFhbZ2MqBXJgfG6Om1w1NlXAjuHCQqhQRpCgzSEBmkIDdIQGqQhNEhDaJCGfwDZFyoJWK5KAAAAAABJRU5ErkJggg==" alt="" width="25" height="25"></div>
+      <div>
+        <h3>Free cancellation</h3>
+        <p>Look for offers with free cancellation and check the rental company’s deadline before you book.</p>
       </div>
+    </article>
+    <article class="ws-benefits-card">
+      <div class="ws-benefits-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAA8NJREFUeJztmz9PFGEQh3+zIIjG4N9EuTsTcxJtbAhYGo1HQ0AshMbT+AVETIxGNDGKBA2FKF/ABCjwCgMBm4NoYomRxkKDxgIOGtTYqHdwOxacie4h8+6ycHs6TzncvMw+2Xf2lncgZobyd6xCFxB0VJCAChJQQQIqSEAFCaggARUkoIIEVJCAChJQQQIqSKDUS9KLE1Q6W1LVSKBmZtSCsA/ALp9rWyufwJiHhUkwj4Szc6PHn/OS20XI7Z87+k+GmoioB8Aht7+swLwj4MrZ8dlRN0nGgm7fJiv6MtQJ4DoA8lBgEGAA3fGJ1E0YXrhxDzr4MnQXQAeKVw6wXHtHfyzUaZxgIjK3rYZR3HJ+hwk4ZbLdREHLDTn0Biv0HAaGLELv500VUxefTae91+s/fQ3V5ZWZ7zUWox2EVufPmfE2YqeOSI1bFDQQC50G6GleIlHb2eRMn+vKC0B/LNJG4IfOuE18+nwyNbxartiDCNTsjDEwVCxyAODc+MwjIiSccWuFa8v/jAAzavOSCL3m5QWEbP4dhBWuzYn8FLMQci5btmP7a+PCAsLnzVteYfkx/ztVUp4siLHVEVlsefImY15aMMg9RBYd4W1Snr6LCaggAS8vqyUDJyPXfK9kIyCUuE3xJAjE9zzkFSW6xQRUkIAKEvDSg7JguuF7JRsBcRfgrlF7EhSfmLnvIa/gDMTCd+BSkG4xARUkoIIEVJCAChJQQQIqSEAFCXg6m/8bifpoZdrOtMD9Of2ncqss0ZL88NXPevzAN0GJ+mhlmtOTIFR7yU9z+mqiPloXNEm+bbHcneNJTo7q3BqBQnuQgG+Cyq2yBIDpNSwxnVsjUPjWg1qSH74m6qN1/1qTNjibDy/gzwvmL2UVFUEbVpB4fOLA5tKSxW/4c0JlIT4+u2e1PJODw3lHhCoz32vcl1hYSq1MDfLHd+akPJOj58m8EKPduLKgQHTZGWLQKylNFGSD88dDCK39sUibcXEFZiAWuQTgjDNOtr3q6AuwxgEqIiSyjAd2dtPUhecff7ioed3pa6gu3/njWy1b1I4V5Pg2QAUAg7FwIwMj+IdG8EBoiidnx6QPGn0Pys3yda+5rIBAjC4TOYCLL4rxidRNJnQhf8ammGAmdL0/lrplmuB6kHwwFm60GT1EOOy6vALCjLdk4YrpnfML14KAXOOmqga2rGZiPgrCXgC7XS+0viwAmGfQJJM9sn9pbmxD/hXhf0Pf5gVUkIAKElBBAipIQAUJqCABFSSgggRUkIAKElBBAipI4Cdy+TWT+94soAAAAABJRU5ErkJggg==" alt="" width="25" height="25"></div>
+      <div>
+        <h3>Pay at pickup</h3>
+        <p>When this option is available, pay the rental company when you pick up your car.</p>
+      </div>
+    </article>
+    <article class="ws-benefits-card">
+      <div class="ws-benefits-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAA/hJREFUeJztm81vG1UUxc+d59IFsGLRuJOEJLAp4lPQID42SSdtVohNpJLEK3ZU/AEIocpCiBUrVFghRXGMIsoCWCXYZEGFKhAqlkDtJhCaYCfZICEQApx5lwUBtWOj6zczz5jq/pZ37POejzR35sj3ETND+XeC/3oDg44aJKAGCahBAmqQgBokoAYJFPISenfm7glr7RyIZwFMADgG4Ghe+gK/A9gDsAWmtSAILs7Xrn+XhzBlfVFcjobvCoDXADyPHA3PSJsI79xm6OW5tZ0fswhlMqgaFe9jmI8A3JNlE94gbDLsM6Va61pqibQGrZ4ePX5g7RcAwrSL94n9guGTZ9ebO2m+nKpJl8sUHFj7AQbfHAA41o7p/XKZUv3WVD1j4tNwAYSTXS61mPEqHSl8uLj2/W4a7bSszI4VER88C8YrAIo3XiNg8t5Lw/MAVlx1U91iK9FwA8BDCamrBn9MP1ff33cWzJGlqfGhgmlvADiRuNRYrP/wiKues0FLU8WxgjFbiXLMJni4tL79jesGfFCdGXmAmb8CYG6sB2zH5j9pXXfRcr4vjxjzWLJG4PqgmAMAC7WdrwFsJOtxYB511XI2yIKOd9SIvnTV8Q0BHXsKUjxUnA0i8B0dNcavrjq+YeCXjhrzna46msUE1CAB79mpOh0+xYQngMDIn3bBxsS4vLDR/Cxf3ZvxalAlCs9RQG8CICDvf08ITOBKFL5Yqjcv5Cz+D15vMQK9BIB8LnG4hje0Bwl4NYjBryP/e+umJQ7X8IbXHlSqNy9Up8OGzya9+H9u0gBw+JTx+iN8oj1IQA0SUIME1CABNUhAs5iAZjEBzWIC2oMENIsJaBYT0CwmoD1IQA0SUIME1CABNUhgQLNYf3JWLwxoFutPzuqFQc5i3nNWL2gPEhjkLOY9Z/XCgGax/uSsXtAsJqA9SEANEnCfUST6uUv59hz2kivd5hEZ/JOrjrNBDLSSNQI7j9f6hog690SB8/S/s0GBjTvGaxkUVc6M3u+q5YvlaORBANOJMgPWeVzZ2aDDSfVGomwotu8tTY0PuerlzcrsWDEAryIxZQ+gUao1t131UjVpAr3RpXyiYNpXqlH4wurp0Y5hc98snxoJK1F4DgftK+g8pwF037NIqsMs5TIFE5fCywRMplm07xA+//bp5pPnz7N1/uqtf6CO9woGk309UAcAZz/ebjHZGRA202p4h7BJsKfSmgNkfFEs1VrXjhp6HIy3AbSzaOVMG8BbwW9mcqG+ezWLUOZTz39TOTM0jtjMATQbAOP816m/vh0LJ2DXAlsAr8HEF0vre8kzbanIzaBbFc1iAmqQgBokoAYJqEECapCAGiTwJ28XdFIXN3YEAAAAAElFTkSuQmCC" alt="" width="25" height="25"></div>
+      <div>
+        <h3>Compare rental prices</h3>
+        <p>View daily rates and estimated base totals for your dates. Check taxes and fees before booking.</p>
+      </div>
+    </article>
+    <article class="ws-benefits-card">
+      <div class="ws-benefits-icon"><img src="data:image/png;base64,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" alt="" width="25" height="25"></div>
+      <div>
+        <h3>Rental support</h3>
+        <p>Get help with your rental search or booking questions.</p>
+        <a class="ws-benefits-link" href="/support">Contact WE-SELL Support <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+</section>
+
+<div class="ws-search-panel" id="ws-buy-search">
+      
+<div class="ws-buy-options">
+  <button type="button" class="ws-tab"
+          data-type="new" aria-pressed="false"
+          onclick="selectCarType(this)">New Cars</button>
+  <button type="button" class="ws-tab active"
+          data-type="used" aria-pressed="true"
+          onclick="selectCarType(this)">Used Cars</button>
+</div>
+
 
       <!-- VEHICLE SEARCH -->
 
@@ -616,7 +1873,7 @@ html { scroll-behavior: smooth; }
       </form>
     </div>
 
-    <!-- BENEFIT CARDS -->
+    </div>\n\n    <!-- BENEFIT CARDS -->
 
     <div class="ws-benefits">
 
@@ -801,7 +2058,61 @@ html { scroll-behavior: smooth; }
     <h2>How WE-SELL Works</h2>
   </div>
 
-  <div class="stepgrid">
+  <style>
+[data-ws-dealership-step-grid][data-ws-dealership-step-grid] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+[data-ws-home-dealership-support] { min-width: 0; }
+[data-ws-home-dealership-support] a {
+    color: #174d79;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+[data-ws-home-dealership-support] a:focus-visible {
+    outline: 2px solid #245c88;
+    outline-offset: 3px;
+}
+.ws-dealership-support-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+    background: #faeddf;
+    border-radius: 10px;
+}
+.ws-dealership-support-icon img { width: 24px; height: 24px; object-fit: contain; }
+@media (max-width: 1090px) {
+    [data-ws-dealership-step-grid][data-ws-dealership-step-grid] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 580px) {
+    [data-ws-dealership-step-grid][data-ws-dealership-step-grid] { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-ws-home-dealership-support] .ws-dealership-contact {
+    display: inline-block;
+    padding: 4px 0;
+    font-size: .875rem;
+    text-decoration: none;
+}
+[data-ws-home-dealership-support] .ws-dealership-contact:focus-visible {
+    background: #174d79;
+    color: #fff;
+    border-radius: 4px;
+    outline: none;
+}
+@media (forced-colors: active) {
+    [data-ws-home-dealership-support] .ws-dealership-contact:focus-visible {
+        outline: 2px solid Highlight;
+    }
+}
+</style>
+<div class="stepgrid" data-ws-dealership-step-grid>
 
     <div class="step">
       <span>01</span>
@@ -828,6 +2139,12 @@ html { scroll-behavior: smooth; }
         Meet the dealer at the confirmed appointment
         and decide whether the car is right for you.
       </p>
+    </div>
+    <div class="step" data-ws-home-dealership-support>
+      <div class="ws-dealership-support-icon" aria-hidden="true"><img src="data:image/png;base64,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" alt="" width="25" height="25"></div>
+      <h3>Dealership Support</h3>
+      <p>Get help with vehicle listings, inquiries, or dealership appointments.</p>
+      <a class="ws-dealership-contact" href="{{ url_for('wesell_support', area='dealership') }}">Contact WE-SELL Support</a>
     </div>
 
   </div>
@@ -972,4 +2289,172 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
+<script>
+
+function wsMode(mode) {
+    const buy = mode === 'buy';
+
+    document.getElementById('ws-rental-search').style.display =
+        buy ? 'none' : 'block';
+
+    document.getElementById('ws-rental-inventory').style.display =
+        buy ? 'none' : 'block';
+
+    document.getElementById('ws-buy-search').style.display =
+        buy ? 'block' : 'none';
+
+    document.getElementById('ws-rent-tab').classList.toggle(
+        'active', !buy);
+
+    document.getElementById('ws-buy-tab').classList.toggle(
+        'active', buy);
+
+    document.querySelectorAll(
+        '#featured-vehicles, #how-it-works, section.cta'
+    ).forEach(function(section) {
+        section.style.display = buy ? '' : 'none';
+    });
+
+    const hash = buy ? '#ws-buy' : '#ws-rent';
+
+    if (window.location.hash !== hash) {
+        history.replaceState(null, '', hash);
+    }
+}
+
+function wsRestoreMode() {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash;
+
+    if (hash === '#ws-buy') {
+        wsMode('buy');
+    } else if (hash === '#ws-rent') {
+        wsMode('rent');
+    } else {
+        wsMode(params.has('condition') ? 'buy' : 'rent');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', wsRestoreMode);
+window.addEventListener('hashchange', wsRestoreMode);
+</script>
+
+
+<style>
+/* WE-SELL SEPARATE MARKETPLACE SECTIONS */
+
+.ws-floating-search {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+}
+
+.ws-main-navigation {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    overflow: hidden;
+    margin-bottom: 20px !important;
+    box-shadow: 0 4px 18px rgba(9,36,63,.07);
+}
+
+#ws-rental-search,
+#ws-buy-search {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    padding: 28px !important;
+    margin-bottom: 28px !important;
+    box-shadow: 0 4px 18px rgba(9,36,63,.07);
+}
+
+#ws-rental-inventory {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    max-width: none !important;
+    margin: 28px 0 !important;
+    padding: 28px !important;
+    box-sizing: border-box;
+}
+
+@media(max-width:700px) {
+    .ws-main-navigation {
+        margin-bottom: 14px !important;
+    }
+
+    #ws-rental-search,
+    #ws-buy-search,
+    #ws-rental-inventory {
+        padding: 16px !important;
+        border-radius: 14px !important;
+    }
+}
+</style>
+
+
+<style>
+@media (min-width: 1024px) {
+    .ws-hero h1 {
+        max-width: none !important;
+        width: max-content !important;
+        white-space: nowrap !important;
+        font-size: clamp(36px, 3.5vw, 58px) !important;
+    }
+    .ws-hero h1 br {
+        display: none !important;
+    }
+}
+</style>
+
+<!-- WS_RENTAL_FIELD_ICONS -->
+<style>
+.ws-rental-new {
+    align-items: end !important;
+}
+
+.ws-rental-new > label,
+.ws-rental-new .ws-date-field {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ws-rental-new .ws-date-field > label {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ws-rental-new #ws-pickup-location,
+.ws-rental-new #ws-dropoff-location,
+.ws-rental-new #ws-date-range {
+    height: 56px !important;
+    box-sizing: border-box !important;
+    padding-left: 43px !important;
+    margin: 0 !important;
+    background-repeat: no-repeat !important;
+    background-position: 13px center !important;
+    background-size: 21px 21px !important;
+}
+
+#ws-pickup-location,
+#ws-dropoff-location {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23102b46' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") !important;
+}
+
+#ws-date-range {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23102b46' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4M17 3v4M3 10h18'/%3E%3C/svg%3E") !important;
+}
+
+.ws-rental-new .ws-search-button {
+    height: 56px !important;
+    margin: 0 !important;
+    align-self: end !important;
+}
+</style>
 {% endblock %}

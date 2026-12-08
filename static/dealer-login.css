@@ -1,0 +1,236 @@
+body:has(.ws-dealer-login) {
+    overflow-x: clip;
+}
+
+.ws-dealer-login-bar,
+.ws-dealer-page.ws-dealer-login {
+    width: auto;
+    margin-inline: calc(50% - 50vw);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.ws-dealer-login-bar {
+    min-height: 64px;
+    padding: 12px clamp(20px, 3vw, 48px);
+    background: #fff;
+    border-bottom: 1px solid #e2e7ed;
+}
+
+.ws-dealer-login-bar .ws-dealer-topbar-logo {
+    color: #101d34;
+    font-size: clamp(24px, 3.2vw, 34px);
+    letter-spacing: -.045em;
+}
+
+.ws-dealer-login-bar .ws-dealer-topbar-logo img {
+    display: block;
+    max-width: 175px;
+    max-height: 42px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.ws-dealer-login-bar .ws-dealer-topbar-name {
+    display: none;
+}
+
+.ws-dealer-login-bar .ws-dealer-topbar-home {
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #172641 !important;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.ws-dealer-login-bar .ws-dealer-topbar-home:hover {
+    text-decoration: underline;
+}
+
+.ws-dealer-page.ws-dealer-login {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #f1f4f8;
+}
+
+.ws-dealer-login .ws-dealer-shell {
+    max-width: none;
+    min-height: max(690px, calc(100svh - 64px));
+    grid-template-columns: minmax(0, 53.7fr) minmax(0, 46.3fr);
+    border-radius: 0;
+    box-shadow: none;
+    background: #f1f4f8;
+}
+
+.ws-dealer-login .ws-dealer-left {
+    min-height: 0;
+    justify-content: flex-start;
+    padding: clamp(32px, 4.6vw, 68px) clamp(24px, 5vw, 78px);
+    background: linear-gradient(180deg, #061d3966, transparent 46%),
+                url("dealer-key-handoff.png") 60% 54% / cover no-repeat, #062e55;
+}
+
+.ws-dealer-login .ws-dealer-left > :not(.ws-dealer-login-copy) {
+    display: none;
+}
+
+.ws-dealer-login .ws-dealer-login-copy h2 {
+    max-width: 11ch;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(36px, 4.1vw, 66px);
+    font-weight: 800;
+    line-height: .99;
+    letter-spacing: -.05em;
+}
+
+.ws-dealer-login .ws-dealer-login-copy p {
+    margin: 16px 0 0;
+    color: #f3f7ff;
+    font-size: clamp(16px, 1.5vw, 23px);
+    line-height: 1.4;
+}
+
+.ws-dealer-login .ws-dealer-right {
+    width: 100%;
+    max-width: 700px;
+    justify-self: center;
+    padding: clamp(28px, 4.4vw, 72px) clamp(26px, 5.2vw, 88px);
+    color: #111d34;
+}
+
+.ws-dealer-login .ws-portal-tag {
+    background: none;
+    color: #111d34;
+    margin: 0 0 9px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.ws-dealer-login .ws-dealer-title {
+    color: #111d34;
+    font-size: clamp(40px, 4.2vw, 64px);
+    letter-spacing: -.055em;
+    line-height: 1.04;
+    margin: 0 0 23px;
+}
+
+.ws-dealer-login .ws-dealer-subtitle,
+.ws-dealer-login .ws-dealer-home,
+.ws-dealer-login .ws-dealer-social .ws-apple-button {
+    display: none;
+}
+
+.ws-dealer-login .ws-dealer-field {
+    margin-bottom: 15px;
+}
+
+.ws-dealer-login .ws-dealer-field label {
+    color: #111d34;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.ws-dealer-login .ws-dealer-field input {
+    min-height: 48px;
+    border: 1px solid #72839b;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.ws-dealer-login .ws-dealer-forgot {
+    justify-content: flex-start;
+    margin: 0 0 14px;
+}
+
+.ws-dealer-login .ws-dealer-forgot a,
+.ws-dealer-login .ws-dealer-switch a {
+    color: #006f67;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ws-dealer-login .ws-dealer-submit {
+    min-height: 49px;
+    margin: 0;
+    border-radius: 8px;
+    background: #ffbb16;
+    color: #111d34;
+    font-size: 17px;
+}
+
+.ws-dealer-login .ws-dealer-submit:hover {
+    background: #f0ab00;
+}
+
+.ws-dealer-login .ws-dealer-divider {
+    margin: 20px 0 14px;
+    color: #354660;
+    font-size: 14px;
+}
+
+.ws-dealer-login .ws-dealer-divider::before,
+.ws-dealer-login .ws-dealer-divider::after {
+    background: #b6c1d0;
+}
+
+.ws-dealer-login .ws-dealer-social {
+    grid-template-columns: 1fr;
+    gap: 9px;
+}
+
+.ws-dealer-login .ws-dealer-social a {
+    min-height: 44px;
+    border-radius: 7px;
+    border-color: #72839b;
+    color: #111d34;
+    font-size: 15px;
+    background: transparent;
+}
+
+.ws-dealer-login .ws-dealer-social a:hover {
+    background: #e4ebf4;
+}
+
+.ws-dealer-login .ws-dealer-social-note {
+    margin: 9px 0 0;
+    color: #566980;
+    font-size: 12px;
+}
+
+.ws-dealer-login .ws-dealer-switch {
+    display: grid;
+    gap: 4px;
+    margin-top: 21px;
+    padding: 0;
+    border: 0;
+    color: #111d34;
+    font-size: 15px;
+}
+
+.ws-dealer-login :is(a, button):focus-visible,
+.ws-dealer-login-bar a:focus-visible {
+    outline: 2px solid #087d74;
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .ws-dealer-login .ws-dealer-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .ws-dealer-login .ws-dealer-right {
+        grid-row: 1;
+        padding: 30px clamp(20px, 7vw, 48px) 38px;
+        max-width: 540px;
+    }
+
+    .ws-dealer-login .ws-dealer-left {
+        min-height: 420px;
+        background-position: 60% 60%;
+    }
+}

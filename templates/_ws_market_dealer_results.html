@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_ws_market_parts.html" import nav %}
+{% set is_new = selected_condition == 'new' %}
+{% set inventory_title = 'New Cars' if is_new else 'Used Cars' %}
+{% block title %}{{ inventory_title }} from Local Dealerships | WE-SELL{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
+<div class="wm-market wm-wrap wm-shop">
+  {{ nav('buy') }}
+  <header class="wm-shop-results-heading">
+    <div>
+      <h1>{{ 'New' if is_new else 'Used' }}{% if selected_make %} {{ selected_make }}{% endif %}{% if filters.model %} {{ filters.model }}{% endif %} Cars{% if selected_zip %} near {{ selected_zip }}{% endif %}</h1>
+      <p>{{ result_count }} {{ 'vehicle' if result_count == 1 else 'vehicles' }} found{% if selected_zip and selected_distance != 'nationwide' %} within {{ selected_distance }} miles{% endif %}</p>
+    </div>
+    <a href="{{ url_for('saved_cars') }}">Saved Cars</a>
+  </header>
+  <div class="wm-shop-results">
+    <aside class="wm-shop-sidebar" aria-label="Search filters">
+      <div><h2>Filters</h2><a href="{{ url_for('wesell_market_dealership_results', condition=selected_condition) }}">Clear filters</a></div>
+      <form id="wm-shop-filters" class="wm-fields" action="{{ url_for('wesell_market_dealership_results') }}" method="get">
+        <label>Condition<select name="condition"><option value="used"{% if not is_new %} selected{% endif %}>Used / Pre-Owned</option><option value="new"{% if is_new %} selected{% endif %}>New</option></select></label>
+        <label>Make<select name="make"><option value="">Any make</option>
+          {% if selected_make and selected_make not in makes|map(attribute='make')|list %}<option value="{{ selected_make }}" selected>{{ selected_make }}</option>{% endif %}
+          {% for row in makes %}<option value="{{ row.make }}"{% if row.make == selected_make %} selected{% endif %}>{{ row.make }}</option>{% endfor %}
+        </select></label>
+        <label>Model<input name="model" maxlength="100" value="{{ filters.model }}" placeholder="Any model"></label>
+        <div class="wm-shop-filter-pair">
+          <label>ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" value="{{ selected_zip }}" placeholder="ZIP code"></label>
+          <label>Distance<select name="distance">{% for miles in ['10','25','50','100','250','300','400','500','750','1000','nationwide'] %}<option value="{{ miles }}"{% if miles == selected_distance %} selected{% endif %}>{{ 'Nationwide' if miles == 'nationwide' else miles ~ ' miles' }}</option>{% endfor %}</select></label>
+        </div>
+        <label>Max price<input name="max_price" type="number" min="0" max="9999999999" value="{{ filters.max_price }}" placeholder="Any price"></label>
+        <div class="wm-shop-filter-pair">
+          <label>Year<input name="year" type="number" min="1900" max="2100" value="{{ filters.year }}" placeholder="Any year"></label>
+          <label>Max mileage<input name="max_mileage" type="number" min="0" max="9999999999" value="{{ filters.max_mileage }}" placeholder="Any mileage"></label>
+        </div>
+        {% if body_styles or filters.body_style %}
+          <label>Body style<select name="body_style"><option value="">Any body style</option>
+            {% if filters.body_style and filters.body_style not in body_styles|map('lower')|list %}<option value="{{ filters.body_style }}" selected>{{ filters.body_style|title }}</option>{% endif %}
+            {% for name in body_styles %}<option{% if name|lower == filters.body_style %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select></label>
+        {% endif %}
+        {% if q %}<label>Keyword<input name="q" maxlength="100" value="{{ q }}"></label>{% endif %}
+        <button class="wm-button">Apply Filters</button>
+      </form>
+    </aside>
+    <section id="dealer-results" aria-label="{{ inventory_title }} listings">
+      <div class="wm-shop-sort wm-fields">
+        <label>Sort by<select name="sort" form="wm-shop-filters">{% for key, label in [('recommended','Recommended'),('price-asc','Lowest price'),('price-desc','Highest price'),('mileage','Lowest mileage'),('year','Newest model year')] %}<option value="{{ key }}"{% if key == filters.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button type="submit" form="wm-shop-filters">Sort Results</button>
+      </div>
+      <div class="wm-grid wm-shop-cards">
+        {% for car in vehicles %}
+          <article class="wm-listing">
+            <a class="wm-shop-photo" href="{{ url_for('vehicle', vid=car.id) }}" aria-label="View {{ car.year }} {{ car.make }} {{ car.model }}">
+              {% if car.image_url %}<img src="{{ car.image_url }}" alt="" loading="lazy" width="480" height="300">
+              {% else %}<div class="wm-no-photo">Photo unavailable</div>{% endif %}
+            </a>
+            <div class="wm-listing-info">
+              <div class="wm-shop-listing-title"><h2>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h2></div>
+              <p>{{ '{:,}'.format(car.mileage) }} miles{% if car.city %} · {{ car.city }}{% endif %}</p>
+              <p>{{ car.dealer_name }}</p>
+              <strong class="wm-shop-price">${{ '{:,}'.format(car.price) }}</strong>
+              <a class="wm-shop-detail" href="{{ url_for('vehicle', vid=car.id) }}">View Vehicle <span aria-hidden="true">→</span></a>
+            </div>
+            {% if can_save %}
+              <form class="wm-save" action="{{ url_for('wesell_account_vehicle_save', vid=car.id) }}" method="post">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button type="submit" name="action" value="{{ 'remove' if car.id in saved_ids else 'save' }}" aria-label="{{ 'Remove saved' if car.id in saved_ids else 'Save' }} {{ car.year }} {{ car.make }} {{ car.model }}" aria-pressed="{{ 'true' if car.id in saved_ids else 'false' }}">{{ '♥' if car.id in saved_ids else '♡' }}</button>
+              </form>
+            {% endif %}
+          </article>
+        {% else %}
+          <div class="wm-shop-empty">
+            <h2>No {{ inventory_title|lower }} match your search</h2>
+            <p>Try removing a filter or increasing your search distance.</p>
+            <a href="{{ url_for('wesell_market_dealership_results', condition=selected_condition) }}">View all {{ inventory_title|lower }}</a>
+          </div>
+        {% endfor %}
+      </div>
+      {% if last_page > 1 %}
+        <nav class="wm-shop-pagination" aria-label="Result pages">
+          {% if previous_url %}<a rel="prev" href="{{ previous_url }}">← Previous</a>{% endif %}
+          <span>Page {{ page }} of {{ last_page }}</span>
+          {% if next_url %}<a rel="next" href="{{ next_url }}">Next →</a>{% endif %}
+        </nav>
+      {% endif %}
+      {% if not is_new %}<p class="wm-shop-cert">For Certified Pre-Owned status, check with the listing dealership.</p>{% endif %}
+      <aside class="wm-shop-partner"><a href="/support">Advertise on WE-SELL <span aria-hidden="true">→</span></a></aside>
+    </section>
+  </div>
+</div>
+{% endblock %}

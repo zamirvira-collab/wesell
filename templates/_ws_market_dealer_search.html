@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_ws_market_parts.html" import nav %}
+{% set new = selected_condition == 'new' %}
+{% block title %}{{ 'New' if new else 'Used' }} Car Search | WE-SELL{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
+<div class="wm-market wm-wrap wm-shop">
+  {{ nav('buy') }}
+  <section class="wm-shop-hero" aria-labelledby="wm-shop-title">
+    <div class="wm-shop-intro">
+      <nav class="wm-shop-modes" aria-label="Vehicle condition">
+        <a href="{{ url_for('wesell_market_dealerships', condition='used') }}"{% if not new %} aria-current="page"{% endif %}>Used Cars</a>
+        <a href="{{ url_for('wesell_market_dealerships', condition='new') }}"{% if new %} aria-current="page"{% endif %}>New Cars</a>
+      </nav>
+      <h1 id="wm-shop-title">Find {{ 'new' if new else 'used' }} cars from local dealerships</h1>
+      {% if not new %}<p>Looking for Certified Pre-Owned? Ask the dealership about certification on the listing you’re considering.</p>{% endif %}
+    </div>
+    <img src="{{ url_for('static', filename='wesell-market/buy.webp') }}" alt="" width="800" height="490" fetchpriority="high">
+  </section>
+  <form id="dealer-results" class="wm-form wm-shop-search" method="get" action="{{ url_for('wesell_market_dealership_results') }}">
+    <input type="hidden" name="condition" value="{{ selected_condition }}">
+    <div class="wm-fields">
+      <label>Make<select name="make"><option value="">Any make</option>{% for row in makes %}<option value="{{ row.make }}">{{ row.make }}</option>{% endfor %}</select></label>
+      <label>Model<input name="model" placeholder="Any model" maxlength="100"></label>
+      <label>ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="Enter ZIP code"></label>
+      <label>Type your budget<input type="number" name="max_price" inputmode="numeric" min="0" max="9999999999" placeholder="Any price"></label>
+      <button class="wm-button">Search</button>
+    </div>
+  </form>
+  <div class="wm-shop-partner"><a href="/support">Advertise on WE-SELL <span aria-hidden="true">→</span></a></div>
+</div>
+{% endblock %}

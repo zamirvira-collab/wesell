@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dealership Documents | WE-SELL</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#142b46;background:#f3f6fa}
+body{margin:0} header{background:#09233d;color:#fff;padding:16px 24px} header strong{color:#ffcf38;margin-right:18px}
+main{max-width:1120px;margin:24px auto;padding:0 20px}
+h1{margin:18px 0 10px;font-size:2rem} h2{font-size:1.28rem;margin:0 0 12px} h3{margin:0 0 6px}
+a{color:#194f81} p{margin:8px 0 14px} small{display:block;color:#485c72;margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.3fr);gap:18px}
+.card,article{background:white;border:1px solid #dbe4ee;border-radius:12px;padding:18px}
+article{margin:12px 0} .dealer{display:block;padding:11px 0;border-bottom:1px solid #e5ebf3}
+form{margin:12px 0} label{display:block;margin:8px 0;font-weight:600}
+input,select,textarea{display:block;box-sizing:border-box;width:100%;font:inherit;color:inherit;border:1px solid #a9b8c9;border-radius:7px;padding:8px;margin-top:4px}
+button{border:0;border-radius:7px;padding:9px 13px;background:#1a4771;color:white;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#e9eff7;color:#142b46} .actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:#e6f2e9;border-radius:8px;padding:10px}.expired{color:#9a292e;font-weight:650}
+summary{cursor:pointer;margin-top:12px} li{margin:8px 0} li span{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:720px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><strong>WE-SELL</strong>Owner Portal</header>
+<main>
+<a href="{{ url_for('owner_portal.dashboard', tab='overview', section='dealerships') }}">Back to Dealerships</a>
+<h1>Dealership Documents</h1>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+<div class="layout">
+  <section class="card">
+    <h2>Dealerships</h2>
+    <form method="get" action="{{ url_for('owner_portal.wesell_dealer_documents_index') }}">
+      <label>Search by name<input type="search" name="q" value="{{ q }}" maxlength="100"></label>
+      <button class="secondary">Search</button>
+    </form>
+    {% for dealer in dealers %}
+    <a class="dealer" href="{{ url_for('owner_portal.wesell_dealer_documents_index', dealer=dealer.id, q=q) }}"{% if selected and dealer.id == selected.id %} aria-current="page"{% endif %}>
+      {{ dealer.name }}<small>{{ dealer.pending }} pending · {{ dealer.total }} uploaded</small>
+    </a>
+    {% else %}<p>No dealerships found.</p>{% endfor %}
+  </section>
+  <section class="card">
+  {% if selected %}
+    <h2>{{ selected.name }}</h2>
+
+    <section aria-labelledby="signed-agreements">
+      <h3 id="signed-agreements">Signed Agreements</h3>
+      {% for agreement in signed_agreements %}
+      <article>
+        <strong>{{ agreement.title }}</strong>
+        <p><a href="{{ url_for('owner_portal.wesell_agreements_file', agreement_id=agreement.id, copy='signed-pdf') }}">Download signed PDF</a></p>
+      </article>
+      {% else %}<p>No fully signed agreements on file.</p>{% endfor %}
+    </section>
+    <p><a href="{{ url_for('owner_portal.wesell_dealer_file', dealer_id=selected.id, _anchor='documents') }}">Open dealership file</a></p>
+    {% include 'wesell/_dealer_document_panel.html' %}
+  {% else %}<p>Select a dealership to upload or review documents.</p>{% endif %}
+  </section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Agreements | WE-SELL</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#edf2f8;color:#172942;font:16px/1.5 system-ui,sans-serif}
+  header{padding:16px max(20px,5vw);background:#122944;color:white;font-weight:650}
+  main{max-width:960px;margin:28px auto;padding:0 20px 32px}
+  section{background:white;border:1px solid #d3ddea;border-radius:9px;padding:20px;margin:18px 0}
+  a{color:#214d80} h1{margin:12px 0} h2{font-size:1.25rem;margin:0 0 12px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  label{display:block;font-weight:650;margin-bottom:8px}
+  input,select,textarea,button{font:inherit} input:not([type=hidden]),textarea,select{width:100%;padding:8px;border:1px solid #768ba4;border-radius:5px}
+  textarea{min-height:66px} #terms{min-height:300px}
+  details summary{cursor:pointer;font-weight:700} details[open] summary{margin-bottom:14px}
+  .field-note{display:block;font-weight:400;margin:4px 0}
+  .secondary{background:white;color:#214b79}
+  .save-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  button:disabled{opacity:.55;cursor:default}
+  button{background:#214b79;border:1px solid #214b79;border-radius:5px;color:white;padding:7px 12px;cursor:pointer}
+  .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px} .danger{color:#9b2929} .success{color:#186044}
+  ul{padding-inline-start:22px} li{margin:8px 0} small{color:#425771}
+  @media(max-width:680px){.fields{grid-template-columns:1fr}}
+</style>
+<header>WE-SELL / {{ 'Owner Portal' if owner else 'Rental Company Portal' }}</header>
+<main>
+  {% if owner %}
+    {% if record %}
+      <a href="{{ url_for('owner_portal.rental_agreements',company=record.company_id) }}">← Rental agreements</a>
+    {% else %}
+      <a href="{{ url_for('owner_portal.dashboard',tab='rentals') }}">← Rental companies</a>
+    {% endif %}
+  {% else %}
+    <a href="{{ url_for('rental_portal.dashboard') }}">← Rental company overview</a>
+  {% endif %}
+  <h1>{{ 'Rental Marketplace Partner Agreement' if record else 'Rental Agreements' }}</h1>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p role="{{ 'alert' if category == 'error' else 'status' }}" class="{{ 'danger' if category == 'error' else 'success' }}">{{ message }}</p>
+  {% endfor %}
+  {% if error %}<p role="alert" class="danger">{{ error }}</p>{% endif %}
+  {% if owner and record %}
+    {% macro field(key, label, limit) %}
+      <label for="agreement-{{ key }}">{{ label }}
+        {% if key == 'effective_date' %}
+          <input id="agreement-{{ key }}" name="{{ key }}" type="date" value="{{ data.get(key, '') if not legacy_date else '' }}">
+          <small class="field-note">Leave blank to use the date both signatures are complete.</small>
+          {% if legacy_date %}<small class="field-note">Previously entered: {{ legacy_date }}. Pick a date to replace it.</small>{% endif %}
+          <span class="actions">
+            <button type="button" class="secondary" data-quick-field="effective_date" data-value="{{ today }}">Use today</button>
+            <button type="button" class="secondary" data-quick-field="effective_date" data-value="">Use final signature date</button>
+          </span>
+        {% elif key in ('payment_days','dispute_days','notice_days','commission') %}
+          <input id="agreement-{{ key }}" name="{{ key }}" type="number" min="{{ 0 if key == 'commission' else 1 }}"
+                 max="{{ 100 if key == 'commission' else 9999 }}" step="{{ '0.01' if key == 'commission' else '1' }}" value="{{ data.get(key, '') }}">
+        {% elif key in ('booking', 'locations', 'insurance', 'operator_contact', 'partner_contact', 'operations') %}
+          <textarea id="agreement-{{ key }}" name="{{ key }}" maxlength="{{ limit }}" rows="2">{{ data.get(key, '') }}</textarea>
+          {% if key == 'booking' %}
+            {% if 'example.com' in data.get(key, '')|lower or 'example.net' in data.get(key, '')|lower or 'example.org' in data.get(key, '')|lower %}
+              <small class="field-note danger">Replace the sample booking URL with the company's real HTTPS booking page.</small>
+            {% endif %}
+            <button type="button" class="secondary" data-quick-field="booking" data-value="WE-SELL reservation requests">Use WE-SELL reservations</button>
+          {% elif key == 'locations' %}
+            <small class="field-note">Confirm the pickup and return locations. Suggestions come from available fleet listings.</small>
+          {% elif key == 'insurance' %}
+            <small class="field-note">Add the minimum limits here if WE-SELL and the rental company agreed to them.</small>
+          {% endif %}
+        {% else %}
+          <input id="agreement-{{ key }}" name="{{ key }}" maxlength="{{ limit }}" value="{{ data.get(key, '') }}" type="{{ 'email' if key.endswith('_email') else 'text' }}">
+        {% endif %}
+      </label>
+    {% endmacro %}
+    <section>
+      <h2>{{ data.partner or 'Rental company' }}</h2>
+      <p>{{ statuses[record.status] }}
+        {% if record.status == 'completed' %} · {{ 'Final PDF emailed' if record.delivery_at else 'Final email pending' }}{% endif %}
+      </p>
+      <div class="actions">
+        <a href="{{ url_for('owner_portal.rental_agreement_owner_pdf',identifier=record.id) }}">{{ 'Download signed PDF' if record.status == 'completed' else 'Download PDF preview' }}</a>
+        {% if record.status in ('draft','sending','sent','partner_signed') or (record.status == 'completed' and not record.delivery_at) %}
+        <form method="post">
+          <input type="hidden" name="csrf" value="{{ token }}">
+          {% if record.status == 'draft' %}
+            <input type="hidden" name="revision" value="{{ revision }}">
+            <button name="action" value="send"{% if suggested %} disabled{% endif %} onclick="return confirm('Send the saved agreement to the rental company through DocuSign?')">Send saved agreement to DocuSign</button>
+          {% elif record.status == 'sending' %}
+            <button name="action" value="send">Recover or retry DocuSign send</button>
+          {% elif record.status == 'completed' %}
+            <button name="action" value="deliver">Retry final PDF email</button>
+          {% else %}
+            <button name="action" value="sync">Refresh DocuSign status</button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </div>
+      {% if record.status == 'draft' %}
+        {% if suggested %}<p role="status">Missing fields were filled where possible. Review them and save the draft before sending.</p>{% endif %}
+        <p><small>Save your edits before previewing or sending. DocuSign will email the rental company first and the WE-SELL signer second. Signing does not change the commission settings in the portal.</small></p>
+      {% endif %}
+    </section>
+    {% if record.status == 'draft' %}
+      <form method="post">
+        <input type="hidden" name="csrf" value="{{ token }}">
+        <section>
+          <h2>Dates and booking terms</h2>
+          <div class="fields">
+            {% for key,label,limit in fields if key not in ('operator','operator_contact','partner','partner_contact','partner_signer','partner_email','owner_signer','owner_email','operations','insurance') %}
+              {{ field(key, label, limit) }}
+            {% endfor %}
+          </div>
+          <small>Suggested deadlines are 30 days to pay, 15 days to dispute, and 30 days for termination notice. Review or adjust them for this partner.</small>
+        </section>
+        <section>
+          <details>
+            <summary>Company details and signers</summary>
+            <div class="fields">
+              {% for key,label,limit in fields if key in ('operator','operator_contact','partner','partner_contact','partner_signer','partner_email','owner_signer','owner_email','operations') %}
+                {{ field(key, label, limit) }}
+              {% endfor %}
+            </div>
+          </details>
+        </section>
+        <section>
+          <details>
+            <summary>Insurance and agreement clauses</summary>
+            {% for key,label,limit in fields if key == 'insurance' %}{{ field(key, label, limit) }}{% endfor %}
+            <label for="terms">Agreement clauses</label>
+            <textarea id="terms" name="terms" maxlength="25000">{{ data.terms }}</textarea>
+          </details>
+        </section>
+        <div class="save-row"><button name="action" value="save">Save draft</button></div>
+      </form>
+    {% endif %}
+  {% else %}
+    {% if owner %}
+      <section>
+        <form method="get">
+          <label for="company">Rental company</label>
+          <select id="company" name="company" required>
+            <option value="">Select a rental company</option>
+            {% for company in companies %}<option value="{{ company.id }}"{% if company_id == company.id %} selected{% endif %}>{{ company.company_name }}</option>{% endfor %}
+          </select>
+          <p><button type="submit">View agreements</button></p>
+        </form>
+        {% if company_id %}
+          <form method="post">
+            <input type="hidden" name="csrf" value="{{ token }}">
+            <input type="hidden" name="company" value="{{ company_id }}">
+            <button type="submit">Create editable draft</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+    <section>
+      <h2>Agreement history</h2>
+      {% if records %}
+        <ul>
+        {% for item in records %}
+          <li>{{ item.created_at.strftime('%b %d, %Y') }} · {{ statuses[item.status] }}
+            {% if owner %}
+              · <a href="{{ url_for('owner_portal.rental_agreement_edit',identifier=item.id) }}">Open agreement</a>
+            {% elif item.status == 'completed' %}
+              · <a href="{{ url_for('rental_portal.rental_agreement_pdf',identifier=item.id) }}">Download signed PDF</a>
+            {% elif item.status == 'sent' %}
+              · Check the signing email from DocuSign.
+            {% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+      {% else %}
+        <p>No agreements to display.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if not owner %}<p>Rental support &middot; <a href="mailto:{{ rental_support_email }}">{{ rental_support_email }}</a></p>{% endif %}
+</main>
+{% if owner and record and record.status == 'draft' %}
+<script>
+  document.querySelectorAll('[data-quick-field]').forEach(button => {
+    button.addEventListener('click', () => {
+      const field = document.getElementById('agreement-' + button.dataset.quickField)
+      field.value = button.dataset.value
+      field.focus()
+    })
+  })
+</script>
+{% endif %}
+</html>

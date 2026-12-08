@@ -1,0 +1,7 @@
+{# WESELL_RENTAL_SEARCH_FIRST_V1 #}
+{% from "_ws_market_parts.html" import nav %}
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
+<div class="wm-market wm-wrap wm-rent-head">
+  {{ nav('rent') }}
+</div>
+<script defer src="{{ url_for('static', filename='wesell-market/market.js') }}"></script>

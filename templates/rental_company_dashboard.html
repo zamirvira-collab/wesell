@@ -1,939 +1,2109 @@
 
+
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+<script id="ws-website-settings-redirect">
+if (location.hash === '#website-settings') {
+    location.replace({{ url_for('rental_portal.ws_website_settings')|tojson }});
+}
+</script>
+
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Rental Company Dashboard | WE-SELL</title>
 
+
+
 <style>
+
 :root {
+
   --navy: #061d38;
+
   --navy-light: #10375e;
+
   --yellow: #ffc400;
+
   --background: #f4f7fb;
+
   --border: #e1e7ef;
+
   --text: #10233e;
+
   --muted: #64748b;
+
 }
+
+
 
 * {
+
   box-sizing: border-box;
+
 }
+
+
 
 body {
+
   margin: 0;
+
   font-family: Arial, Helvetica, sans-serif;
+
   color: var(--text);
+
   background: var(--background);
+
 }
+
+
 
 a {
+
   text-decoration: none;
+
   color: inherit;
+
 }
+
+
 
 .topbar {
+
   background: var(--navy);
+
   color: white;
+
   min-height: 84px;
+
   display: flex;
+
   align-items: center;
+
   justify-content: space-between;
+
   gap: 20px;
+
   padding: 16px 32px;
+
 }
+
+
 
 .brand {
+
   font-size: 30px;
+
   font-weight: 900;
+
   letter-spacing: -1px;
+
 }
+
+
 
 .brand span {
+
   color: var(--yellow);
+
 }
+
+
 
 .brand small {
+
   display: block;
+
   font-size: 10px;
+
   letter-spacing: 2px;
+
   font-weight: 600;
+
   color: #cbd5e1;
+
   margin-top: 3px;
+
 }
+
+
 
 .toplinks {
+
   display: flex;
+
   gap: 24px;
+
   align-items: center;
+
   font-size: 14px;
+
   font-weight: 600;
+
 }
+
+
 
 .toplinks a:hover {
+
   color: var(--yellow);
+
 }
+
+
 
 .layout {
+
   display: flex;
+
   min-height: calc(100vh - 84px);
+
 }
+
+
 
 .sidebar {
+
   width: 260px;
+
   flex-shrink: 0;
+
   background: var(--navy);
+
   color: white;
+
   padding: 26px 16px;
+
   display: flex;
+
   flex-direction: column;
+
 }
+
+
 
 .sidebar-heading {
+
   padding: 10px 14px 26px;
+
   border-bottom: 1px solid #29415d;
+
   margin-bottom: 20px;
+
 }
+
+
 
 .sidebar-heading strong {
+
   display: block;
+
   font-size: 17px;
+
 }
+
+
 
 .sidebar-heading small {
+
   display: block;
+
   color: #a9bfd5;
+
   margin-top: 7px;
+
 }
+
+
 
 .navlink {
+
   display: block;
+
   padding: 15px 16px;
+
   margin-bottom: 7px;
+
   border-radius: 9px;
+
   font-weight: 600;
+
   font-size: 14px;
+
 }
+
+
 
 .navlink:hover {
+
   background: var(--navy-light);
+
 }
 
+
+
 .navlink.active {
+
   background: var(--yellow);
+
   color: var(--navy);
+
 }
+
+
 
 /* SOCIAL ACCOUNT CONNECTIONS */
 
+
+
 .social-heading {
+
   color: #a9bfd5;
+
   font-size: 11px;
+
   font-weight: 700;
+
   letter-spacing: 1px;
+
   padding: 20px 14px 12px;
+
   margin-top: 15px;
+
   border-top: 1px solid #29415d;
+
 }
+
+
 
 .social-link {
+
   display: flex;
+
   align-items: center;
+
   gap: 12px;
+
   padding: 13px 14px;
+
   margin-bottom: 10px;
+
   border-radius: 9px;
+
   background: #ffffff;
+
   color: #10233e;
+
   font-size: 13px;
+
   font-weight: 700;
+
   transition: .2s;
+
 }
+
+
 
 .social-link:hover {
+
   background: #e8f0fa;
+
   transform: translateY(-1px);
+
 }
+
+
 
 .social-icon {
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
+
   width: 24px;
+
   height: 24px;
+
   font-size: 22px;
+
   font-weight: 900;
+
 }
+
+
 
 .google-icon {
+
   color: #4285f4;
+
 }
 
+
+
 .facebook-icon {
+
   color: #1877f2;
+
 }
+
+
 
 /* SIGN OUT BUTTON */
 
+
+
 .logout-form {
+
   margin: 28px 0 0;
+
   padding-top: 20px;
+
   border-top: 1px solid #29415d;
+
 }
+
+
 
 .logout-button {
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
+
   gap: 10px;
+
   width: 100%;
+
   padding: 15px 18px;
+
   background: #dc3545;
+
   color: #ffffff;
+
   border: 1px solid #dc3545;
+
   border-radius: 9px;
+
   font-family: inherit;
+
   font-size: 14px;
+
   font-weight: 800;
+
   cursor: pointer;
+
   transition: background .2s ease, transform .2s ease;
+
 }
+
+
 
 .logout-button:hover {
+
   background: #b91c1c;
+
   border-color: #b91c1c;
+
   transform: translateY(-1px);
+
 }
+
+
 
 .logout-button:focus-visible {
+
   outline: 3px solid var(--yellow);
+
   outline-offset: 3px;
+
 }
+
+
 
 .logout-icon {
+
   width: 19px;
+
   height: 19px;
+
   flex-shrink: 0;
+
 }
+
+
 
 .main {
+
   flex: 1;
+
   min-width: 0;
+
   padding: 34px;
+
 }
+
+
 
 .heading {
+
   display: flex;
+
   justify-content: space-between;
+
   align-items: flex-start;
+
   gap: 20px;
+
   margin-bottom: 28px;
+
 }
+
+
 
 .heading h1 {
+
   font-size: 30px;
+
   margin: 0 0 10px;
+
 }
+
+
 
 .heading p {
+
   color: var(--muted);
+
   margin: 0;
+
   line-height: 1.6;
+
 }
+
+
 
 .company-badge {
+
   background: white;
+
   border: 1px solid var(--border);
+
   border-radius: 12px;
+
   padding: 14px 20px;
+
   min-width: 190px;
+
 }
+
+
 
 .company-badge strong {
+
   display: block;
+
   margin-bottom: 8px;
+
 }
+
+
 
 .approved {
+
   color: #13803d;
+
   font-size: 13px;
+
   font-weight: bold;
+
 }
+
+
 
 .pending {
+
   color: #a46b00;
+
   font-size: 13px;
+
   font-weight: bold;
+
 }
+
+
 
 .stats {
+
   display: grid;
+
   grid-template-columns: repeat(4, minmax(0, 1fr));
+
   gap: 18px;
+
   margin-bottom: 26px;
+
 }
+
+
 
 .stat {
+
   background: white;
+
   border: 1px solid var(--border);
+
   border-radius: 14px;
+
   padding: 24px;
+
   box-shadow: 0 4px 15px rgba(10,35,70,.04);
+
 }
+
+
 
 .stat .number {
+
   font-size: 34px;
+
   font-weight: 800;
+
   margin-bottom: 8px;
+
 }
+
+
 
 .stat .label {
+
   font-size: 13px;
+
   color: var(--muted);
+
 }
+
+
 
 .actions {
+
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
   gap: 16px;
+
   margin-bottom: 30px;
+
 }
+
+
 
 .action {
+
   text-align: center;
+
   padding: 18px;
+
   border-radius: 10px;
+
   background: white;
+
   border: 1px solid #b9c8d9;
+
   font-weight: bold;
+
   font-size: 14px;
+
   transition: .2s;
+
 }
+
+
 
 .action:hover {
+
   border-color: var(--yellow);
+
   transform: translateY(-2px);
+
 }
+
+
 
 .action.primary {
+
   background: var(--yellow);
+
   color: var(--navy);
+
   border-color: var(--yellow);
+
 }
+
+
 
 .panel {
+
   background: white;
+
   border: 1px solid var(--border);
+
   border-radius: 14px;
+
   overflow: hidden;
+
   box-shadow: 0 4px 15px rgba(10,35,70,.04);
+
 }
+
+
 
 .panel-header {
+
   padding: 22px;
+
   display: flex;
+
   justify-content: space-between;
+
   align-items: center;
+
   gap: 15px;
+
 }
+
+
 
 .panel-header h2 {
+
   margin: 0;
+
   font-size: 22px;
+
 }
+
+
 
 .search {
+
   border: 1px solid #cbd5e1;
+
   border-radius: 8px;
+
   padding: 12px 14px;
+
   width: 260px;
+
   max-width: 100%;
+
   font-size: 14px;
+
 }
+
+
 
 .table-wrap {
+
   overflow-x: auto;
+
 }
+
+
 
 table {
+
   width: 100%;
+
   border-collapse: collapse;
+
   min-width: 700px;
+
 }
+
+
 
 th {
+
   background: #eef2f7;
+
   color: var(--navy);
+
   font-size: 13px;
+
   text-align: left;
+
   padding: 16px 20px;
+
 }
+
+
 
 td {
+
   padding: 18px 20px;
+
   border-top: 1px solid var(--border);
+
   font-size: 14px;
+
 }
+
+
 
 .vehicle-name {
+
   font-weight: 800;
+
 }
+
+
 
 .vehicle-meta {
+
   font-size: 12px;
+
   color: var(--muted);
+
   margin-top: 5px;
+
 }
+
+
 
 .rate {
+
   font-weight: 800;
+
 }
+
+
 
 .status {
+
   display: inline-block;
+
   padding: 7px 11px;
+
   border-radius: 30px;
+
   font-weight: bold;
+
   font-size: 12px;
+
   background: #dcfce7;
+
   color: #166534;
+
 }
+
+
 
 .status.inactive {
+
   background: #f1f5f9;
+
   color: #64748b;
+
 }
+
+
 
 .empty {
+
   text-align: center;
+
   padding: 55px 20px;
+
   color: var(--muted);
+
 }
+
+
 
 .empty h3 {
+
   color: var(--navy);
+
   margin-bottom: 10px;
+
 }
 
+
+
 .notice {
+
   padding: 16px 20px;
+
   background: #fff8dd;
+
   border: 1px solid #f3dc87;
+
   border-radius: 10px;
+
   margin-bottom: 24px;
+
   font-size: 14px;
+
 }
+
+
 
 /* NOTIFICATIONS */
 
+
+
 .flash-message {
+
   padding: 15px 18px;
+
   margin-bottom: 20px;
+
   border-radius: 9px;
+
   background: #e8f3ff;
+
   color: #10375e;
+
   border: 1px solid #b9d5f0;
+
   font-size: 14px;
+
 }
+
+
 
 .flash-message.success {
+
   background: #dcfce7;
+
   color: #166534;
+
   border-color: #bbf7d0;
+
 }
 
+
+
 .flash-message.error {
+
   background: #fff1f2;
+
   color: #9f1239;
+
   border-color: #fecdd3;
+
 }
+
+
 
 /* RESPONSIVE DESIGN */
 
+
+
 @media (max-width: 1100px) {
+
   .stats {
+
     grid-template-columns: repeat(2, 1fr);
+
   }
+
 }
+
+
 
 @media (max-width: 800px) {
+
   .layout {
+
     display: block;
+
   }
+
+
 
   .sidebar {
+
     width: 100%;
+
   }
+
+
 
   .toplinks {
+
     display: none;
+
   }
+
+
 
   .main {
+
     padding: 20px;
+
   }
+
+
 
   .heading {
+
     flex-direction: column;
+
   }
 
+
+
   .stats {
+
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
   }
+
+
 
   .actions {
+
     grid-template-columns: 1fr;
+
   }
+
+
 
   .panel-header {
+
     flex-direction: column;
+
     align-items: stretch;
+
   }
+
+
 
   .search {
+
     width: 100%;
+
   }
+
 }
+
+
 
 @media (max-width: 450px) {
+
   .stats {
+
     grid-template-columns: 1fr;
+
   }
+
+}
+
+@media (min-width: 801px) and (max-width: 1100px) { .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+#website-settings[hidden] { display: none !important; }
+
+</style>
+
+
+<!-- FLEET DISPLAY CONTROL -->
+<style>
+#fleet, #archived-fleet {
+    display: none !important;
+}
+body.fleet-open #fleet,
+body.fleet-open #archived-fleet {
+    display: block !important;
 }
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    function updateFleet() {
+        var open = ["#fleet", "#archived-fleet"].includes(location.hash);
+        document.body.classList.toggle("fleet-open", open);
+    }
+
+    document.querySelectorAll('a[href="#fleet"]').forEach(function(link) {
+        link.addEventListener("click", function() {
+            document.body.classList.add("fleet-open");
+        });
+    });
+
+    window.addEventListener("hashchange", updateFleet);
+    updateFleet();
+});
+</script>
+
+<style>
+.main-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+    margin:24px 0;
+}
+.feature-card {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+    padding:28px;
+    border-radius:16px;
+    min-height:210px;
+    transition:transform .2s,box-shadow .2s;
+}
+.feature-card:hover {
+    transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(6,29,56,.15);
+}
+.fleet-card {
+    background:#061d38;
+    color:white;
+}
+.reservation-card {
+    background:#ffc400;
+    color:#061d38;
+}
+.feature-icon {
+    font-size:30px;
+}
+.feature-card strong {
+    font-size:26px;
+}
+.feature-card small {
+    font-size:14px;
+    line-height:1.5;
+}
+.feature-link {
+    margin-top:auto;
+    font-size:14px;
+    font-weight:700;
+}
+.management-heading {
+    font-size:19px;
+    margin:26px 0 14px;
+}
+.management-actions {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.management-actions .action {
+    font-family:inherit;
+    cursor:pointer;
+}
+#reservations {
+    scroll-margin-top:20px;
+}
+#fleet {
+    margin-top:24px;
+}
+@media(max-width:800px) {
+    .main-actions,.management-actions {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<style>
+.main-actions {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    margin:22px 0;
+}
+.main-actions .feature-card {
+    flex-direction:row;
+    align-items:center;
+    min-height:105px;
+    padding:18px;
+    gap:14px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(6,29,56,.10);
+}
+.main-actions .feature-card strong {
+    display:block;
+    font-size:19px;
+    margin-bottom:5px;
+}
+.main-actions .feature-card small {
+    display:block;
+    font-size:12px;
+}
+.compact-icon {
+    width:32px;
+    height:32px;
+    flex-shrink:0;
+}
+.compact-copy {
+    flex:1;
+    min-width:0;
+}
+.compact-arrow {
+    font-size:20px;
+}
+.market-card {
+    background:#0754bd;
+    color:white;
+}
+@media(max-width:1100px) {
+    .main-actions .feature-card {
+        padding:14px;
+        gap:10px;
+    }
+    .main-actions .feature-card strong {
+        font-size:16px;
+    }
+}
+@media(max-width:800px) {
+    .main-actions {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<style>
+body.fleet-open #reservations {
+    display: none !important;
+}
+</style>
+
+<style>
+body.website-only *:not(:has(#website-settings)):not(#website-settings):not(#website-settings *) {
+    display: none !important;
+}
+body.website-only main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 30px !important;
+}
+body.website-only #website-settings {
+    max-width: 1000px;
+    margin: 30px auto !important;
+}
+</style>
+<style id="wesell-rental-overview-style">
+.ro-layout {
+  --ro-navy: #0d2035;
+  --ro-text: #10223a;
+  --ro-border: #d5deea;
+  --ro-muted: #465873;
+  display: flex;
+  min-height: 100vh;
+  background: #edf2f8;
+  color: var(--ro-text);
+}
+.ro-sidebar.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: clamp(218px, 20.2vw, 282px);
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 24px 15px 24px;
+  background: linear-gradient(150deg, #0d2339, #0b1c30);
+}
+.ro-brand {
+  display: grid;
+  justify-items: center;
+  padding: 6px 0 clamp(30px, 5vh, 56px);
+  color: #fff;
+}
+.ro-brand svg { width: 133px; color: #ffc400; margin-bottom: 3px; }
+.ro-brand strong { font-size: 36px; letter-spacing: -1.3px; }
+.ro-brand strong span { color: #ffc400; }
+.ro-brand small { margin-top: 5px; font-size: 14px; color: #ebf1fa; }
+.ro-nav { display: grid; gap: 4px; }
+.ro-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+.ro-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 43px;
+  padding: 8px 12px;
+  border-left: 4px solid transparent;
+  border-radius: 8px;
+  color: #f4f8fc;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ro-nav-link:hover, .ro-nav-link.is-current { background: #263b50; }
+.ro-nav-link.is-current { border-left-color: #ffc400; }
+.ro-nav-label {
+  margin: 18px 12px 6px;
+  padding-top: 18px;
+  border-top: 1px solid #405269;
+  color: #becbdd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.ro-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid #41546b;
+  border-radius: 8px;
+  background: #22384e;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ro-nav { padding-bottom: 24px; }
+.ro-workspace { flex: 1; min-width: 0; }
+.ro-topbar {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(18px, 2.7vw, 40px);
+  border-bottom: 1px solid var(--ro-border);
+  background: #fff;
+  font-size: 17px;
+}
+.ro-topbar form { margin: 0; }
+.ro-main.main { max-width: 1600px; padding: clamp(18px, 2.7vw, 40px); margin-inline: auto; }
+.ro-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 28px;
+}
+.ro-heading h1 {
+  margin: 0;
+  font-size: clamp(29px, 3vw, 44px);
+  line-height: 1.09;
+  letter-spacing: -.035em;
+}
+.ro-heading p { margin: 6px 0 0; font-size: clamp(16px, 1.55vw, 23px); font-weight: 700; color: var(--ro-muted); }
+.ro-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #293f5e;
+  border-radius: 8px;
+  background: white;
+  color: var(--ro-text);
+  cursor: pointer;
+  font: 700 14px/1.25 Arial, Helvetica, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+.ro-button:hover { background: #eaf0f7; }
+.ro-signout .ro-icon { width: 18px; height: 18px; }
+.ro-primary { min-height: 49px; padding-inline: 19px; border-color: #ffc400; background: #ffc400; font-size: 16px; }
+.ro-primary:hover { background: #ffcf35; }
+.ro-layout :focus-visible { outline: 3px solid #276abb; outline-offset: 3px; }
+.ro-sidebar :focus-visible { outline-color: #ffc400; }
+.ro-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ro-card { border: 1px solid var(--ro-border); border-radius: 11px; background: white; }
+.ro-metric {
+  min-height: 117px;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 21px);
+  padding: clamp(11px, 1.65vw, 23px);
+}
+.ro-icon-tile {
+  display: grid;
+  place-items: center;
+  width: clamp(39px, 4.7vw, 68px);
+  height: clamp(39px, 4.7vw, 68px);
+  flex: 0 0 auto;
+  border-radius: 11px;
+}
+.ro-icon-tile .ro-icon { width: 62%; height: 62%; }
+.ro-blue { background: #e0eefa; color: #164975; }
+.ro-green { background: #e2f4e9; color: #16652e; }
+.ro-gray { background: #edf0f4; color: #526171; }
+.ro-warn { background: #fff0ca; color: #794700; }
+.ro-metric-label { color: var(--ro-muted); font-weight: 700; font-size: clamp(12px, 1.25vw, 17px); }
+.ro-metric strong { display: block; margin-top: 5px; font-size: clamp(30px, 3.5vw, 50px); line-height: 1; }
+.ro-compliance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: clamp(14px, 1.65vw, 23px);
+}
+.ro-compliance-copy { flex: 1 1 220px; min-width: 0; padding-left: 14px; border-left: 1px solid var(--ro-border); }
+.ro-compliance h2 { font-size: clamp(19px, 2vw, 28px); margin: 0; letter-spacing: -.025em; }
+.ro-compliance p { margin: 5px 0 0; font-size: 14px; font-weight: 700; }
+.ro-compliance ul { margin: 6px 0 0; padding-left: 19px; font-size: 14px; }
+.ro-passed { color: #16652e; }
+.ro-review { color: #9a2727; }
+.ro-compliance .ro-preview { font-size: 12px; color: var(--ro-muted); }
+.ro-status { padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.ro-shortcuts { margin: 24px 0; }
+.ro-shortcut { display: flex; align-items: center; gap: 10px; min-height: 78px; padding: clamp(11px, 1.65vw, 23px); }
+.ro-shortcut:hover { border-color: #869dbb; background: #f8fafc; }
+.ro-shortcut strong { flex: 1; font-size: clamp(13px, 1.55vw, 19px); }
+.ro-shortcut .ro-icon:first-child { width: 28px; height: 28px; }
+.ro-shortcut .ro-icon:last-child { width: 19px; height: 19px; }
+.ro-main #reservations .panel-header { flex-wrap: wrap; gap: 12px; }
+@media (max-width: 800px) {
+  .ro-layout { display: block; }
+  .ro-sidebar.sidebar { position: static; width: 100%; height: auto; padding: 12px 16px; }
+  .ro-brand { display: flex; align-items: center; gap: 8px; padding: 4px 0 8px; }
+  .ro-brand svg { width: 55px; margin: 0; }
+  .ro-brand strong { font-size: 23px; letter-spacing: -.6px; }
+  .ro-brand small { display: none; }
+  .ro-account, .ro-nav-label { display: none; }
+  .ro-nav { display: flex; overflow-x: auto; padding: 4px 0; }
+  .ro-nav-link { flex: 0 0 auto; gap: 7px; padding-inline: 8px; font-size: 13px; }
+  .ro-nav-link .ro-icon { width: 17px; height: 17px; }
+  .ro-main #reservations .panel-header { flex-direction: row; align-items: flex-start; }
+}
+@media (max-width: 510px) {
+  .ro-heading { flex-wrap: wrap; }
+  .ro-grid { gap: 8px; }
+  .ro-metric { display: grid; gap: 8px; align-content: start; }
+  .ro-shortcuts { grid-template-columns: 1fr; }
+  .ro-shortcut { min-height: 55px; }
+}
+</style>
+
+<style id="ws-compact-rental-overview">
+body { background:#edf2f8; color:#112238; }
+header.ws-rental-banner { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px clamp(16px, 3vw, 38px); min-height:54px; border-bottom:1px solid #d8e0e9; background:#fff; color:#112238; }
+.ws-rental-brand { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:14px; }
+.ws-rental-brand strong { display:inline-flex; align-items:center; gap:6px; font-size:20px; letter-spacing:-.5px; }
+.ws-rental-brand svg { width:35px; color:#b27c06; }
+.ws-rental-brand b { color:#946600; }
+.ws-rental-banner form { margin:0; }
+.ws-rental-banner button { border:0; background:none; color:inherit; font:500 13px Arial,sans-serif; padding:8px; cursor:pointer; white-space:nowrap; }
+main.ws-rental-dashboard { max-width:1480px; margin:auto; padding:clamp(16px, 2.6vw, 34px); }
+.ws-rental-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin:0 0 20px; }
+.ws-rental-heading h1 { font-size:clamp(25px, 2.1vw, 33px); line-height:1.1; margin:0; letter-spacing:-.03em; }
+.ws-rental-heading p { margin:5px 0 0; color:#52627a; font-size:15px; overflow-wrap:anywhere; }
+.ws-rental-button { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 10px; border:1px solid #a2afbf; border-radius:6px; color:#112238; background:#fff; font:600 13px/1.3 Arial,sans-serif; white-space:nowrap; cursor:pointer; }
+.ws-rental-button:hover, .ws-rental-banner button:hover { background:#eef2f7; }
+.ws-rental-summary { display:flex; flex-wrap:wrap; align-items:center; padding:11px 14px; margin-bottom:22px; border:1px solid #d8e0e9; border-radius:8px; background:#fff; }
+.ws-rental-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1 1 305px; margin:0; }
+.ws-rental-metrics div { display:flex; flex-direction:column-reverse; justify-content:flex-end; padding:4px 12px; }
+.ws-rental-metrics div + div { border-left:1px solid #d8e0e9; }
+.ws-rental-metrics dt { color:#4d5e75; font-size:12px; }
+.ws-rental-metrics dd { margin:0 0 2px; font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+.ws-rental-compliance { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; flex:1 1 420px; padding:9px 10px; color:#4d5e75; font-size:13px; }
+.ws-rental-compliance a { margin-left:auto; font-weight:700; color:#112238; }
+.ws-rental-compliance ul { margin:0; }
+.ws-rental-status { padding:3px 7px; border-radius:5px; color:#16652e; background:#e0f2e6; font-weight:700; }
+.ws-rental-status.warning { color:#774b0c; background:#fff2d5; }
+.ws-rental-bookings { background:#fff; border:1px solid #d8e0e9; border-radius:8px; padding:16px; scroll-margin-top:12px; }
+.ws-rental-bookings-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.ws-rental-bookings h2, #ws-completed-dialog h2 { font-size:21px; margin:0; letter-spacing:-.02em; }
+.ws-rental-bookings-head p { color:#52627a; font-size:13px; margin:5px 0 0; }
+.ws-rental-bookings .empty, #ws-completed-dialog .empty { padding:16px 0; text-align:left; }
+.ws-rental-bookings table th, .ws-rental-bookings table td, #ws-completed-dialog table th, #ws-completed-dialog table td { padding:9px 8px; font-size:13px; }
+.ws-rental-other { margin-top:12px; border-top:1px solid #d8e0e9; padding-top:12px; font-size:13px; }
+.ws-rental-other summary { cursor:pointer; font-weight:600; }
+.ws-rental-other > div { margin-top:10px; }
+#ws-completed-dialog { border:1px solid #d8e0e9; border-radius:10px; padding:18px; width:900px; max-width:calc(100% - 28px); max-height:85vh; color:#112238; }
+#ws-completed-dialog::backdrop { background:#14273d60; }
+</style>
+<style>
+.ws-rental-bookings-head > div:first-child { border-left:4px solid #efb600; padding-left:12px; }
+.ws-rental-bookings .empty, #ws-completed-dialog .empty { color:#52627a; margin:0; }
+.ws-rental-bookings td details, #ws-completed-dialog td details { margin-top:5px; }
+.ws-rental-bookings td summary, #ws-completed-dialog td summary { cursor:pointer; color:#426286; }
+@media(max-width:480px) {
+  .ws-rental-heading { flex-wrap:wrap; }
+  .ws-rental-metrics div { padding-inline:5px; }
+}
+</style>
+
 </head>
 
+
+
 <body>
-
-<header class="topbar">
-
-  <a class="brand" href="/">
-    WE-<span>SELL</span>
-    <small>ADVERTISING & CONNECTIONS</small>
-  </a>
-
-  <nav class="toplinks">
-    <a href="/">Find Cars</a>
-    <a href="/rentals">Rental Cars</a>
-    <a href="/dealers">Dealers</a>
-    <a href="/how-it-works">How It Works</a>
-    <a href="/rental-company/dashboard">
-      Rental Company Portal
-    </a>
-  </nav>
-
+<header class="ws-rental-banner">
+  <div class="ws-rental-brand">
+    <img data-wesell-rental-logo src="{{ url_for('static', filename='wesell-rental-brand-orange.webp') }}" alt="WE-SELL" width="100" height="72" style="display:inline-block;vertical-align:middle;object-fit:cover;width:100px;height:72px;background:white;border-radius:8px;flex:none;">
+    <span>Rental Company Portal</span>
+  </div>
+  <form method="POST" action="{{ url_for('rental_portal.logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button type="submit">Sign out</button>
+  </form>
 </header>
 
-<div class="layout">
+<main class="main ws-rental-dashboard" id="rental-overview">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash-message {{ category }}" role="status">{{ message }}</div>
+  {% endfor %}
 
-  <aside class="sidebar">
+  <div class="ws-rental-heading">
+    <div><h1>Rental overview</h1><p>{{ company.company_name }}</p></div>
+    <a class="ws-rental-button" href="/rental-company/vehicles/new">+ Add vehicle</a>
+  </div>
+  {% if not company.approved %}
+    <div class="notice">Your rental company is awaiting WE-SELL approval. You can prepare your fleet before your public listings go live.</div>
+  {% endif %}
 
-    <div class="sidebar-heading">
-      <strong>Rental Company Portal</strong>
-      <small>Manage Your Rental Fleet</small>
-    </div>
-
-    <a class="navlink active"
-       href="/rental-company/dashboard">
-      ▦ Dashboard
-    </a>
-
-    <a class="navlink" href="#fleet">
-      🚘 Rental Vehicles
-    </a>
-
-    <a class="navlink"
-       href="/rental-company/vehicles/new">
-      ＋ Add New Vehicle
-    </a>
-
-    <a class="navlink"
-       href="/rental-sync/dashboard">
-      ↻ Inventory Sync (API)
-    </a>
-
-    <a class="navlink" href="/rentals">
-      Rental Marketplace
-    </a>
-
-    <!-- SOCIAL ACCOUNT CONNECTIONS -->
-
-    <div class="social-heading">
-      CONNECT SOCIAL ACCOUNTS
-    </div>
-
-    <a class="social-link"
-       href="{{ url_for('social_auth.start_social_link', provider='google', portal='rental') }}">
-
-      <span class="social-icon google-icon">
-        G
+  <section class="ws-rental-summary" aria-label="Fleet and business compliance">
+    <dl class="ws-rental-metrics">
+      <div><dt>Total vehicles</dt><dd>{{ total_vehicles }}</dd></div>
+      <div><dt>Active vehicles</dt><dd>{{ active_vehicles }}</dd></div>
+      <div><dt>Inactive vehicles</dt><dd>{{ inactive_vehicles }}</dd></div>
+    </dl>
+    <div class="ws-rental-compliance" id="wesell-compliance-panel">
+      <span class="ws-rental-status{{ ' warning' if not company.approved or dashboard_compliance_issues else '' }}">
+        {{ 'Approved' if company.approved else 'Pending approval' }}
       </span>
-
-      Connect Google Account
-
-    </a>
-
-    <a class="social-link"
-       href="{{ url_for('social_auth.start_social_link', provider='facebook', portal='rental') }}">
-
-      <span class="social-icon facebook-icon">
-        f
-      </span>
-
-      Connect Facebook Account
-
-    </a>
-
-    <!-- SIGN OUT -->
-
-    <form class="logout-form"
-          action="{{ url_for('rental_portal.logout') }}"
-          method="POST">
-
-      <input
-        type="hidden"
-        name="csrf"
-        value="{{ csrf_token }}"
-      >
-
-      <button class="logout-button" type="submit">
-
-        <svg class="logout-icon"
-             xmlns="http://www.w3.org/2000/svg"
-             fill="none"
-             viewBox="0 0 24 24"
-             stroke="currentColor"
-             stroke-width="2"
-             aria-hidden="true">
-
-          <path stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
-
-        </svg>
-
-        Sign Out
-
-      </button>
-
-    </form>
-
-  </aside>
-
-  <main class="main">
-
-    <!-- NOTIFICATIONS -->
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-
-      {% if messages %}
-
-        {% for category, message in messages %}
-
-          <div class="flash-message {{ category }}"
-               role="status">
-
-            {{ message }}
-
-          </div>
-
-        {% endfor %}
-
+      {% if dashboard_compliance_issues %}
+        <div><strong>Review required</strong>
+          <ul>{% for issue in dashboard_compliance_issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+        </div>
+      {% else %}
+        <span>License and insurance checks passed</span>
       {% endif %}
-
-    {% endwith %}
-
-    <!-- DASHBOARD HEADER -->
-
-    <div class="heading">
-
-      <div>
-
-        <h1>Rental Company Dashboard</h1>
-
-        <p>
-          Welcome back,
-          <strong>{{ company.company_name }}</strong>!
-          Manage your rental vehicles and grow
-          your business with WE-SELL.
-        </p>
-
-      </div>
-
-      <div class="company-badge">
-
-        <strong>{{ company.company_name }}</strong>
-
-        {% if company.approved %}
-
-          <span class="approved">
-            ✓ Approved
-          </span>
-
-        {% else %}
-
-          <span class="pending">
-            ● Pending Approval
-          </span>
-
-        {% endif %}
-
-      </div>
-
+      {% if not dashboard_enforcement_enabled %}<span>Automatic enforcement: Preview mode</span>{% endif %}
+      <a href="/rental-company/documents">Manage documents →</a>
     </div>
+  </section>
+<section class="panel" id="website-settings" hidden style="margin-bottom:24px;">
 
-    {% if not company.approved %}
+     <div class="panel-header"><h2>Company Website & Booking Settings</h2><button type="button" class="action" id="closeWebsiteSettings" style="padding:8px 14px;cursor:pointer">Back to Rental Portal</button></div>
 
-    <div class="notice">
+     <form method="post" action="{{ url_for('rental_portal.save_website_settings') }}" style="padding:0 22px 22px;display:grid;gap:12px;max-width:760px;">
 
-      Your rental company is awaiting WE-SELL approval.
-      You can prepare your vehicle inventory, but public
-      listings require approval.
+       <input type="hidden" name="csrf" value="{{ csrf_token }}">
 
-    </div>
+       <p style="color:var(--muted);margin:0;">Connect your existing booking website. Reservations and payments remain with your company.</p>
 
+       <label for="partnerWebsite">Company website</label>
+
+       <input class="search" style="width:100%" id="partnerWebsite" name="website" type="url" maxlength="2048" placeholder="https://example.com" value="{{ company.website or '' }}">
+
+       <label for="partnerBooking">Direct booking URL</label>
+
+       <input class="search" style="width:100%" id="partnerBooking" name="booking_url" type="url" maxlength="2048" placeholder="https://example.com/book" value="{{ company.booking_url or '' }}">
+
+       
+<label for="bookingMethod">Booking Method</label>
+
+<select class="search" style="width:100%"
+        id="bookingMethod" name="booking_method" required>
+    {% set method = company.booking_method|default('specific', true) %}
+    <option value="specific" {% if method == 'specific' %}selected{% endif %}>
+        Specific Vehicle
+    </option>
+    <option value="category" {% if method == 'category' %}selected{% endif %}>
+        Vehicle Category (or similar)
+    </option>
+    <option value="both" {% if method == 'both' %}selected{% endif %}>
+        Both Booking Methods
+    </option>
+</select>
+
+<small style="color:var(--muted)">
+    Choose how customers can reserve your rental vehicles.
+</small>
+
+<label for="partnerReferral">Referral or affiliate ID (optional)</label>
+
+       <input class="search" style="width:100%" id="partnerReferral" name="referral_id" maxlength="200" value="{{ company.referral_id or '' }}">
+
+       <small style="color:var(--muted)">Use HTTPS links. Referral IDs are stored for tracking. A configured booking URL enables external booking redirection.</small>
+
+       <button class="action primary" type="submit" style="cursor:pointer">Save Website & Booking Settings</button>
+
+     </form>
+
+   </section>
+
+
+
+   <!-- RENTAL FLEET -->
+
+
+
+    {% macro reservation_table(rows, empty_message) %}
+  {% if rows %}
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Reservation</th><th scope="col">Customer</th><th scope="col">Vehicle</th>
+            <th scope="col">Pickup</th><th scope="col">Due back</th><th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+<tr>
+                    <td>{{ r.reservation_number }}<details><summary>Payment details</summary>${{ '%.2f'|format(r.total_amount_cents / 100) }}
+                        <br>{{ r.rental_days }} day(s)<br>Pay at Pick-up
+                        <br>{{ r.payment_status|title }}</details></td>
+                    <td>
+                        <strong>{{ r.customer_name }}</strong>
+                        <br>{{ r.customer_email }}
+                        <br>{{ r.customer_phone }}
+                    </td>
+                    <td>{{ r.year }} {{ r.make }} {{ r.model }}</td>
+                    <td>{{ r.pickup_at }}</td><td>{{ r.dropoff_at }}</td>
+                    <td>
+    <strong>{{ r.status|title }}</strong>
+    {% if r.status in ['pending', 'confirmed'] %}
+    <dialog id="cancel-dialog-{{ r.id }}"
+            style="border:0;border-radius:14px;padding:24px;width:420px;max-width:90vw;box-shadow:0 15px 50px #0004;">
+
+        <h2 style="margin-top:0;color:#061d38;">
+            Cancel Reservation
+        </h2>
+
+        <p>Please provide a reason for cancelling this reservation.</p>
+
+        <form method="POST"
+              action="{{ url_for('rental_portal.update_reservation_status', reservation_id=r.id) }}">
+
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="cancelled">
+
+            <label>Cancellation reason (required)</label>
+
+            <textarea name="cancellation_reason"
+                      required minlength="3" maxlength="1000"
+                      rows="5"
+                      placeholder="Explain the reason to the customer..."
+                      style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:8px;margin-top:8px;"></textarea>
+
+            <p style="font-size:13px;color:#64748b;">
+                The customer will receive an automatic apology email
+                containing this reason.
+            </p>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button"
+                        onclick="this.closest('dialog').close()"
+                        style="padding:10px;border:1px solid #ccc;border-radius:6px;cursor:pointer;">
+                    Go Back
+                </button>
+
+                <button type="submit"
+                        style="background:#dc2626;color:white;border:0;padding:10px;border-radius:6px;cursor:pointer;">
+                    Confirm Cancellation
+                </button>
+            </div>
+        </form>
+    </dialog>
     {% endif %}
 
-    <!-- STATISTICS -->
-
-    <section class="stats">
-
-      <div class="stat">
-
-        <div class="number">
-          {{ total_vehicles }}
+    {% if r.status == 'cancelled' and r.cancellation_reason %}
+        <div style="margin-top:8px;font-size:13px;">
+            <strong>Reason:</strong> {{ r.cancellation_reason }}
+            <br>
+            <strong>Email:</strong>
+            {{ (r.cancellation_email_status or 'pending')|title }}
         </div>
+    {% endif %}
 
-        <div class="label">
-          Total Rental Vehicles
-        </div>
 
-      </div>
+    {% if r.status in ['pending', 'confirmed'] %}
+    <form method="POST"
+          action="{{ url_for('rental_portal.update_reservation_status', reservation_id=r.id) }}"
+          style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
 
-      <div class="stat">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
 
-        <div class="number">
-          {{ active_vehicles }}
-        </div>
+        {% if r.status == 'pending' and company.approved %}
+        <button type="submit" name="status" value="confirmed"
+                style="background:#15803d;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;">
+            Confirm
+        </button>
+        {% endif %}
 
-        <div class="label">
-          Active Vehicles
-        </div>
+        <button type="button"
+                onclick="document.getElementById('cancel-dialog-{{ r.id }}').showModal()"
+                style="background:#dc2626;color:white;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;">
+            Cancel
+        </button>
 
-      </div>
+    </form>
+    {% endif %}
+</td>
+                </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">{{ empty_message }}</p>
+  {% endif %}
+{% endmacro %}
 
-      <div class="stat">
+{% set active, completed, other = ws_reservation_groups(reservations) %}
+<section class="ws-rental-bookings" id="reservations" aria-labelledby="ws-active-reservations-title">
+  <div class="ws-rental-bookings-head">
+    <div>
+      <h2 id="ws-active-reservations-title">Active reservations</h2>
+      <p>Confirmed bookings in their scheduled rental window</p>
+    </div>
+    <button type="button" class="ws-rental-button" aria-haspopup="dialog"
+            onclick="document.getElementById('ws-completed-dialog').showModal()">
+      Completed reservations <span aria-hidden="true">→</span>
+    </button>
+  </div>
+  {{ reservation_table(active, 'No active reservations.') }}
 
-        <div class="number">
-          {{ inactive_vehicles }}
-        </div>
+  {% if other %}
+    <details class="ws-rental-other">
+      <summary>Other reservations</summary>
+      {{ reservation_table(other, '') }}
+    </details>
+  {% endif %}
+</section>
 
-        <div class="label">
-          Inactive Vehicles
-        </div>
+<dialog id="ws-completed-dialog" aria-labelledby="ws-completed-title">
+  <div class="ws-rental-bookings-head">
+    <h2 id="ws-completed-title">Completed reservations</h2>
+    <form method="dialog"><button class="ws-rental-button" type="submit" autofocus>Close</button></form>
+  </div>
+  {{ reservation_table(completed, 'No completed reservations.') }}
+</dialog>
 
-      </div>
 
-      <div class="stat">
 
-        <div class="number">
+<section class="panel" id="fleet">
 
-          {% if company.approved %}
-            Approved
-          {% else %}
-            Pending
-          {% endif %}
 
-        </div>
-
-        <div class="label">
-          Company Status
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- QUICK ACTIONS -->
-
-    <section class="actions">
-
-      <a class="action primary"
-         href="/rental-company/vehicles/new">
-
-        ＋ Add New Rental Vehicle
-
-      </a>
-
-      <a class="action"
-         href="/rental-sync/dashboard">
-
-        ↻ Sync Inventory (API)
-
-      </a>
-
-      <a class="action"
-         href="/rentals">
-
-        View Rental Marketplace
-
-      </a>
-
-    </section>
-
-    <!-- RENTAL FLEET -->
-
-    <section class="panel" id="fleet">
 
       <div class="panel-header">
 
+
+
         <h2>
+
           Your Rental Fleet
+
           ({{ total_vehicles }} Vehicles)
+
         </h2>
 
+
+
         <input
+
           class="search"
+
           id="vehicleSearch"
+
           type="search"
+
           placeholder="Search by make or model..."
+
           oninput="filterVehicles()"
+
         >
 
+
+
       </div>
+
+
 
       {% if vehicles %}
 
+
+
       <div class="table-wrap">
+
+
+
+        <p style="padding:0 16px;color:#64748b;font-size:13px">Connected vehicles follow your rental software automatically. Manual status controls apply to vehicles added directly to WE-SELL. <a href="/rental-sync/dashboard">Manage inventory connection</a></p>
 
         <table id="vehicleTable">
 
+
+
           <thead>
 
+
+
             <tr>
+
               <th>Vehicle</th>
+
               <th>Category</th>
+
               <th>Rental Rate</th>
+
               <th>Pickup City</th>
+
               <th>Status</th>
+
+              <th>Actions</th>
+
             </tr>
+
+
 
           </thead>
 
+
+
           <tbody>
+
+
 
           {% for vehicle in vehicles %}
 
+
+
             <tr>
 
+
+
               <td>
+
+
 
                 <div class="vehicle-name">
 
+
+
                   {{ vehicle.year }}
+
                   {{ vehicle.make }}
+
                   {{ vehicle.model }}
 
+
+
                 </div>
+
+
 
                 <div class="vehicle-meta">
 
-                  Vehicle ID: {{ vehicle.id }}
+
+
+                  Vehicle ID: {{ vehicle.id }}<br><a href="{{ url_for('rental_portal.edit_rental_vehicle', vehicle_id=vehicle.id) }}" style="display:inline-block;margin:6px 8px 4px 0;color:#145d9e;font-weight:700;">Edit Vehicle</a><a href="{{ url_for('rental_portal.manage_rental_photos', vehicle_id=vehicle.id) }}" style="display:inline-block;margin:6px 0 4px;color:#145d9e;font-weight:700;">Manage Photos</a><br><br>
+
+
 
                 </div>
 
+
+
               </td>
 
+
+
               <td>
+
                 {{ vehicle.category or "—" }}
+
               </td>
+
+
 
               <td class="rate">
 
+
+
                 ${{ "%.2f"|format(vehicle.daily_rate_cents / 100) }}
+
                 / day
 
+
+
               </td>
 
+
+
               <td>
+
                 {{ vehicle.pickup_city or "—" }}
+
               </td>
+
+
+
+              <td>{% set status_style = {'available': ('Available','#dcfce7','#166534'), 'active': ('Available','#dcfce7','#166534'), 'reserved': ('Reserved','#fef3c7','#92400e'), 'rented': ('Rented','#dbeafe','#1e40af'), 'maintenance': ('Under Maintenance','#fee2e2','#991b1b'), 'unavailable': ('Unavailable','#e2e8f0','#475569'), 'archived': ('Archived','#f3e8ff','#6b21a8')}.get(vehicle.status, (vehicle.status|replace('_',' ')|title,'#e2e8f0','#475569')) %}<span style="display:inline-block;white-space:nowrap;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;background:{{ status_style[1] }};color:{{ status_style[2] }}">● {{ status_style[0] }}</span>
+
+                {% if company.approved %}<form method="post" action="{{ url_for('rental_portal.update_rental_status',vehicle_id=vehicle.id) }}" style="display:flex;gap:5px;align-items:center;margin-top:8px;flex-wrap:wrap">
+
+                  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+                  <select aria-label="Change vehicle status" name="status" style="border:1px solid #cbd5e1;border-radius:6px;padding:5px;max-width:165px;background:white;color:#102945">
+
+                    {% for key,label in [('available','Available'),('reserved','Reserved'),('rented','Rented'),('maintenance','Under Maintenance'),('unavailable','Unavailable')] %}<option value="{{ key }}" {% if vehicle.status==key or (key=='available' and vehicle.status=='active') %}selected{% endif %}>{{ label }}</option>{% endfor %}
+
+                  </select><button type="submit" style="border:0;border-radius:6px;padding:6px 9px;background:#09233e;color:white;cursor:pointer;font-weight:700">Save</button>
+
+                </form>{% endif %}
+
+</td>
+
+
 
               <td>
 
-                <span class="status {% if vehicle.status not in ['active', 'available'] %}inactive{% endif %}">
+                <form method="post" action="{{ url_for('rental_portal.archive_vehicle', vehicle_id=vehicle.id) }}" onsubmit="return confirm('Remove this vehicle from public listings? You can reactivate it from Archived Vehicles.');" style="margin:0;">
 
-                  {{ vehicle.status|title }}
+                  <input type="hidden" name="csrf" value="{{ csrf_token }}">
 
-                </span>
+                  <button type="submit" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:7px;padding:8px 13px;font-weight:700;cursor:pointer;">Delete</button>
+
+                </form>
 
               </td>
 
             </tr>
 
+
+
           {% endfor %}
+
+
 
           </tbody>
 
+
+
         </table>
 
+
+
       </div>
+
+
 
       {% else %}
 
+
+
       <div class="empty">
+
+
 
         <h3>No Rental Vehicles Yet</h3>
 
+
+
         <p>
+
           Start by adding your first rental vehicle
+
           to the WE-SELL platform.
+
         </p>
 
+
+
         <a class="action primary"
+
            style="display:inline-block;margin-top:16px"
+
            href="/rental-company/vehicles/new">
+
+
 
           Add Your First Vehicle
 
+
+
         </a>
+
+
 
       </div>
 
+
+
       {% endif %}
+
+
 
     </section>
 
-  </main>
 
-</div>
+
+
+
+    <section class="panel" id="archived-fleet" style="margin-top:24px;">
+
+      <div class="panel-header"><h2>Archived Vehicles ({{ archived_vehicles|length }})</h2></div>
+
+      <p style="padding:0 24px;color:#64748b;">Removed from public listings. Vehicle information is retained and can be reactivated.</p>
+
+      {% if archived_vehicles %}
+
+      <div class="table-wrap"><table>
+
+        <thead><tr><th>Vehicle</th><th>VIN</th><th>Rental Rate</th><th>Archived Date (UTC)</th><th>Status</th><th>Action</th></tr></thead>
+
+        <tbody>{% for vehicle in archived_vehicles %}
+
+          <tr>
+
+            <td><div class="vehicle-name">{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</div><div class="vehicle-meta">Vehicle ID: {{ vehicle.id }}<br></div></td>
+
+            <td>{{ vehicle.vin or '—' }}</td>
+
+            <td>${{ '%.2f'|format(vehicle.daily_rate_cents / 100) }} / day</td>
+
+            <td>{{ vehicle.archived_at.strftime('%Y-%m-%d') if vehicle.archived_at else '—' }}</td><td>{% set status_style = {'available': ('Available','#dcfce7','#166534'), 'active': ('Available','#dcfce7','#166534'), 'reserved': ('Reserved','#fef3c7','#92400e'), 'rented': ('Rented','#dbeafe','#1e40af'), 'maintenance': ('Under Maintenance','#fee2e2','#991b1b'), 'unavailable': ('Unavailable','#e2e8f0','#475569'), 'archived': ('Archived','#f3e8ff','#6b21a8')}.get(vehicle.status, (vehicle.status|replace('_',' ')|title,'#e2e8f0','#475569')) %}<span style="display:inline-block;white-space:nowrap;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;background:{{ status_style[1] }};color:{{ status_style[2] }}">● {{ status_style[0] }}</span></td>
+
+            <td>{% if company.approved %}
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <form method="post" action="{{ url_for('rental_portal.reactivate_vehicle', vehicle_id=vehicle.id) }}" onsubmit="return confirm('Reactivate this vehicle and make it available to customers at the displayed rate?');" style="margin:0;">
+
+                <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+                <button type="submit" style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;border-radius:7px;padding:8px 13px;font-weight:700;cursor:pointer;">Reactivate</button>
+
+              </form>
+              <form method="post" action="{{ url_for('rental_portal.delete_archived_vehicle', vehicle_id=vehicle.id) }}"
+                    onsubmit="return confirm('Permanently delete this archived vehicle and its photos? This cannot be undone.');"
+                    style="margin:0;">
+                <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                <button type="submit" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:7px;padding:8px 13px;font-weight:700;cursor:pointer;">Delete</button>
+              </form>
+              </div>{% else %}Approval required{% endif %}</td>
+
+          </tr>
+
+        {% endfor %}</tbody>
+
+      </table></div>
+
+      {% else %}<div class="empty"><p>No archived vehicles.</p></div>{% endif %}
+
+    </section>
+
+
+
+  
+
+
+
+
+
+
+
+
+</main>
+
+
 
 <script>
 
-function filterVehicles() {
 
-  const input = document.getElementById("vehicleSearch");
 
-  const table = document.getElementById("vehicleTable");
+const websitePanel = document.getElementById('website-settings');
 
-  if (!table || !input) return;
+const websiteToggles = document.querySelectorAll('[data-website-toggle]');
 
-  const query = input.value.toLowerCase();
+let websiteOpener = null;
 
-  const rows = table.querySelectorAll("tbody tr");
+function setWebsiteSettings(open) {
 
-  rows.forEach(function(row) {
+  websitePanel.hidden = !open;
+    document.body.classList.toggle('website-only', open);
+    if (open) window.scrollTo(0, 0);
 
-    const text = row.textContent.toLowerCase();
+  websiteToggles.forEach(el => el.setAttribute('aria-expanded', String(open)));
 
-    row.style.display = text.includes(query) ? "" : "none";
-
-  });
+  if (open) websitePanel.scrollIntoView({block: 'nearest'});
 
 }
 
+websiteToggles.forEach(el => el.addEventListener('click', event => {
+
+  event.preventDefault();
+
+  websiteOpener = el;
+
+  setWebsiteSettings(websitePanel.hidden);
+
+}));
+
+document.getElementById('closeWebsiteSettings').addEventListener('click', () => {
+
+  setWebsiteSettings(false);
+
+  if (websiteOpener) websiteOpener.focus();
+
+  if (location.hash === '#website-settings') history.replaceState(null, '', location.pathname + location.search);
+
+});
+
+if (location.hash === '#website-settings') setWebsiteSettings(true);
+
+
+
+function filterVehicles() {
+
+
+
+  const input = document.getElementById("vehicleSearch");
+
+
+
+  const table = document.getElementById("vehicleTable");
+
+
+
+  if (!table || !input) return;
+
+
+
+  const query = input.value.toLowerCase();
+
+
+
+  const rows = table.querySelectorAll("tbody tr");
+
+
+
+  rows.forEach(function(row) {
+
+
+
+    const text = row.textContent.toLowerCase();
+
+
+
+    row.style.display = text.includes(query) ? "" : "none";
+
+
+
+  });
+
+
+
+}
+
+
+
 </script>
 
+
+
 </body>
+
 </html>

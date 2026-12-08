@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealership Agreements | WE-SELL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#142c49;font:16px/1.5 system-ui,sans-serif}
+header{background:#0a2541;color:white;padding:14px max(18px,calc((100vw - 1040px)/2));display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header strong{color:#ffcd3b;font-size:21px}header span{color:#d9e5f2}
+main{max-width:1040px;margin:auto;padding:25px 18px 55px}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:18px 0 10px}
+h2{font-size:20px;margin:0 0 12px}p{margin:6px 0 16px}a{color:#144e89}
+.card{margin:18px 0;padding:clamp(15px,3vw,25px);background:white;border:1px solid #dae3ee;border-radius:12px}
+.grid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2.2fr);gap:18px}.grid .card{margin:0}
+.form{display:grid;gap:11px}.search{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.search label{flex:1}
+label{display:grid;gap:4px;font-weight:650}.check{display:flex;gap:.6rem;align-items:flex-start;font-weight:normal}.check input{margin-top:.4rem}
+input:not([type=checkbox]),select{width:100%;color:inherit;background:#fff;border:1px solid #abbad0;border-radius:7px;padding:8px;font:inherit}
+button,.button{border:0;border-radius:8px;display:inline-block;width:fit-content;padding:9px 13px;background:#ffcd3b;color:#142c49;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.secondary{background:#e8eef7}.links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid #e5ecf4}
+.row:last-child{border-bottom:0}.row a{font-weight:650;overflow-wrap:anywhere}.muted{color:#475f7a;font-size:14px}.status{font-weight:650;color:#284b70}
+.notice{padding:11px 14px;background:#e9f5ee;border-radius:8px;margin:14px 0}
+small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1px solid #e5ecf4}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.row{align-items:flex-start}.row>*{min-width:0}.card{padding:15px}}
+/* WESELL_DEALER_AGREEMENT_LIST_DELETE */
+.dealer-agreement-actions{justify-content:flex-end}
+.dealer-agreement-actions form{margin:0}
+.dealer-agreement-delete{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:5px 11px}
+.dealer-agreement-delete:hover{background:#fecaca}
+@media(max-width:480px){.dealer-agreement-actions{flex-direction:column;align-items:flex-end;text-align:right}}
+</style>
+</head>
+<body>
+{% set owner = mode.startswith('owner') %}
+<header><strong>WE-SELL</strong><span>{{ 'Owner Portal' if owner else 'Dealership Portal' }}</span></header>
+<main>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if mode == 'owner_list' %}
+<a href="{{ url_for('owner_portal.dashboard') }}">Back to Owner Portal</a>
+<h1>Dealership Agreements</h1>
+<p><a href="{{ url_for('owner_portal.wesell_agreement_expiration_document') }}">Contract expiration notice (PDF)</a></p>
+<a class="button secondary" href="{{ url_for('owner_portal.wesell_agreements_email_preview', dealer=selected.id if selected else none) }}">Preview agreement emails</a>
+<a href="{{ url_for('owner_portal.wesell_agreement_defaults') }}">WE-SELL agreement defaults</a>
+<p>Send a completed agreement for signature and find signed copies by dealership.</p>
+<div class="grid">
+  <section class="card">
+    <h2>Dealerships</h2>
+    <form method="get" class="search">
+      <label>Search by name<input type="search" name="q" value="{{ search }}" maxlength="100"></label><button class="secondary">Search</button>
+    </form>
+    {% for dealer in dealers %}
+    <div class="row"><a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=dealer.id, q=search) }}"{% if selected and dealer.id == selected.id %} aria-current="page"{% endif %}>{{ dealer.name }} <small class="muted">Dealership #{{ dealer.id }}</small></a><span class="muted">{{ dealer.signed }}/{{ dealer.total }} signed</span></div>
+    {% else %}<p>No dealerships found.</p>{% endfor %}
+  </section>
+  <div>
+    {% if selected %}
+    <section class="card" aria-labelledby="dealership-name">
+      <h2 id="dealership-name">{{ selected.name }}</h2>
+
+      <p>
+        {% if trash %}
+        <a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id, q=search) }}">Back to agreements</a>
+        {% else %}
+        <a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id, q=search, view='trash') }}">View Trash</a>
+        {% endif %}
+      </p>
+      <form method="post" action="{{ url_for('owner_portal.wesell_agreements_trash') }}">
+        <input type="hidden" name="csrf" value="{{ token }}">
+        <input type="hidden" name="dealer" value="{{ selected.id }}">
+        <input type="hidden" name="q" value="{{ search }}">
+        {% if trash %}
+        <p>Restore selected agreements to the Owner Portal list.</p>
+        {% else %}
+        <p>Select extra agreements to move them out of this list. Any signing links already sent stay active.</p>
+        {% endif %}
+      {% for record in records %}
+      <div class="row">
+        <div><a href="{{ url_for('owner_portal.wesell_agreements_detail', agreement_id=record.id) }}">{{ record.title }}</a>
+        <small class="muted">{{ record.term_months }} months · {{ timestamp(record.sent_at) }}</small>
+        {% if record.dealership_name != selected.name %}<small class="muted">Issued to {{ record.dealership_name }}</small>{% endif %}</div>
+        <span class="status">{{ states[record.status] }}</span>
+        {% if record.status in ['sent', 'withdrawn'] %}
+        <input type="checkbox" name="agreement_id" value="{{ record.id }}"
+               style="width:auto;flex:none"
+               aria-label="Select {{ record.title }}, {{ record.term_months }} months, {{ timestamp(record.sent_at) }}">
+        {% endif %}
+      </div>
+      {% else %}<p>{{ 'Trash is empty.' if trash else 'No agreements for this dealership yet.' }}</p>{% endfor %}
+        {% if records and (trash or records|selectattr('status', 'in', ['sent', 'withdrawn'])|list) %}
+        <button type="submit" name="action" value="{{ 'restore' if trash else 'trash' }}">
+          {{ 'Restore selected' if trash else 'Move selected to Trash' }}
+        </button>
+        {% endif %}
+      </form>
+    </section>
+    <section class="card" style="margin-top:18px">
+      <h2>Create an agreement</h2>
+      <p>Enter the dealership’s details, pricing, and contract term in WE-SELL. Review the generated agreement before sending it for signature.</p>
+      <a class="button" href="{{ url_for('owner_portal.wesell_agreement_new', dealer_id=selected.id) }}">Create agreement</a>
+      <a class="button secondary" href="{{ url_for('owner_portal.wesell_agreement_dealer_profile', dealer_id=selected.id) }}">Dealership profile</a>
+      {% if drafts %}
+      <h2 style="margin-top:20px">Drafts</h2>
+      {% for draft in drafts %}
+      <div class="row"><a href="{{ url_for('owner_portal.wesell_agreement_edit', draft_id=draft.id) }}">{{ draft.fields.title or 'Untitled agreement' }}</a><span class="muted">Updated {{ timestamp(draft.updated_at) }}</span></div>
+      {% endfor %}
+      {% endif %}
+    </section>
+    <details class="card" style="margin-top:18px">
+      <summary>Upload a completed agreement PDF</summary>
+      <form method="post" action="{{ url_for('owner_portal.wesell_agreements_send') }}" enctype="multipart/form-data" class="form">
+        <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="dealer" value="{{ selected.id }}">
+        <label>Agreement title<input name="title" value="Dealership Marketplace Agreement" maxlength="140" required></label>
+        <label>Contract term<select name="term_months" required>
+          <option value="">Choose the term in the PDF</option>
+          {% for months, free in plans.items() %}<option value="{{ months }}">{{ months }} months · {{ free }} free {{ 'month' if free == 1 else 'months' }}</option>{% endfor %}
+        </select></label>
+        <label>Completed agreement PDF<input type="file" name="agreement" accept=".pdf,application/pdf" required>
+          <small class="muted">Fill in the order form, export it as PDF, and upload it here. Maximum 5 MB.</small>
+        </label>
+        <label class="check"><input type="checkbox" name="reviewed" value="yes" required> I verified the dealership name, term, and pricing in this PDF.</label>
+        <button>Send for dealership signature</button>
+      </form>
+    </details>
+    {% else %}<div class="card"><p>Select a dealership to send or view its agreements.</p></div>{% endif %}
+  </div>
+</div>
+{% elif mode == 'dealer_list' %}
+<a href="{{ url_for('dealer_dashboard') }}">Back to Dealership Portal</a>
+<h1>Agreements</h1><p>{{ selected.name }}</p>
+<a href="{{ url_for('wesell_dealer_agreement_profile') }}">Agreement profile</a>
+<section class="card">
+  {% for record in records %}
+  <div class="row"><div><a href="{{ url_for('wesell_dealer_agreement', agreement_id=record.id) }}">{{ record.title }}</a>
+  <small class="muted">{{ record.term_months }} months · {{ timestamp(record.sent_at) }}</small></div><div class="links dealer-agreement-actions">
+    <span class="status">{{ states[record.status] }}</span>
+    {% if record.status == 'sent' %}
+    <form method="post" action="{{ url_for('wesell_dealer_agreement_delete_from_list', agreement_id=record.id) }}"
+          onsubmit="return confirm('Delete this agreement from the dealership list? The original signing link will still work.');">
+      <input type="hidden" name="csrf" value="{{ token }}">
+      <button type="submit" class="dealer-agreement-delete">Delete</button>
+    </form>
+    {% endif %}
+  </div></div>
+  {% else %}<p>No agreements to display.</p>{% endfor %}
+</section>
+{% else %}
+{% set file_endpoint = 'owner_portal.wesell_agreements_file' if owner else 'wesell_dealer_agreement_file' %}
+<a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=agreement.dealer_id) if owner else url_for('wesell_dealer_agreements') }}">Back to agreements</a>
+<h1>{{ agreement.title }}</h1>
+<p><strong>{{ agreement.dealership_name }}</strong> · {{ agreement.term_months }}-month term · {{ plans[agreement.term_months] }} free {{ 'month' if plans[agreement.term_months] == 1 else 'months' }}</p>
+<section class="card">
+  <h2>{{ states[agreement.status] }}</h2>
+  <p class="muted">Sent {{ timestamp(agreement.sent_at) }}</p>
+  <div class="links"><a class="button secondary" href="{{ url_for(file_endpoint, agreement_id=agreement.id, copy='pdf') }}">Download agreement PDF</a>
+  {% if agreement.status == 'signed' %}<a class="button" href="{{ url_for(file_endpoint, agreement_id=agreement.id, copy='signed-pdf') }}">Download signed PDF</a>
+  <a href="{{ url_for(file_endpoint, agreement_id=agreement.id, copy='signed') }}">Original and signature record</a>{% endif %}</div>
+  {% if agreement.status == 'signed' %}<p class="muted">The signed PDF includes both parties’ electronic signature record.</p>{% endif %}
+</section>
+{% include "wesell/agreement_expiration_panel.html" %}
+{% if owner and deliveries %}
+<section class="card">
+  <h2>Email delivery</h2>
+  {% for item in deliveries %}
+  <div class="row">
+    <div><strong>{{ stages[item.stage] }}</strong><small class="muted">{{ item.status|capitalize }}{% if item.sent_at %} · {{ timestamp(item.sent_at) }}{% endif %}{% if item.error %} · {{ item.error }}{% endif %}</small></div>
+    {% if item.status in ['failed','pending','sending'] or (item.status == 'sent' and stage_states[item.stage] == agreement.status) %}
+    <form method="post" action="{{ url_for('owner_portal.wesell_agreement_email_retry', agreement_id=agreement.id, stage=item.stage) }}">
+      <input type="hidden" name="csrf" value="{{ token }}"><button class="secondary" name="action" value="{{ 'resend' if item.status == 'sent' else 'retry' }}">{{ "Resend email" if item.status == "sent" else "Retry email" }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if agreement.dealer_signature or agreement.owner_signature %}
+<section class="card">
+  <h2>Signature record</h2>
+  {% for signature in [agreement.dealer_signature, agreement.owner_signature] if signature %}
+  <p class="record"><strong>{{ signature.party }}</strong><br>{{ signature.name }} · {{ signature.title }}<br><span class="muted">{{ signature.signed_at }}</span></p>
+  {% endfor %}
+</section>
+{% endif %}
+{% if docusign_managed and agreement.status in ['sent', 'dealer_signed'] %}
+<section class="card">
+  <h2>Docusign signing request</h2>
+  <p>{{ "Docusign emails each signer when it’s their turn. Use Docusign to manage the request." if owner else "Use the link in your Docusign email to review and sign." }}</p>
+  {% if owner %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <button class="secondary" name="action" value="sync-docusign">Sync Docusign status</button>
+  </form>
+  {% endif %}
+</section>
+{% elif (owner and agreement.status == 'dealer_signed') or (not owner and agreement.status == 'sent') %}
+<section class="card">
+  <h2>{{ 'Sign for WE-SELL' if owner else 'Sign for ' ~ agreement.dealership_name }}</h2>
+  <p>Review the agreement PDF above before signing.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="pdf_sha256" value="{{ agreement.pdf_sha256 }}">
+    <label>Full legal name<input name="signer_name" autocomplete="name" maxlength="120" required></label>
+    <label>Title<input name="signer_title" autocomplete="organization-title" maxlength="100" required></label>
+    <label class="check"><input type="checkbox" name="consent" value="yes" required> {{ consent_text }}</label>
+    <button name="action" value="sign">{{ 'Countersign and send signed copy' if owner else 'Sign and submit to WE-SELL' }}</button>
+  </form>
+</section>
+{% elif owner and agreement.status == 'sent' %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="pdf_sha256" value="{{ agreement.pdf_sha256 }}">
+  <button class="secondary" name="action" value="withdraw">Withdraw unsigned agreement</button>
+</form>
+{% endif %}
+{% endif %}
+{% if not owner %}<p data-wesell-dealership-support>Dealership Support &middot; <a href="mailto:dealerships@gowesell.com">dealerships@gowesell.com</a></p>{% endif %}
+</main>
+</body>
+</html>

@@ -1,0 +1,301 @@
+.wm-market {
+  --wm-ink: #091a31;
+  --wm-paper: #faf8f3;
+  --wm-gold: #ffbf19;
+  --wm-muted: #4b5968;
+  --wm-border: #cbcdd0;
+  color: var(--wm-ink);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.wm-market *, .wm-market *::before, .wm-market *::after { box-sizing: border-box; }
+.wm-wrap { width: min(1440px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 52px; }
+.wm-market :is(a, button, input, select):focus-visible { outline: 3px solid #2678ac; outline-offset: 3px; }
+.wm-market a { color: inherit; }
+.wm-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 28px; }
+.wm-nav a { padding: 9px 0; border-bottom: 3px solid transparent; text-decoration: none; font-weight: 700; }
+.wm-nav a:hover, .wm-nav [aria-current="page"] { border-color: var(--wm-gold); }
+.wm-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 4vw, 60px); margin-bottom: 24px; }
+.wm-hero h1 { font-size: clamp(2.6rem, 6vw, 6.4rem); line-height: .98; letter-spacing: -.065em; margin: 0; font-weight: 850; }
+.wm-hero p { font-size: clamp(1.1rem, 2vw, 1.65rem); margin: 18px 0 0; max-width: 34ch; }
+.wm-hero p:empty { display: none; }
+.wm-hero-image { display: block; width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; border-radius: 18px; background: #e5e8e9; }
+.wm-market h2 { margin: 0 0 14px; font-size: clamp(1.4rem, 3vw, 2.25rem); line-height: 1.12; letter-spacing: -.035em; }
+.wm-form { border: 1px solid var(--wm-border); border-radius: 16px; background: var(--wm-paper); padding: clamp(14px, 2vw, 24px); margin-bottom: 32px; }
+.wm-home-search { margin: 26px 0 0; }
+.wm-home-search h2 { font-size: 1.3rem; }
+.wm-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 12px; }
+.wm-full { grid-column: 1 / -1; }
+.wm-buy-primary { grid-template-columns: repeat(4,minmax(0,1fr)) auto; }
+.wm-buy-secondary { grid-template-columns: repeat(auto-fit,minmax(112px,1fr)); margin-top: 16px; }
+.wm-fields label { min-width: 0; display: grid; gap: 4px; font-size: .9rem; font-weight: 700; }
+.wm-fields .wm-check { display: flex; align-items: center; gap: 8px; }
+.wm-check input { accent-color: var(--wm-ink); }
+.wm-fields :is(input:not([type="checkbox"]), select) { width: 100%; min-width: 0; min-height: 44px; display: block; border: 1px solid #a7adb7; border-radius: 8px; background: #fff; color: var(--wm-ink); padding: 8px 10px; font: inherit; font-weight: 450; }
+.wm-button { min-height: 44px; border: 1px solid transparent; border-radius: 8px; background: var(--wm-gold); color: var(--wm-ink); padding: 8px 18px; font: inherit; font-weight: 800; cursor: pointer; }
+.wm-button:hover { background: #f6b200; }
+.wm-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.wm-choices { margin: 32px 0; }
+.wm-choices a, .wm-category { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; text-decoration: none; border-radius: 14px; padding: clamp(14px, 2vw, 25px); }
+.wm-choices a { min-height: 105px; background: #d1e5f2; }
+.wm-choices a:first-child { background: #102c46; color: #fff; }
+.wm-choices a:last-child { background: #ffe6a3; }
+.wm-choices a:hover, .wm-category:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.wm-choices strong, .wm-category strong { display: block; font-size: clamp(1.15rem, 2vw, 1.75rem); line-height: 1.12; }
+.wm-choices small, .wm-category small { display: block; margin-top: 6px; font-size: .9rem; }
+.wm-category { border: 1px solid var(--wm-border); background: var(--wm-paper); }
+.wm-category small, .wm-listing p, .wm-no-photo { color: var(--wm-muted); }
+.wm-results-heading, .wm-listing-info > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wm-listing { position: relative; border: 1px solid var(--wm-border); border-radius: 14px; overflow: hidden; background: var(--wm-paper); }
+.wm-listing a { display: block; text-decoration: none; }
+.wm-listing a:hover h3 { text-decoration: underline; }
+.wm-listing img, .wm-no-photo { width: 100%; height: auto; aspect-ratio: 1.65; display: block; object-fit: cover; background: #e8e9eb; }
+.wm-no-photo { display: grid; place-items: center; }
+.wm-listing-info { padding: 13px 15px; }
+.wm-listing-info :is(h3,p) { margin: 0 0 5px; }
+.wm-save { position: absolute; top: 10px; right: 10px; margin: 0; }
+.wm-save button { font: 25px/1 system-ui, sans-serif; width: 39px; height: 39px; border: 1px solid var(--wm-border); border-radius: 9px; background: white; color: var(--wm-ink); cursor: pointer; }
+.wm-save button[aria-pressed="true"] { color: #962245; }
+.wm-empty { grid-column: 1 / -1; }
+.rental-page.wm-rental-page { background: #faf8f3; }
+.wm-rent-head { padding-bottom: 0; }
+.wm-rental-page .rental-container { max-width: 1488px; padding-inline: 24px; }
+.wm-rental-page .rental-search { margin-top: 0; border: 1px solid #cbcdd0; box-shadow: none; scroll-margin-top: 24px; }
+.wm-rental-page .rental-search-button { background: #ffbf19; color: #091a31; }
+@media (max-width: 950px) {
+  .wm-buy-primary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .wm-buy-primary button { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  .wm-wrap { width: calc(100% - 28px); padding-top: 18px; }
+  .wm-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .wm-grid { grid-template-columns: minmax(0,1fr); }
+  .wm-choices a { min-height: 78px; }
+  .wm-rent-head { padding-bottom: 0; }
+  .wm-rental-page .rental-container { padding-inline: 14px; }
+}
+
+/* WESELL_HOME_CHOICES_V1 */
+.wm-home .wm-hero { margin-bottom: 20px; }
+.wm-home .wm-hero h1 { font-size: clamp(2.7rem, 5.15vw, 5.6rem); }
+.wm-home .wm-hero p { max-width: 38ch; color: var(--wm-muted); }
+.wm-home .wm-hero-image { height: clamp(190px, 22vw, 300px); aspect-ratio: auto; object-position: center 57%; }
+.wm-intent { margin: 0 0 34px; }
+.wm-intent-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 1.8vw, 24px);
+  border-radius: 14px;
+  background: #d8e9f4;
+  color: var(--wm-ink);
+}
+.wm-intent-rent { background: #102c46; color: #fff; }
+.wm-intent-sell { background: #ffe6a3; }
+.wm-intent h2 { margin: 0 0 6px; font-size: clamp(1.25rem, 2.15vw, 1.9rem); }
+.wm-intent h2 a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-decoration: none; }
+.wm-intent h2 a:hover { text-decoration: underline; }
+.wm-intent p { margin: 0 0 14px; }
+.wm-intent-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.wm-intent-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 7px 13px;
+  border: 1px solid rgb(9 26 49 / 18%);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--wm-ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+.wm-intent-links a:hover { text-decoration: underline; }
+.wm-intent-links .wm-intent-secondary { background: transparent; border-color: rgb(255 255 255 / 42%); color: #fff; }
+.wm-home-rentals { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.wm-home-rentals .wm-home-search { margin: 0; }
+.wm-home-rentals .wm-home-search label { margin: 0; }
+.wm-home-rentals .wm-home-search input[type="checkbox"] {
+  appearance: auto;
+  flex: 0 0 17px;
+  width: 17px;
+  min-width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 850px) {
+  .wm-home-rentals { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .wm-home .wm-hero { gap: 0; }
+  .wm-home .wm-hero-image { display: none; }
+  .wm-home .wm-hero p { margin-top: 10px; }
+  .wm-intent { gap: 10px; margin-bottom: 24px; }
+}
+
+/* WESELL_HOME_CARD_ORDER_V1 */
+.wm-home .wm-intent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wm-intent-links .wm-intent-sell { background: #ffe6a3; }
+@media (max-width: 680px) {
+  .wm-home .wm-intent { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* WESELL_HOME_EXPLORE_V1 */
+.wm-home .wm-intent-card { text-align: center; }
+.wm-home .wm-intent h2 a { display: inline-flex; justify-content: center; gap: .45em; }
+.wm-home .wm-intent-links { justify-content: center; }
+.wm-home .wm-intent-links a {
+  justify-content: center;
+  text-align: center;
+  min-width: 112px;
+  min-height: 46px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  line-height: 1.2;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.wm-home .wm-intent-links a:hover { background: #f1f6fa; border-color: #647b8e; text-decoration: none; }
+.wm-home .wm-intent-rent .wm-intent-links a { min-width: 156px; background: #ffce49; border-color: transparent; }
+.wm-home .wm-intent-rent .wm-intent-links a:hover,
+.wm-home .wm-intent-links .wm-intent-sell:hover { background: #ffbe19; }
+.wm-explore { padding-top: 8px; }
+.wm-explore-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 28px);
+  border: 1px solid #d9dee4;
+  border-radius: 15px;
+  background: #f7f9fb;
+}
+.wm-explore-card h3 { font-size: clamp(1.15rem, 1.9vw, 1.55rem); line-height: 1.2; margin: 0 0 9px; }
+.wm-explore-card p { color: var(--wm-muted); margin: 0 0 16px; }
+.wm-explore-card a { font-weight: 750; text-underline-offset: 4px; }
+.wm-explore-card a:hover { color: #144b75; }
+.wm-explore-card .wm-news-links { display: grid; gap: 8px; margin: auto 0 0; padding: 0; list-style: none; }
+.wm-explore-ad { border-color: #e5cb80; background: #fff4d4; }
+.wm-explore-ad > a { align-self: start; margin-top: auto; }
+.wm-explore-card details { border-top: 1px solid #d9dee4; }
+.wm-explore-card summary { padding: 8px 0; min-height: 42px; font-weight: 680; cursor: pointer; }
+.wm-explore-card details p { margin: 0 0 9px; }
+@media (max-width: 760px) {
+  .wm-explore-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* WESELL_EXPLORE_EDITORIAL_V1 */
+.wm-explore-refresh .wm-explore-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.wm-explore-refresh .wm-explore-card { background: #fff; overflow: hidden; padding: 18px; }
+.wm-explore-refresh .wm-featured { padding: 0; }
+.wm-featured-media { position: relative; }
+.wm-featured-media img, .wm-editorial-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+  background: #e4ebf1;
+}
+.wm-featured-no-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.8;
+  background: #e4ebf1;
+  color: var(--wm-muted);
+}
+.wm-featured-media h3 {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #ffce49;
+  font-size: 1rem;
+}
+.wm-featured-content { padding: 18px; }
+.wm-featured-content h4, .wm-editorial-card h4 { margin: 0 0 8px; font-size: clamp(1.1rem, 1.65vw, 1.48rem); line-height: 1.2; }
+.wm-featured-content .wm-featured-price { margin: 0 0 2px; color: #74530a; font-size: 1.35rem; font-weight: 800; }
+.wm-market .wm-featured-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: #102c46;
+  color: white;
+  font-weight: 750;
+  text-decoration: none;
+}
+.wm-market .wm-featured-action:hover { background: #204f76; color: white; }
+.wm-featured-note { display: block; margin-top: 9px; font-size: .88rem; }
+.wm-featured-zip { margin: 15px 0 0; }
+.wm-featured-zip label { display: block; margin: 0 0 5px; font-weight: 700; }
+.wm-featured-zip > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.wm-featured-zip input, .wm-featured-zip button {
+  min-height: 42px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #aab6c0;
+  border-radius: 8px;
+  color: var(--wm-ink);
+  background: #fff;
+  font: inherit;
+}
+.wm-featured-zip input { width: 118px; }
+.wm-featured-zip button { font-weight: 700; cursor: pointer; }
+.wm-featured-zip button:hover { background: #eef4f8; }
+.wm-editorial-card img { margin: 4px 0 14px; border-radius: 9px; }
+.wm-explore-refresh .wm-editorial-card .wm-news-links { margin-top: 12px; }
+.wm-editorial-card summary:focus-visible { outline: 3px solid #2678ac; outline-offset: 3px; }
+.wm-ad-strip { display: flex; gap: 10px 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px; padding: 14px 18px; border-radius: 13px; background: #ffeab2; }
+.wm-ad-strip h3 { margin: 0; font-size: clamp(1.2rem, 2.1vw, 1.6rem); }
+.wm-used-guide { max-width: 900px; }
+.wm-used-guide h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; margin: 18px 0; }
+.wm-used-guide img { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; }
+.wm-used-guide li { padding: 8px 0; }
+@media (max-width: 940px) {
+  .wm-explore-refresh .wm-explore-editorial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wm-explore-refresh .wm-featured { grid-column: 1 / -1; }
+}
+@media (max-width: 610px) {
+  .wm-explore-refresh .wm-explore-editorial { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* WESELL_RENTAL_SEARCH_FIRST_V1 */
+.rental-page.wm-rental-page { background: #f4f7fa; }
+.wm-rental-page .wm-rent-head { padding-top: 16px; }
+.wm-rental-page .wm-rent-head .wm-nav { margin: 0 0 14px; }
+.wm-rental-page .rental-search {
+  padding: clamp(16px, 2.5vw, 30px);
+  border-color: #d6dfe7;
+  border-radius: 14px;
+}
+.wm-rental-page .rental-search h1 {
+  margin: 0 0 5px;
+  color: #091a31;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.wm-rental-page .rental-search-subtitle { margin-bottom: 16px; color: #4b5968; }
+.wm-rental-page .rental-field label { margin-bottom: 5px; }
+.wm-rental-page .rental-field input,
+.wm-rental-page .rental-field select { height: 48px; }
+.wm-rental-page .rental-location-grid,
+.wm-rental-page .rental-datetime-grid,
+.wm-rental-page .rental-bottom-grid { gap: 12px; }
+.wm-rental-page .rental-datetime-grid,
+.wm-rental-page .rental-bottom-grid { margin-top: 15px; }
+.wm-rental-page .rental-search-button { min-height: 48px; }
+.wm-rental-page .rental-search-button:hover { background: #f1b200; }
+@media (min-width: 701px) {
+  .wm-rental-page .rental-bottom-grid { grid-template-columns: minmax(0, 1fr) minmax(210px, 300px); }
+}

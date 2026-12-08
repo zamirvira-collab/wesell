@@ -1,0 +1,201 @@
+<!-- WESELL_AGREEMENT_WORD_FIRST_V1 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement editor | WE-SELL Owner Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#142c49;font:16px/1.5 system-ui,sans-serif}
+header{background:#0a2541;color:white;padding:14px max(18px,calc((100vw - 1000px)/2));display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header strong{color:#ffcd3b;font-size:21px}header span{color:#d9e5f2}
+main{max-width:1036px;margin:auto;padding:24px 18px 55px}h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:18px 0 10px}p{margin:7px 0 16px}a{color:#144e89}
+fieldset,.card{margin:16px 0 0;padding:20px;background:white;border:1px solid #dae3ee;border-radius:12px;min-width:0}legend{font-size:18px;font-weight:700;padding:0 6px}
+.fields,.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}.fields label{display:grid;gap:4px;font-weight:650}.wide{grid-column:1/-1}
+textarea,input:not([type=checkbox]),select{width:100%;color:inherit;background:#fff;border:1px solid #abbad0;border-radius:7px;padding:8px;font:inherit}
+textarea{resize:vertical}
+button,.button{border:0;border-radius:8px;display:inline-block;padding:9px 13px;background:#ffcd3b;color:#142c49;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.secondary{background:#e8eef7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.check{display:flex;align-items:baseline;gap:8px}.muted{color:#475f7a;font-size:14px}
+.notice{padding:11px 14px;background:#e9f5ee;border-radius:8px}.error{background:#fff1eb;color:#822911}
+dt{font-weight:650}dd{margin:1px 0 0}iframe{width:100%;height:660px;border:1px solid #dae3ee;border-radius:8px;margin-top:12px}
+@media(max-width:680px){.fields,.summary{grid-template-columns:1fr}fieldset,.card{padding:15px}iframe{height:500px}}
+
+.online-document summary{cursor:pointer;font-size:1.12rem}
+.document-toolbar{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.document-paper{max-width:840px;margin:0 auto;background:#fff;padding:clamp(12px,3.5vw,32px);border:1px solid #dae3ee;border-radius:8px}
+.document-input{display:grid;gap:4px;margin:8px 0;font-size:.92rem;font-weight:650}
+.document-paper .document-title{font-size:clamp(18px,3vw,26px);font-weight:700}
+.document-table{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed}
+.document-table th{text-align:left;background:#e6edf5;padding:8px;font-size:.9rem}
+.document-table th:first-child{width:36%}
+.document-table td{border:1px solid #dae3ee;padding:6px;vertical-align:top}
+.document-table textarea{vertical-align:top}
+.document-clause{margin:16px 0}
+button:disabled{cursor:default;opacity:.65}
+</style>
+</head>
+<body>
+<header><strong>WE-SELL</strong><span>Owner Portal</span></header>
+<main>
+<a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=dealer.id) }}">Back to {{ dealer.name }} agreements</a>
+<h1>{{ 'Review dealership agreement' if terms else 'Prepare dealership agreement' }}</h1>
+<p>{{ dealer.name }} · {% if draft %}Draft{% else %}New agreement{% endif %}</p>
+<p class="muted">Prepare and review · Dealership signs · WE-SELL countersigns · Signed PDF delivered</p>
+{% set notices = get_flashed_messages(with_categories=true) %}
+{% set delivery_error = "error" in (notices | map(attribute=0) | list) %}
+{% for category, message in notices %}<p class="notice{{ ' error' if category == 'error' else '' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>{% endfor %}
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+
+{% macro deal_controls(input_values) %}
+    {% for group, controls in groups %}
+    {% for key, label, maximum, kind in controls if key in deal_fields %}
+      {% set current = input_values.get(key, '') %}
+      <label>{{ label }}
+      {% if kind == 'term' %}
+        <select name="{{ key }}" required><option value="">Choose a term</option>
+        {% for months, free in plans.items() %}<option value="{{ months }}"{% if current == months|string %} selected{% endif %}>{{ months }} months · {{ free }} free {{ 'month' if free == 1 else 'months' }}</option>{% endfor %}</select>
+      {% elif kind == 'renewal' %}
+        <select name="{{ key }}" required><option value="">Choose what happens after the term</option>
+        <option value="expires"{% if current == 'expires' %} selected{% endif %}>Expire at the end of the term</option>
+        <option value="monthly"{% if current == 'monthly' %} selected{% endif %}>Renew month to month</option></select>
+      {% else %}
+        <input name="{{ key }}" type="{{ kind if kind == 'date' else 'text' }}" maxlength="{{ maximum }}" value="{{ current }}"{% if kind == 'number' %} inputmode="numeric"{% elif kind == 'money' %} inputmode="decimal"{% endif %} required>
+      {% endif %}
+      </label>
+    {% endfor %}
+    {% endfor %}
+{% endmacro %}
+{% if terms %}
+{% if word_pdf %}
+<section class="card" id="agreement-word" aria-label="Edit in Word">
+  <h2>Replace uploaded PDF</h2>
+  <p>If you already have a revised PDF for this draft, upload it here before sending.</p>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('owner_portal.wesell_agreement_word_pdf', draft_id=draft.id) }}">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <input type="hidden" name="revision" value="{{ draft.revision }}">
+    <div class="fields">
+      <label>Contract term shown in the PDF
+        <select name="word_term_months" required>
+          {% for months in plans %}<option value="{{ months }}"{% if months == terms.months %} selected{% endif %}>{{ months }} months</option>{% endfor %}
+        </select>
+      </label>
+      <label>PDF exported from Word<input type="file" name="word_pdf" accept=".pdf,application/pdf" required></label>
+    </div>
+    <div class="actions"><button class="secondary">{{ 'Replace PDF for review' if word_pdf else 'Upload edited agreement for review' }}</button></div>
+  </form>
+</section>
+{% else %}
+{% include "wesell/agreement_document.html" %}
+{% endif %}
+{% if not word_pdf and not manual_document %}
+<details{% if error %} open{% endif %}>
+  <summary style="margin:16px 0;cursor:pointer">Edit deal terms in WE-SELL</summary>
+<form method="post" id="edit-deal-terms">
+  <input type="hidden" name="csrf" value="{{ token }}">
+  <input type="hidden" name="revision" value="{{ draft.revision }}">
+  <fieldset>
+    <legend>Edit deal terms</legend>
+    <p class="muted">Change these fields and save to update the agreement preview below.</p>
+    <div class="fields">
+      {{ deal_controls(review_fields) }}
+    </div>
+    <div class="actions">
+      <button name="action" value="update_deal">Save changes and update PDF</button>
+    </div>
+  </fieldset>
+</form>
+</details>
+{% endif %}
+<section class="card" id="agreement-pdf" aria-label="Agreement summary">
+{% if word_pdf or manual_document %}
+  <h2>{{ 'Review the uploaded agreement' if word_pdf else 'Review the edited agreement' }}</h2>
+  <p>WE-SELL will send this exact PDF for signature.</p>
+  {% set uploaded_pdf_url = url_for('owner_portal.wesell_agreement_draft_pdf', draft_id=draft.id, revision=draft.revision) %}
+  <a href="{{ uploaded_pdf_url }}" target="_blank" rel="noopener">Open the agreement PDF in a new tab</a>
+  <iframe src="{{ uploaded_pdf_url }}" title="Agreement PDF for signature"></iframe>
+{% else %}
+  <dl class="summary">
+    <div><dt>Initial term</dt><dd>{{ terms.months }} months · {{ terms.start }} through {{ terms.end }}</dd></div>
+    <div><dt>Promotion</dt><dd>{{ terms.free }} free {{ 'month' if terms.free == 1 else 'months' }} at the start</dd></div>
+    <div><dt>Monthly fee</dt><dd>{{ terms.monthly }} · {{ terms.paid }} paid months</dd></div>
+    <div><dt>Initial recurring fees</dt><dd>{{ terms.total }} before applicable taxes</dd></div>
+    <div><dt>First paid period starts</dt><dd>{{ terms.first_paid }}</dd></div>
+    <div><dt>Renewal</dt><dd>{{ terms.renewal }}</dd></div>
+  </dl>
+  {% set pdf_url = url_for('owner_portal.wesell_agreement_draft_pdf', draft_id=draft.id, revision=draft.revision) %}
+  <details style="margin-top:18px">
+    <summary style="cursor:pointer;font-weight:700">Preview PDF for signing</summary>
+    <p class="muted">Use the Word document above to edit the agreement.</p>
+    <p><a href="{{ pdf_url }}" target="_blank" rel="noopener">Open signing PDF in a new tab</a></p>
+    <iframe src="{{ pdf_url }}" loading="lazy" title="PDF preview for signing"></iframe>
+  </details>
+{% endif %}
+  {% if error or delivery_error or document_error %}
+  <p class="muted">Resolve the issue above before sending the agreement.</p>
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <input type="hidden" name="revision" value="{{ draft.revision }}">
+    <input type="hidden" name="pdf_digest" value="{{ pdf_digest }}">
+    <label class="check"><input type="checkbox" name="reviewed" value="yes" required> I reviewed this agreement and verified the dealership, price, and term.</label>
+    <div class="actions">
+      <a class="button secondary" href="{{ '#agreement-word' if word_pdf else '#agreement-document' }}">{{ "Replace uploaded PDF" if word_pdf else "Edit full agreement" }}</a>
+      <button data-send-agreement>Send for dealership signature</button>
+    </div>
+  </form>
+  {% endif %}
+  {% if not word_pdf and not manual_document %}<p class="muted"><a href="{{ url_for('owner_portal.wesell_agreement_edit', draft_id=draft.id) }}">Edit other agreement details</a></p>{% endif %}
+</section>
+{% else %}
+<form method="post" action="{{ url_for('owner_portal.wesell_agreement_edit', draft_id=draft.id) if draft else url_for('owner_portal.wesell_agreement_new', dealer_id=dealer.id) }}">
+  <input type="hidden" name="csrf" value="{{ token }}">
+  {% if draft %}<input type="hidden" name="revision" value="{{ draft.revision }}">{% endif %}
+  <fieldset>
+    <legend>Deal terms</legend>
+    <div class="fields">
+    {{ deal_controls(fields) }}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Agreement details</legend>
+    <p class="muted">WE-SELL fills in saved information. Complete any missing details below.</p>
+    {% for group, controls in groups %}
+    <div class="fields" style="margin-bottom:14px">
+      {% for key, label, maximum, kind in controls if key not in deal_fields and key != 'special_terms' %}
+      {% if key in inline_editable %}
+        <label class="{{ 'wide' if kind == 'textarea' else '' }}">{{ label }}{% if key == 'notice_days' %}<small class="muted">Required for monthly renewal</small>{% elif key == 'lead_email' %}<small class="muted">Optional</small>{% endif %}
+        {% if kind == 'listing' %}
+          <select name="{{ key }}"><option value="">Choose inventory type</option>
+          {% for option in ['New','Used','Both'] %}<option{% if fields.get(key) == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        {% elif kind == 'textarea' %}
+          <textarea name="{{ key }}" rows="3" maxlength="{{ maximum }}">{{ fields.get(key, '') }}</textarea>
+        {% else %}
+          <input name="{{ key }}" type="{{ 'email' if kind == 'email' else 'text' }}" maxlength="{{ maximum }}" value="{{ fields.get(key,'') }}"{% if kind == 'number' %} inputmode="numeric"{% endif %}>
+        {% endif %}
+        </label>
+      {% elif fields.get(key) or key == 'order_reference' %}
+        <div style="overflow-wrap:anywhere"><strong>{{ label }}</strong><div>{{ fields.get(key) or 'Assigned when saved' }}</div></div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </fieldset>
+  <section class="card">
+    <details>
+      <summary>Standard terms and conditions</summary>
+      {% for heading, paragraphs in standard_terms %}
+      <h3>{{ heading }}</h3>
+      {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      {% endfor %}
+    </details>
+    {% if fields.get('special_terms') %}<p><strong>Special terms saved with this draft</strong><br>{{ fields.special_terms }}</p>{% endif %}
+  </section>
+  <div class="actions">
+    <button class="secondary" name="action" value="save" formnovalidate>Save draft</button>
+    <button name="action" value="preview">Review agreement</button>
+  </div>
+</form>
+{% endif %}
+</main>
+</body>
+</html>

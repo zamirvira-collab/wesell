@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rental Company Sign-In | WE-SELL</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; color:#10233b; background:#fff; font:15px/1.45 Arial,Helvetica,sans-serif; }
+    a { color:#195697; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    :focus-visible { outline:2px solid #185aa1; outline-offset:3px; }
+    .rental-header { min-height:54px; display:flex; align-items:center; gap:16px; padding:9px clamp(18px,3vw,44px); border-bottom:1px solid #dce4ed; }
+    .rental-logo { color:#10233b; font-weight:900; line-height:1; white-space:nowrap; letter-spacing:-.04em; }
+    .rental-logo span { color:#ffb500; }
+    .rental-header .rental-logo { font-size:26px; }
+    .rental-header-label { border-left:1px solid #b8c5d6; padding-left:16px; color:#3a4d66; font-size:14px; }
+    .rental-page { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); min-height:calc(100vh - 54px); }
+    .rental-hero { display:flex; align-items:flex-end; padding:clamp(26px,4vw,66px); background:#102b43; background-image:linear-gradient(180deg,transparent 46%,#082138d9 100%),url("{{ url_for('static', filename='wesell-rental-agent.webp') }}"); background-size:cover; background-position:center 28%; }
+    .rental-hero p { margin:0; color:white; font-size:clamp(26px,3.1vw,44px); font-weight:750; letter-spacing:-.025em; line-height:1.12; }
+    .rental-hero p::after { content:""; display:block; width:78px; height:4px; margin-top:16px; background:#ffc400; }
+    .rental-panel { display:grid; align-items:center; justify-items:center; padding:clamp(22px,5vw,65px) 22px; }
+    .rental-panel-inner { width:100%; max-width:404px; }
+    .rental-panel h1 { margin:0 0 24px; text-align:center; font-size:clamp(34px,4.3vw,51px); }
+    .rental-form { display:grid; gap:7px; }
+    .rental-form label { font-weight:700; font-size:14px; }
+    .rental-form label[for=rental-password] { margin-top:8px; }
+    .rental-form input:not([type=hidden]) { width:100%; min-height:42px; padding:8px 11px; border:1px solid #b8c5d6; border-radius:7px; color:#10233b; background:white; font:inherit; }
+    .rental-password { position:relative; }
+    .rental-form .rental-password input { padding-right:68px; }
+    .rental-password button { position:absolute; top:5px; right:5px; bottom:5px; min-width:52px; border:0; border-radius:5px; background:#eef2f6; color:#10233b; font:600 13px Arial,sans-serif; cursor:pointer; }
+    .rental-forgot { justify-self:end; font-size:13px; }
+    .rental-submit { min-height:42px; margin-top:13px; border:1px solid #ffbc09; border-radius:7px; background:#ffbf08; color:#10233b; font:700 15px Arial,sans-serif; cursor:pointer; }
+    .rental-submit:hover { background:#ffd43d; }
+    .rental-divider { display:flex; align-items:center; gap:12px; margin:21px 0 14px; color:#526580; font-size:13px; }
+    .rental-divider::before,.rental-divider::after { content:""; flex:1; height:1px; background:#dce4ed; }
+    .rental-social { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+    .rental-social a,.rental-social button { display:flex; justify-content:center; align-items:center; gap:8px; min-height:38px; padding:6px; border:1px solid #b8c5d6; border-radius:7px; color:#10233b; background:#fff; font:700 13px Arial,sans-serif; }
+    .rental-social a:hover { background:#f4f7fb; text-decoration:none; }
+    .rental-social a span { color:#1767cf; font-size:18px; }
+    .rental-social .rental-apple { grid-column:1/-1; border-color:#e0e6ed; background:#f4f6f8; color:#526580; }
+    .rental-apple span { border-left:1px solid #c7d2df; padding-left:8px; font-weight:400; }
+    .rental-note,.rental-register,.rental-home { text-align:center; color:#526580; font-size:13px; }
+    .rental-note { margin:10px 0 0; }
+    .rental-register { margin:20px 0 0; }
+    .rental-register a { font-weight:700; }
+    .rental-home { margin:11px 0 0; }
+    .rental-message { margin:0 0 14px; border:1px solid #dadfe8; border-radius:7px; background:#f7f8fb; padding:9px 11px; }
+    @media(max-width:720px) {
+      .rental-page { grid-template-columns:1fr; }
+      .rental-hero { min-height:200px; background-position:center 38%; }
+      .rental-panel { padding:24px 18px; }
+      .rental-header { gap:10px; }
+      .rental-header-label { padding-left:10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="rental-header">
+    <img data-wesell-rental-logo src="{{ url_for('static', filename='wesell-rental-brand-orange.webp') }}" alt="WE-SELL" width="100" height="72" style="display:inline-block;vertical-align:middle;object-fit:cover;width:100px;height:72px;background:white;border-radius:8px;flex:none;">
+    <span class="rental-header-label">Rental Company Portal</span>
+  </header>
+  <main class="rental-page">
+    <div class="rental-hero">
+      <p>Rental Company Portal</p>
+    </div>
+    <section class="rental-panel" aria-label="Rental company sign-in">
+      <div class="rental-panel-inner">
+        <h1 class="rental-logo" aria-label="WE-SELL">WE-<span>SELL</span></h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          <div class="rental-message" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+        {% endfor %}
+        <form method="post" class="rental-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="rental-email">Business email</label>
+          <input id="rental-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+          <label for="rental-password">Password</label>
+          <div class="rental-password">
+            <input id="rental-password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="rental-password-toggle" aria-controls="rental-password" aria-label="Show password" hidden>Show</button>
+          </div>
+          <a class="rental-forgot" href="{{ forgot_url }}">Forgot password?</a>
+          <button class="rental-submit" type="submit">Sign in</button>
+        </form>
+        <div class="rental-divider">Or continue with</div>
+        <div class="rental-social">
+          <a href="{{ google_login_url }}" title="Sign in with a linked Google account"><span aria-hidden="true">G</span> Google</a>
+          <a href="{{ facebook_login_url }}" title="Sign in with a linked Facebook account"><span aria-hidden="true">f</span> Facebook</a>
+          <button type="button" class="rental-apple" disabled>Apple <span>Coming soon</span></button>
+        </div>
+        <p class="rental-note">Google and Facebook require a linked account.</p>
+        <p class="rental-register">New rental company? <a href="{{ register_url }}">Create a business account</a></p>
+        <p class="rental-home">Rental support &middot; <a href="mailto:{{ rental_support_email }}">{{ rental_support_email }}</a></p>
+        <p class="rental-home"><a href="/">← Return to WE-SELL</a></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const rentalPassword = document.getElementById("rental-password");
+    const rentalPasswordToggle = document.getElementById("rental-password-toggle");
+    rentalPasswordToggle.hidden = false;
+    rentalPasswordToggle.addEventListener("click", () => {
+      const visible = rentalPassword.type === "password";
+      rentalPassword.type = visible ? "text" : "password";
+      rentalPasswordToggle.textContent = visible ? "Hide" : "Show";
+      rentalPasswordToggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    });
+  </script>
+</body>
+</html>

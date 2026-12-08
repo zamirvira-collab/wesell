@@ -1,0 +1,123 @@
+{% if wesell_public_rental_supplier_mode() %}
+<section id="ws-supplier-results" aria-labelledby="ws-supplier-title" hidden
+         style="grid-column:1/-1;margin:0 0 24px;padding:18px;border:1px solid #dbe4ee;border-radius:14px;background:#fff">
+  <h2 id="ws-supplier-title" style="margin:0 0 8px;font-size:1.25rem">Hertz at San Diego Airport</h2>
+  <p id="ws-supplier-status" role="status" style="margin:0 0 10px"></p>
+  <div id="ws-supplier-offers" style="display:grid;gap:10px"></div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("rentalSearchForm");
+  const panel = document.getElementById("ws-supplier-results");
+  const status = document.getElementById("ws-supplier-status");
+  const results = document.getElementById("ws-supplier-offers");
+  const searchUrl = {{ url_for("wesell_rental_suppliers.search") | tojson }};
+  const quoteUrl = {{ url_for("wesell_rental_suppliers.quote") | tojson }};
+  const airportNames = new Set(["san", "san diego airport", "san diego international airport",
+                               "san diego airport san", "san diego international airport san"]);
+  const airport = value => airportNames.has(value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
+  const csrf = {{ csrf | default("") | tojson }};
+  const usd = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+  let pendingSearch;
+
+  function text(parent, tag, value) {
+    const element = document.createElement(tag);
+    element.textContent = value;
+    parent.append(element);
+    return element;
+  }
+
+  function terms(parent, offer) {
+    text(parent, "p", usd.format(Number(offer.total)) + " USD total");
+    const labels = [];
+    if (offer.pay_at_pickup) labels.push("Pay at pickup");
+    if (offer.free_cancellation) labels.push("Free cancellation subject to supplier terms");
+    if (labels.length) text(parent, "p", labels.join(" · "));
+  }
+
+  async function checkOffer(button, card, reference, signal) {
+    button.disabled = true;
+    const message = text(card, "p", "Checking current price and availability…");
+    message.setAttribute("role", "status");
+    try {
+      const response = await fetch(quoteUrl, {
+        method: "POST", body: new URLSearchParams({reference, csrf}), signal
+      });
+      const offer = await response.json();
+      if (signal.aborted) return;
+      if (!response.ok) throw new Error(offer.error || "Search again to check this offer.");
+      message.textContent = offer.sandbox ? "Sandbox quote. Checkout is disabled." : "Current provider quote";
+      terms(card, offer);
+      if (offer.url) {
+        const link = text(card, "a", "Continue on Booking.com");
+        link.href = offer.url;
+        link.referrerPolicy = "no-referrer";
+      }
+      button.remove();
+    } catch (error) {
+      if (signal.aborted) return;
+      message.textContent = error.message || "This offer could not be checked.";
+      button.disabled = false;
+      button.addEventListener("click", () => message.remove(), {once: true});
+    }
+  }
+
+  function reset() {
+    if (pendingSearch) pendingSearch.abort();
+    results.replaceChildren();
+    panel.hidden = true;
+    status.textContent = "";
+  }
+
+  if (!form) return;
+  form.addEventListener("input", reset);
+  form.addEventListener("change", reset);
+  form.addEventListener("submit", async () => {
+    reset();
+    const fields = new FormData(form);
+    const value = name => String(fields.get(name) || "").trim();
+    const pickupLocation = value("pickup_location");
+    const dropoffLocation = fields.has("same_location") ? pickupLocation : value("dropoff_location");
+    if (!airport(pickupLocation) || !airport(dropoffLocation)) return;
+    panel.hidden = false;
+    const age = value("ws_supplier_age");
+    if (!/^(1[89]|[2-9][0-9])$/.test(age)) {
+      status.textContent = "Enter a driver age from 18 to 99 and search again to see Hertz offers.";
+      return;
+    }
+    const params = new URLSearchParams({
+      pickup_location: pickupLocation, dropoff_location: dropoffLocation, csrf,
+      pickup: value("pickup_date") + "T" + value("pickup_time"),
+      dropoff: (value("return_date") || value("dropoff_date")) + "T" +
+               (value("return_time") || value("dropoff_time")), age
+    });
+    const controller = new AbortController();
+    pendingSearch = controller;
+    status.textContent = "Checking Hertz offers…";
+    try {
+      const response = await fetch(searchUrl, {method: "POST", body: params, signal: controller.signal, cache: "no-store"});
+      const data = await response.json();
+      if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(data.error || "Hertz offers are temporarily unavailable.");
+      status.textContent = data.demo ? "Demo pricing and availability. Booking is disabled." :
+        data.offers.length ? "Offers via Booking.com. Review the current quote before continuing." :
+        "Hertz returned no offers for these dates.";
+      data.offers.forEach(offer => {
+        const card = document.createElement("article");
+        card.style.cssText = "border:1px solid #dbe4ee;border-radius:10px;padding:12px";
+        text(card, "strong", offer.category);
+        terms(card, offer);
+        if (offer.reference) {
+          const button = text(card, "button", "Check current price");
+          button.type = "button";
+          button.addEventListener("click", () => checkOffer(button, card, offer.reference, controller.signal));
+        }
+        results.append(card);
+      });
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = error.message || "Hertz offers are temporarily unavailable.";
+    }
+  });
+});
+</script>
+{% endif %}

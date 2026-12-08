@@ -1,0 +1,87 @@
+<details class="card online-document" id="agreement-document"{% if document_error %} open{% endif %}>
+  <summary><strong>Edit full agreement in WE-SELL</strong></summary>
+  <p>Change the agreement text here, then save and review the updated PDF before sending it for signature.</p>
+  {% if document_error %}<p class="notice error" role="alert">{{ document_error }}</p>{% endif %}
+  <form method="post" id="agreement-document-form">
+    <input type="hidden" name="csrf" value="{{ token }}">
+    <input type="hidden" name="revision" value="{{ draft.revision }}">
+    <div class="document-toolbar">
+      <button name="action" value="save_document">Save agreement and update PDF</button>
+      <label>Contract term shown in the agreement
+        <select name="document_term_months" required>
+          {% for months in plans %}<option value="{{ months }}"{% if months == document.term_months %} selected{% endif %}>{{ months }} months</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="document-paper">
+      <label class="document-input">Agreement title<input class="document-title" name="document_title" value="{{ document.title }}" maxlength="140" required></label>
+      <label class="document-input">Subtitle<input name="document_subtitle" value="{{ document.subtitle }}" maxlength="180"></label>
+      <label class="document-input">Order form heading<input name="document_order_heading" value="{{ document.order_heading }}" maxlength="160"></label>
+      <table class="document-table">
+        <thead><tr><th scope="col">Order field</th><th scope="col">Agreement details</th></tr></thead>
+        <tbody id="document-rows">
+          {% for label, value in document.rows %}
+          <tr>
+            <td><input name="row_label" aria-label="Label for row {{ loop.index }}" value="{{ label }}" maxlength="140"></td>
+            <td><textarea name="row_value" aria-label="Value for row {{ loop.index }}" rows="{{ 2 if '\n' not in value else ([value.split('\n')|length + 1, 6]|min) }}" maxlength="2000">{{ value }}</textarea></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button class="secondary" type="button" data-add="row">Add order form row</button>
+      <label class="document-input document-clause">Order form notes<textarea name="document_intro" rows="5" maxlength="7000">{{ document.intro }}</textarea></label>
+      <div id="document-sections">
+        {% for part in document.sections %}
+        <fieldset class="document-clause">
+          <legend>{{ 'Part heading' if part.style == 'part' else 'Clause' }}</legend>
+          <input type="hidden" name="section_style" value="{{ part.style }}">
+          <label class="document-input">Heading<input name="section_title" value="{{ part.title }}" maxlength="160"></label>
+          <label class="document-input">Text<textarea name="section_body" rows="{{ 8 if part.body|length > 500 else (4 if part.body else 2) }}" maxlength="7000">{{ part.body }}</textarea></label>
+        </fieldset>
+        {% endfor %}
+      </div>
+      <button class="secondary" type="button" data-add="section">Add clause</button>
+    </div>
+    <div class="actions"><button name="action" value="save_document">Save agreement and update PDF</button></div>
+  </form>
+  <template id="new-document-row"><tr>
+    <td><input name="row_label" aria-label="New order field" maxlength="140"></td>
+    <td><textarea name="row_value" aria-label="New agreement details" rows="2" maxlength="2000"></textarea></td>
+  </tr></template>
+  <template id="new-document-section"><fieldset class="document-clause">
+    <legend>Clause</legend><input type="hidden" name="section_style" value="clause">
+    <label class="document-input">Heading<input name="section_title" maxlength="160"></label>
+    <label class="document-input">Text<textarea name="section_body" rows="4" maxlength="7000"></textarea></label>
+  </fieldset></template>
+</details>
+<script>
+(() => {
+  const editor = document.getElementById("agreement-document");
+  const form = document.getElementById("agreement-document-form");
+  const send = document.querySelector("[data-send-agreement]");
+  if (location.hash === "#agreement-document") editor.open = true;
+  const editLink = document.querySelector('a[href="#agreement-document"]');
+  editLink?.addEventListener("click", () => { editor.open = true; });
+  function markUnsaved() {
+    if (send) {
+      send.disabled = true;
+      send.title = "Save agreement changes before sending.";
+    }
+  }
+  form.addEventListener("input", markUnsaved);
+  const addTargets = {
+    row: ["document-rows", "new-document-row"],
+    section: ["document-sections", "new-document-section"],
+  };
+  for (const button of form.querySelectorAll("[data-add]")) {
+    button.addEventListener("click", () => {
+      const [target, template] = addTargets[button.dataset.add];
+      const fragment = document.getElementById(template).content.cloneNode(true);
+      const firstInput = fragment.querySelector('input:not([type="hidden"])');
+      document.getElementById(target).append(fragment);
+      firstInput.focus();
+      markUnsaved();
+    });
+  }
+})();
+</script>

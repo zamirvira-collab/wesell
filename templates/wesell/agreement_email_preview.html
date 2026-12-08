@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WE-SELL | Agreement email preview</title>
+<style>
+:root{color-scheme:light;--navy:#10223c;--gold:#ffd052;--ink:#172b44;--muted:#496078;--line:#dbe4ed;--bg:#edf2f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+.shell{width:min(912px,calc(100% - 40px));margin:0 auto;padding:44px 0 54px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-.045em}
+.back{display:inline-block;margin-bottom:16px;color:#225885;font-weight:650}
+.shell>header p{color:var(--muted);margin-top:10px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 14px}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #2d66ab;outline-offset:3px}
+nav button{background:white;border:1px solid #c8d6e5;border-radius:8px;padding:8px 13px;font-weight:650}
+nav button[aria-pressed=true]{color:white;background:var(--navy);border-color:var(--navy)}
+.window{overflow:hidden;border:1px solid #cbd9e7;border-radius:17px;background:white;box-shadow:0 12px 36px #142c4910}
+.subject{padding:21px clamp(18px,5vw,42px);border-bottom:1px solid var(--line);background:#fafbfd}
+.subject h2{margin-bottom:8px;font-size:20px;line-height:1.3}
+.subject p{font-size:14px;color:var(--muted)}
+.subject span{font-weight:700;color:var(--ink)}
+.email{max-width:680px;margin:auto;padding:clamp(17px,5vw,42px)}
+.message{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;background:var(--navy);color:white;padding:19px clamp(17px,5vw,32px);font-weight:850;letter-spacing:.06em}
+.brand::before{content:"";width:6px;height:22px;border-radius:4px;background:var(--gold)}
+.body{padding:clamp(17px,5vw,32px)}
+.status{font-size:13px;font-weight:750;color:#19563e;background:#e8f5ec;display:inline-block;padding:4px 10px;border-radius:5px;margin-bottom:13px}
+.body h3{font-size:clamp(25px,4vw,33px);line-height:1.12;letter-spacing:-.034em;margin-bottom:12px}
+.copy{color:var(--muted)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:21px 0;background:#f3f6fa;border-radius:8px;padding:14px}
+.summary dt{color:var(--muted);font-size:13px}.summary dd{margin:2px 0 0;font-weight:720}
+.cta{border:1px solid #e6ab20;border-radius:8px;padding:11px 17px;background:var(--gold);color:#152238;font-weight:800;text-align:left}
+.cta:hover{background:#ffdc77}
+.foot{border-top:1px solid var(--line);padding:13px clamp(17px,5vw,32px);font-size:13px;color:var(--muted)}
+.comment{font-size:14px;color:var(--muted);margin-top:16px}
+dialog{width:min(595px,calc(100% - 32px));max-height:85vh;overflow:auto;border:1px solid #cbd9e7;border-radius:13px;padding:0;color:var(--ink)}
+dialog::backdrop{background:#10223caa}
+.dialog-content{padding:clamp(17px,5vw,28px)}
+.dialog-content h2{font-size:25px;line-height:1.2;margin-bottom:12px}
+.dialog-content>p{color:var(--muted);margin-bottom:15px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:11px 5px;vertical-align:top}
+th{width:42%}
+dialog form{margin-top:22px}
+[hidden]{display:none!important}
+@media(max-width:450px){.shell{width:calc(100% - 24px);padding:23px 0 30px}.summary{grid-template-columns:1fr}.cta{max-width:100%}nav button{padding:7px 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><a class="back" href="{{ url_for('owner_portal.wesell_agreements_index', dealer=preview_dealer_id) }}">Back to Dealership Agreements</a><h1>Dealership agreement preview</h1><p>See the email the dealership receives at each step. Sample content only.</p></header>
+<nav aria-label="Email previews">
+<button type="button" aria-pressed="true" aria-controls="invitation" data-target="invitation">Signing invitation</button>
+<button type="button" aria-pressed="false" aria-controls="completion" data-target="completion">Completed email</button>
+</nav>
+<article class="window" id="invitation">
+<header class="subject"><h2>Review and sign your WE-SELL dealership agreement</h2><p><span>WE-SELL Agreements via Docusign</span> · To {{ preview_dealer_name }}</p></header>
+<div class="email">
+<section class="message" aria-labelledby="invite-heading">
+<div class="brand">WE-SELL</div>
+<div class="body">
+<h3 id="invite-heading">Your agreement is ready to sign</h3>
+<p class="copy">{{ preview_dealer_name }}, please review and sign your dealership marketplace agreement in Docusign.</p>
+<dl class="summary"><div><dt>Agreement</dt><dd>Dealership Marketplace Agreement</dd></div><div><dt>Signing order</dt><dd>Dealership, then WE-SELL</dd></div></dl>
+<button class="cta" type="button" data-document="invite">Review and sign</button>
+</div>
+<div class="foot">The document opens in Docusign from your email link.</div>
+</section>
+</div>
+</article>
+<article class="window" id="completion" hidden>
+<header class="subject"><h2>Completed: WE-SELL dealership agreement</h2><p><span>WE-SELL Agreements via Docusign</span> · To {{ preview_dealer_name }}</p></header>
+<div class="email">
+<section class="message" aria-labelledby="complete-heading">
+<div class="brand">WE-SELL</div>
+<div class="body">
+<span class="status">Both parties signed</span>
+<h3 id="complete-heading">Your agreement is complete</h3>
+<p class="copy">{{ preview_dealer_name }} and WE-SELL have signed the agreement. You can view or download your signed copy for your records.</p>
+<dl class="summary"><div><dt>Agreement</dt><dd>Dealership Marketplace Agreement</dd></div><div><dt>Dealership</dt><dd>{{ preview_dealer_name }}</dd></div></dl>
+<button class="cta" type="button" data-document="complete">View Completed Document</button>
+</div>
+<div class="foot">WE-SELL also keeps a copy in the Owner Portal under {{ preview_dealer_name }}.</div>
+</section>
+</div>
+</article>
+<p class="comment">This preview uses WE-SELL styling. Live delivery and button labels are controlled by Docusign.</p>
+</main>
+<dialog aria-labelledby="document-title" id="document">
+<div class="brand">WE-SELL</div>
+<div class="dialog-content">
+<h2 id="document-title">Dealership Marketplace Agreement</h2>
+<p id="document-note">Sample agreement overview.</p>
+<table>
+<tbody>
+<tr><th scope="row">Dealership</th><td>{{ preview_dealer_name }}</td></tr>
+<tr><th scope="row">Service</th><td>Marketplace listings and vehicle inquiries</td></tr>
+<tr><th scope="row">Signature status</th><td id="document-status"></td></tr>
+</tbody>
+</table>
+<form method="dialog"><button class="cta">Close preview</button></form>
+</div>
+</dialog>
+<script>
+const stages = [...document.querySelectorAll('[data-target]')];
+for (const stage of stages) {
+  stage.addEventListener('click', () => {
+    for (const button of stages) {
+      const active = button === stage;
+      button.setAttribute('aria-pressed', active);
+      document.getElementById(button.dataset.target).hidden = !active;
+    }
+  });
+}
+const documentPreview = document.getElementById('document');
+for (const button of document.querySelectorAll('[data-document]')) {
+  button.addEventListener('click', () => {
+    const complete = button.dataset.document === 'complete';
+    document.getElementById('document-status').textContent = complete ? 'Signed by ' + {{ preview_dealer_name | tojson }} + ' and WE-SELL' : 'Awaiting dealership signature';
+    document.getElementById('document-note').textContent = complete ? 'Sample view of a completed agreement.' : 'Sample view of the agreement before signing.';
+    documentPreview.showModal();
+  });
+}
+</script>
+</body>
+</html>
