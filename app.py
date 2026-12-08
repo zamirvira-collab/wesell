@@ -7118,6 +7118,11 @@ _wesell_register_general_policy_preview(app)
 from wesell_rental_supplier_gateway import register_rental_supplier_gateway
 register_rental_supplier_gateway(app)
 
+
+# WESELL_MOBILE_DEALERSHIP_V1
+from wesell_mobile_dealership import register_mobile_dealership
+register_mobile_dealership(app, db, zip_coordinates, distance_miles)
+
 if __name__ == "__main__":
 
     app.run(
