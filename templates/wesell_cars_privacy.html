@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}WE-SELL CARS Privacy Policy{% endblock %}
+
+{% block content %}
+<article style="max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.65;">
+  <h1>WE-SELL CARS Privacy Policy</h1>
+  <p>gowesell LLC operates the WE-SELL CARS app for iPhone and iPad. This policy explains how we handle information when you browse dealership inventory, save vehicles, or prepare a vehicle for sale.</p>
+
+  <h2>Vehicle searches and location</h2>
+  <p>When you search for a vehicle, the app sends your filters to WE-SELL to return matching inventory. Filters can include vehicle condition, make, model, ZIP code, budget, and sort order. Our application logs retain search request details, including ZIP codes and search filters, as well as technical details such as the request time and app version. We use search data for vehicle search, service operations, and internal analytics to understand how the app is used and improve the search experience. We do not use this search data for advertising.</p>
+  <p>You can enter a ZIP code manually. If you choose <strong>Use my location</strong> and grant permission, the app uses Apple’s location and geocoding services to find your ZIP code. For nearby-vehicle searches, our server can send the ZIP code to Zippopotam.us to look up its coordinates. You can revoke the app’s location permission in Settings and continue using manual ZIP entry.</p>
+
+  <h2>Information stored on your device</h2>
+  <p>Saved vehicles, recent searches, price observations, and seller drafts are stored on your device. The optional VIN scanner reads the VIN with your camera and fills it into the draft on your device. You can type the VIN instead or change camera access in Settings. Clear locally saved recent searches under <strong>Tools &rarr; Privacy choices &rarr; Clear recent searches</strong>.</p>
+
+  <h2>Service providers and other sites</h2>
+  <p>Render hosts our inventory service and stores its application logs. Apple supplies location and geocoding services for the optional location feature. Zippopotam.us supplies ZIP-code coordinates for inventory searches. The app can also open the WE-SELL website, maps, and other sites. Information you enter on a website is handled under the privacy practices of the service operating that site.</p>
+
+  <h2>Log retention and privacy requests</h2>
+  <p>Render retains our production application logs for seven days under our current workspace plan. Our Render workspace has no external log-stream destination configured. To request access, correction, or deletion of information held by WE-SELL, or to ask a question about this policy, use the <a href="{{ url_for('wesell_support') }}#ws-support-request">WE-SELL support form</a>. You can also reach it from <strong>Tools &rarr; Privacy choices</strong>. We may ask for information to verify your request and identify the relevant records.</p>
+</article>
+{% endblock %}

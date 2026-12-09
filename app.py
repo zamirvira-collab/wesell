@@ -5996,6 +5996,11 @@ def how_it_works():
 
     return render_template("how.html")
 
+@app.get("/privacy")
+def wesell_cars_privacy():
+    return render_template("wesell_cars_privacy.html")
+
+
 @app.route("/buyer-seller-safety")
 def buyer_seller_safety():
     return render_template("buyer_seller_safety.html")

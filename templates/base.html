@@ -1018,7 +1018,7 @@ img[data-wesell-header-logo="true"][src] {
 {% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='rental-terms') }}">Rental Terms and Conditions</a>{% endif %}
 {% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='dealership-terms') }}">Dealership Terms and Conditions</a>{% endif %}
 {% endif %}
-          {% if not ((wesell_footer_policy_preview|default(false))) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='privacy') }}"{% else %} aria-disabled="true"{% endif %}>Privacy Policy</a>{% endif %}
+          {% if not wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_cars_privacy') }}">WE-SELL CARS Privacy Policy</a>{% endif %}
           {% if not ((wesell_footer_policy_preview|default(false))) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='cookies') }}"{% else %} aria-disabled="true"{% endif %}>Cookie Policy</a>{% endif %}
           {% if not wesell_footer_policy_preview|default(false) %}<a{% if wesell_footer_policy_preview|default(false) %} href="{{ url_for('wesell_policy_preview.detail', slug='terms') }}"{% else %} aria-disabled="true"{% endif %}>Terms of Use</a>{% endif %}
           <a href="{{ url_for('wesell_support') }}">Support</a>
