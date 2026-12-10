@@ -749,6 +749,9 @@ body:has(.ws-dealer-page) .navbar {
                 </button>
 
             </form>
+            {% if mode == 'login' %}
+            <p><a href="{{ url_for('wesell_dealers_privacy') }}">WE-SELL Dealers Privacy Policy</a></p>
+            {% endif %}
 
             <div class="ws-dealer-divider">
                 {% if mode == 'login' %}or{% else %}Or continue with{% endif %}

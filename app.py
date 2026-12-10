@@ -3920,6 +3920,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
         <a href="{{ url_for('dealer_dashboard', view='manage') }}">More dealer tools</a>
       {% endif %}
           <a href="{{ url_for('wesell_dealer_policies') }}">Dealership Policies</a>
+      <a href="{{ url_for('wesell_dealers_privacy') }}">WE-SELL Dealers Privacy Policy</a>
       <a data-wesell-dealership-support href="mailto:dealerships@gowesell.com"><span>Dealership Support<br><small>dealerships@gowesell.com</small></span></a>
     </nav>
   </aside>
@@ -6250,6 +6251,11 @@ def how_it_works():
 @app.get("/privacy")
 def wesell_cars_privacy():
     return render_template("wesell_cars_privacy.html")
+
+
+@app.get("/dealers/privacy")
+def wesell_dealers_privacy():
+    return render_template("wesell_dealers_privacy.html")
 
 
 @app.route("/buyer-seller-safety")
