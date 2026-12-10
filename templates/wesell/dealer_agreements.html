@@ -125,7 +125,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
   </div>
 </div>
 {% elif mode == 'dealer_list' %}
-<a href="{{ url_for('dealer_dashboard') }}">Back to Dealership Portal</a>
+<a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a>
 <h1>Agreements</h1><p>{{ selected.name }}</p>
 <a href="{{ url_for('wesell_dealer_agreement_profile') }}">Agreement profile</a>
 <section class="card">

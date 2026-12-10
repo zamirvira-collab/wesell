@@ -2713,7 +2713,7 @@ def dealer_connect_google():
 
     <a class="btn" href="{{link_url}}">Connect Google securely</a>{% endif %}
 
-    <a class="back" href="{{dashboard_url}}">← Back to Dealer Dashboard</a>
+    <a class="back" href="{{dashboard_url}}"><span aria-hidden="true">←</span> Dealership Settings</a>
 
     </main></body></html>
 
@@ -2721,7 +2721,7 @@ def dealer_connect_google():
 
     link_url=url_for("social_auth.start_link", portal="dealer"),
 
-    dashboard_url=url_for("dealer_dashboard"))
+    dashboard_url=url_for("dealer_profile"))
 
 
 
@@ -3158,7 +3158,6 @@ def wesell_dealer_invoice(invoice_id):
 {% block content %}
 <style>@media print { .ws-invoice-actions{display:none} }</style>
 <section style="max-width:760px;margin:32px auto;padding:0 18px">
-  <p class="ws-invoice-actions"><a href="{{ url_for('wesell_dealer_billing') }}">Back to Billing</a></p>
   <img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="112" height="76" style="display:block;object-fit:contain;margin:0 0 12px">
   <h1>Invoice {{ invoice.number }}</h1>
   <p>WE-SELL billing record for {{ dealer.name }}</p>
@@ -3612,6 +3611,7 @@ _WESELL_DELETION_HTML = """
   a{color:#174c7d}
 </style>
 <main>
+  <p><a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a></p>
   <h1>Dealer account deletion</h1>
   <p>WE-SELL reviews requests and aims to complete them within 30 days. We’ll email you
     when the process is complete. We may retain records that we are required to keep.</p>
@@ -3926,12 +3926,11 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
   <div>
     <header class="topbar">
       <div><strong>{{ dealer.name }}</strong>{% if dealer.city %}<small>{{ dealer.city }}</small>{% endif %}</div>
+      {% if tab == 'overview' %}
       <div class="portal-header-actions">
-        {% if tab != 'overview' %}
-          <a class="button" href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true" style="margin-right:6px">←</span> Back to Dealer Overview</a>
-        {% endif %}
-        {% if tab == 'overview' %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
       </div>
+      {% endif %}
     </header>
     <main id="main">
       {% for category, message in get_flashed_messages(with_categories=true) %}
@@ -4033,7 +4032,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
           </div>
         </section>
       {% elif tab == 'edit' %}
-        <a class="edit-return detail-link" href="{{ url_for('dealer_dashboard', view='inventory') }}">Back to inventory</a>
+        <a class="edit-return detail-link" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Inventory</a>
         <h1>Edit listing</h1>
         <p>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}{% if vehicle.vin %} · VIN {{ vehicle.vin }}{% endif %}</p>
         <form class="panel edit-form" method="post" action="{{ url_for('wesell_edit_listing', vid=vid) }}">
@@ -6441,7 +6440,6 @@ _WESELL_DETAILS_EDITOR = """
 .ws-details-editor button{padding:9px 14px;margin-right:8px}
 </style>
 <main class="ws-details-editor">
-  <a href="{{ url_for('dealer_dashboard', view='inventory') }}">Back to Dealer Inventory</a>
   <h1>Vehicle filter details</h1>
   <p>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }} {{ vehicle.trim or '' }}</p>
   {% if error %}<p role="alert">{{ error }}</p>{% endif %}

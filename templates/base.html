@@ -869,27 +869,32 @@ img[data-wesell-header-logo="true"][src] {
 {% else %}
 <!-- WESELL_DEALER_NAVIGATION_V1 -->
 {% if (wesell_show_dealer_header|default(false)) or (wesell_dealer_vehicle_preview_id|default(none) and v is defined and v.dealer_id == wesell_dealer_vehicle_preview_id) %}
+{% if not (request.endpoint == 'dealer_dashboard' and request.args.get('view') == 'manage') %}
 <style>
 .ws-dealer-return-header{background:#fff;border-bottom:1px solid #dce5ed;color:#102942}
-.ws-dealer-return-inner{max-width:1450px;min-height:66px;margin:auto;padding:10px clamp(16px,4vw,50px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ws-dealer-return-brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.ws-dealer-return-brand strong{font-size:21px;letter-spacing:-.05em}
+.ws-dealer-return-inner{max-width:1450px;min-height:54px;margin:auto;padding:6px clamp(16px,4vw,50px);display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.ws-dealer-return-brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ws-dealer-return-brand strong{font-size:19px;letter-spacing:-.04em}
 .ws-dealer-return-brand span{font-size:13px;color:#516477}
-.ws-dealer-return-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.ws-dealer-return-actions form{margin:0}
-.ws-dealer-return-actions a,.ws-dealer-return-actions button{display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid #c9d8e5;border-radius:8px;padding:8px 12px;background:#fff;color:#102942;text-decoration:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.ws-dealer-return-actions a:hover,.ws-dealer-return-actions button:hover{background:#eef5fa}
-.ws-dealer-return-actions a:focus-visible,.ws-dealer-return-actions button:focus-visible{outline:3px solid #e3aa16;outline-offset:3px}
+.ws-dealer-compact-return{display:inline-flex;min-height:44px;align-items:center;gap:7px;color:#174c7d;text-decoration:none;font-size:14px;font-weight:650}
+.ws-dealer-compact-return:hover{text-decoration:underline;text-underline-offset:3px}
+.ws-dealer-compact-return:focus-visible{outline:3px solid #e3aa16;outline-offset:3px;border-radius:3px}
 </style>
 <header class="ws-dealer-return-header" aria-label="WE-SELL Dealership Portal">
   <div class="ws-dealer-return-inner">
     <div class="ws-dealer-return-brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
-    <div class="ws-dealer-return-actions">
-      <a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Back to Dealer Overview</a>
-      
-    </div>
+    {% if request.endpoint == 'lead_detail' %}
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='leads') }}"><span aria-hidden="true">←</span> Buyer leads</a>
+    {% elif request.endpoint == 'wesell_dealer_invoice' %}
+      <a class="ws-dealer-compact-return" href="{{ url_for('wesell_dealer_billing') }}"><span aria-hidden="true">←</span> Billing</a>
+    {% elif request.endpoint in ('add_vehicle', 'wesell_shopper_details', 'vehicle') %}
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Inventory</a>
+    {% else %}
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a>
+    {% endif %}
   </div>
 </header>
+{% endif %}
 {% else %}
 <header class="nav{% if simple_public_header|default(false) %} ws-simple-header{% endif %}">
 
