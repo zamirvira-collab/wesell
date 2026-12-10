@@ -1890,6 +1890,11 @@ def create_dealer(email, name, dealership, city, password):
 # CUSTOMER LOGIN
 # ==========================================
 
+@app.get("/customer/account")
+def shopper_account():
+    return render_template("shopper_account.html"), 200, {"Cache-Control": "no-store"}
+
+
 @app.route("/customer/login", methods=["GET", "POST"])
 def customer_login():
 
@@ -1945,7 +1950,7 @@ def customer_register():
 
         if (
             not name
-            or not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email)
+            or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
             or not 10 <= len(password) <= 128
         ):
             flash(
@@ -2368,6 +2373,9 @@ def reset_password(token):
 def logout():
 
     session.clear()
+
+    if request.form.get("return_to_shopper_account") == "1":
+        return redirect(url_for("shopper_account"))
 
     return redirect(url_for("home"))
 

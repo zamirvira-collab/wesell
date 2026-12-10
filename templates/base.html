@@ -906,7 +906,7 @@ img[data-wesell-header-logo="true"][src] {
 <a href="{{ url_for('how_it_works') }}#support" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
 <!-- CUSTOMER DASHBOARD -->
 
-      {% if me %}
+      {% if me and not hide_customer_account_navigation|default(false) %}
 
         <a
           href="{{ url_for('dashboard') }}"
@@ -938,7 +938,7 @@ img[data-wesell-header-logo="true"][src] {
 
       </a>
 
-      {% if not me %}
+      {% if not me and not hide_customer_account_navigation|default(false) %}
 <details class="ws-account-menu">
   <summary><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/></svg><span>Sign In / Sign Up</span><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
   <div class="ws-account-dropdown">
@@ -1191,6 +1191,7 @@ img[data-wesell-header-logo="true"][src] {
       </div>
 </section>
 
+      {% if not hide_customer_account_navigation|default(false) %}
       <section>
         <h4>Your Account</h4>
         {% if me %}
@@ -1201,6 +1202,7 @@ img[data-wesell-header-logo="true"][src] {
         {% endif %}
         <a href="{{ url_for('saved_cars') }}">Saved Cars</a>
       </section>
+      {% endif %}
 
     </div>
 
