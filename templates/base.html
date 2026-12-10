@@ -497,6 +497,7 @@
 
 .nav {
     background: #ffffff !important;
+    height: auto;
     min-height: 88px;
     padding: 12px max(28px, calc((100% - 1400px)/2));
     border-bottom: 1px solid #e8edf3 !important;
@@ -505,6 +506,14 @@
 .nav .brand {
     padding: 0;
     margin-right: auto;
+}
+
+.nav.ws-simple-header {
+    justify-content: center;
+}
+
+.nav.ws-simple-header .brand {
+    margin: 0;
 }
 
 .nav nav {
@@ -627,6 +636,9 @@
         justify-content: center;
         flex-wrap: wrap;
         margin: 0 !important;
+    }
+    header.nav nav > a.ws-nav-item {
+        display: inline-flex;
     }
     .ws-business-menu {
         border-left: 0;
@@ -879,7 +891,7 @@ img[data-wesell-header-logo="true"][src] {
   </div>
 </header>
 {% else %}
-<header class="nav">
+<header class="nav{% if simple_public_header|default(false) %} ws-simple-header{% endif %}">
 
     <!-- ORIGINAL WE-SELL LOGO -->
 
@@ -895,6 +907,7 @@ img[data-wesell-header-logo="true"][src] {
 
     <!-- MAIN NAVIGATION -->
 
+    {% if not simple_public_header|default(false) %}
     <nav aria-label="Main navigation">
 
       
@@ -903,10 +916,10 @@ img[data-wesell-header-logo="true"][src] {
 <!-- WESELL_FINAL_HEADER_V3 -->
 <a href="{{ url_for('home') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg> Find a Car</a>
 <a href="{{ url_for('how_it_works') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg> How It Works</a>
-<a href="{{ url_for('how_it_works') }}#support" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
+<a href="{{ url_for('wesell_support') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
 <!-- CUSTOMER DASHBOARD -->
 
-      {% if me and not hide_customer_account_navigation|default(false) %}
+      {% if me %}
 
         <a
           href="{{ url_for('dashboard') }}"
@@ -938,7 +951,7 @@ img[data-wesell-header-logo="true"][src] {
 
       </a>
 
-      {% if not me and not hide_customer_account_navigation|default(false) %}
+      {% if not me %}
 <details class="ws-account-menu">
   <summary><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/></svg><span>Sign In / Sign Up</span><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
   <div class="ws-account-dropdown">
@@ -949,6 +962,7 @@ img[data-wesell-header-logo="true"][src] {
 {% endif %}
 
 </nav>
+    {% endif %}
 
   </header>
 {% endif %}
@@ -1191,7 +1205,7 @@ img[data-wesell-header-logo="true"][src] {
       </div>
 </section>
 
-      {% if not hide_customer_account_navigation|default(false) %}
+      {% if not simple_public_header|default(false) %}
       <section>
         <h4>Your Account</h4>
         {% if me %}

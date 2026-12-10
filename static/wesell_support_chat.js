@@ -94,4 +94,11 @@
         input.value = "";
         send(question);
     });
+
+    function openLinkedChat() {
+        if (sideButton && window.location.hash === "#ws-chat-open") openChat();
+    }
+
+    window.addEventListener("hashchange", openLinkedChat);
+    openLinkedChat();
 })();
