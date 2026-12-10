@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set hide_customer_account_navigation = (mode == "register") %}
 
 {% block title %}
 {{ "Create an Account" if mode == "register" else "Sign In" }}
