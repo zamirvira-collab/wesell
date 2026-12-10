@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set simple_public_header = true %}
+{% block title %}Delete Shopper Account{% endblock %}
+
+{% block content %}
+<section style="max-width: 34rem; margin: 3rem auto; padding: 0 1.25rem;">
+  <h1>Delete Shopper Account</h1>
+  <p>Deleting your account permanently removes your WE-SELL shopper profile, website saved cars, dealership inquiries, and reviews.</p>
+  <p>Saved cars and drafts stored on your device and separate rental reservations are handled independently.</p>
+
+  {% if code_requested %}
+    <p>If that email matches a shopper account, check your inbox for an eight-digit code. The code expires after 15 minutes.</p>
+    <form method="post" style="display: grid; gap: 1rem;">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="confirm">
+      <label for="delete-account-code">Verification code</label>
+      <input id="delete-account-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required>
+      <label><input type="checkbox" name="confirm_delete" value="yes" required> I want to permanently delete this shopper account.</label>
+      <button type="submit" class="btn navy">Permanently Delete Account</button>
+    </form>
+    <form method="post" style="margin-top: 1rem;">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="restart">
+      <button type="submit" class="btn">Request a New Code</button>
+    </form>
+  {% else %}
+    <p>Enter the email address you use for your shopper account. We’ll send a verification code before any information is deleted.</p>
+    <form method="post" style="display: grid; gap: 1rem;">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="send_code">
+      <label for="delete-account-email">Shopper account email</label>
+      <input id="delete-account-email" type="email" name="email" value="{{ email }}" autocomplete="email" maxlength="254" required>
+      <button type="submit" class="btn navy">Send Verification Code</button>
+    </form>
+  {% endif %}
+
+  <p><a href="{{ url_for('shopper_account') }}">Back to Shopper Account</a></p>
+</section>
+{% endblock %}

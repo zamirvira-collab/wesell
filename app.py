@@ -69,6 +69,7 @@ from inventory_sync import inventory_sync, init_inventory_sync
 from social_auth import social_auth, init_social_auth
 
 from we_sell_admin_portal import owner_portal
+import wesell_customer_deletion
 
 
 
@@ -619,6 +620,7 @@ def init_db():
             )
         """)
 
+        wesell_customer_deletion.init_schema(conn)
         conn.commit()
 
     except Exception:
@@ -2094,9 +2096,9 @@ def login():
 
 
 
-def send_password_reset_email(recipient, reset_url):
+def send_customer_email(recipient, subject, body):
 
-    """Send through configured SMTP provider; never log reset URLs."""
+    """Send account email without logging its contents."""
 
     host = os.environ.get("SMTP_HOST", "").strip() or "smtp.gmail.com"
 
@@ -2108,7 +2110,7 @@ def send_password_reset_email(recipient, reset_url):
 
     if not all((host, username, password, sender)):
 
-        app.logger.error("Password reset email is not configured")
+        app.logger.error("Shopper account email is not configured")
 
         return False
 
@@ -2120,21 +2122,13 @@ def send_password_reset_email(recipient, reset_url):
 
         msg = EmailMessage()
 
-        msg["Subject"] = "Reset your WE-SELL password"
+        msg["Subject"] = subject
 
         msg["From"] = sender
 
         msg["To"] = recipient
 
-        msg.set_content(
-
-            "We received a request to reset your WE-SELL password.\n\n"
-
-            f"Open this link within 30 minutes:\n{reset_url}\n\n"
-
-            "If you did not request this, ignore this email."
-
-        )
+        msg.set_content(body)
 
         if port == 465:
 
@@ -2164,9 +2158,22 @@ def send_password_reset_email(recipient, reset_url):
 
     except (OSError, smtplib.SMTPException, ValueError):
 
-        app.logger.exception("Could not deliver password reset email")
+        app.logger.error("Could not deliver shopper account email")
 
         return False
+
+
+def send_password_reset_email(recipient, reset_url):
+    return send_customer_email(
+        recipient,
+        "Reset your WE-SELL password",
+        "We received a request to reset your WE-SELL password.\n\n"
+        f"Open this link within 30 minutes:\n{reset_url}\n\n"
+        "If you did not request this, ignore this email.",
+    )
+
+
+wesell_customer_deletion.register(app, db, send_customer_email)
 
 
 
