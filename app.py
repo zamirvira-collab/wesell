@@ -3908,9 +3908,12 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
       {% endfor %}
     </nav>
     <nav class="account-nav" aria-label="Dealership account">
-      {% if not g.get('wesell_staff') %}
         <small style="display:block;padding:4px 12px;color:#cbdbe7">Account</small>
+      {% if not g.get('wesell_staff') %}
         <a href="{{ url_for('dealer_profile') }}"{% if tab == 'settings' %} aria-current="page"{% endif %}>Dealership Settings</a>
+      {% endif %}
+      <a href="{{ url_for('wesell_dealer_delete_account') }}">Account deletion</a>
+      {% if not g.get('wesell_staff') %}
         <a href="{{ url_for('wesell_dealer_team') }}"{% if tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
         <a href="{{ url_for('wesell_dealer_billing') }}"{% if tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
         <a href="{{ url_for('wesell_dealer_agreements') }}">Agreements</a>
