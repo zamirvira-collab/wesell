@@ -5404,7 +5404,7 @@ def lead_detail(lead_id):
 
         gas=GAS
 
-    )
+    ), 200, {"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"}
 
 
 
@@ -5480,17 +5480,10 @@ def dealer_response(lead_id):
 
 
 
-            assert parsed > datetime.now()
+            if parsed <= datetime.now(parsed.tzinfo):
+                raise ValueError("Appointment must be in the future")
 
-
-
-        except (
-
-            ValueError,
-
-            AssertionError
-
-        ):
+        except (ValueError, OverflowError):
 
             flash(
 
