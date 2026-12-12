@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ selected_condition|title }} cars | WE-SELL{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/shop.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/shop.css') }}?v=condition1">
 <div class="ws-shop">
   <section class="scenic">
-    <img src="{{ url_for('static',filename='wesell-market/home.webp') }}" alt="" fetchpriority="high">
-    <div><h1>Find your<br>next car.</h1><p>Browse new and used cars from local dealers.</p></div>
+    {% for mode, photo, message in [('used','rent','Compare prices and mileage on used cars from local dealers.'),('new','buy','Explore new models and compare prices from local dealers.')] %}
+    <img class="for-{{ mode }}" src="{{ url_for('static',filename='wesell-market/' ~ photo ~ '.webp') }}" alt="" fetchpriority="{{ 'high' if selected_condition == mode else 'low' }}">
+    <div class="for-{{ mode }}"><h1>Shop {{ mode }} cars</h1><p>{{ message }}</p></div>
+    {% endfor %}
   </section>
   <form id="car-finder" action="{{ url_for('wesell_market_dealership_results') }}" method="get">
     <div class="modes" role="group" aria-label="Condition">
@@ -19,7 +21,7 @@
       <label>Model<input name="model" maxlength="100" placeholder="Any model"></label>
       <label>ZIP code<input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Nationwide"></label>
       <label>Max price<input name="max_price" type="number" min="0" max="9999999999" inputmode="numeric" placeholder="Any price"></label>
-      <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search cars</button>
+      <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="for-used">Search used cars</span><span class="for-new">Search new cars</span></button>
     </div>
   </form>
   {% for mode in ['used','new'] %}
@@ -66,7 +68,7 @@
   <section class="help-links">
     <a href="{{ url_for('dealer_directory') }}">Find a dealership</a>
     <a href="/ai-tools">Compare cars and costs</a>
-    <a href="{{ url_for('wesell_used_car_guide') }}">Used car buying guide</a>
+    <a class="for-used" href="{{ url_for('wesell_used_car_guide') }}">Used car buying guide</a>
   </section>
 </div>
 {% endblock %}

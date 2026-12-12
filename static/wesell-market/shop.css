@@ -62,3 +62,25 @@
 .shop-feature img {width:min(230px,100%);border-radius:16px}
 .shop-feature strong {font-size:22px;color:#102d48}
 .shop-feature:hover strong {text-decoration:underline}
+
+.ws-shop {--accent:#08665f;--shade:3,52,53}
+.ws-shop:has(.modes [value=new]:checked) {--accent:#105db6;--shade:6,44,100}
+.ws-shop .scenic {padding:clamp(70px,8vw,112px) 5% 158px}
+.ws-shop .scenic img {object-position:75% 84%}
+.ws-shop .scenic:after {background:linear-gradient(90deg,rgba(var(--shade),.97),rgba(var(--shade),.81) 32%,rgba(var(--shade),0) 67%)}
+.ws-shop h1 {font-size:clamp(38px,4.6vw,68px)}
+.ws-shop .modes {gap:5px;background:#eff4f7;border-radius:24px;padding:4px;width:fit-content;max-width:100%}
+.ws-shop .modes span {border:0;border-radius:24px;padding:11px clamp(12px,2vw,26px);font-size:15px}
+.ws-shop .modes input:checked+span,.ws-shop .finder-row button {background:var(--accent);color:white}
+.ws-shop .finder-row button {padding:0 6px;gap:6px;font-size:15px}
+.ws-shop .finder-row button:hover {filter:brightness(.88)}
+@media(min-width:951px){
+.ws-shop .finder-row {grid-template-columns:repeat(4,minmax(0,1fr)) minmax(176px,1fr)}
+.ws-shop:has(.modes [value=new]:checked) .help-links {grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+.ws-shop .scenic {padding:26px 5% 175px}
+.ws-shop .scenic img {object-position:88% 65%}
+.ws-shop .scenic:after {background:linear-gradient(165deg,rgba(var(--shade),.98),rgba(var(--shade),.76) 28%,transparent 60%)}
+.ws-shop h1 {font-size:32px}
+}
