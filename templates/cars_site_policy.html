@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set headings = {'terms':'Terms of Use','privacy':'Privacy Policy','cookies':'Cookie Policy'} %}
+{% block title %}{{ headings[page] }} | WE-SELL Cars{% endblock %}
+{% block content %}
+<style>
+.cars-policy{max-width:760px;margin:clamp(24px,5vw,72px) auto;padding:0 22px;color:#304b60;font:17px/1.65 system-ui,sans-serif}
+.cars-policy h1,.cars-policy h2{color:#102d48;line-height:1.2;text-align:left;letter-spacing:-.03em}
+.cars-policy h1{font-size:clamp(34px,5vw,48px);margin:10px 0 18px}
+.cars-policy h2{font-size:22px;margin:32px 0 8px}
+.cars-policy p{margin:0 0 14px}
+.cars-policy a{color:#075b9c;text-decoration:underline;text-underline-offset:3px}
+.cars-policy nav{display:flex;gap:16px;flex-wrap:wrap;padding:20px 0;border-top:1px solid #d7e4ec;margin-top:30px;font-size:15px}
+</style>
+<article class="cars-policy">
+<strong>WE-SELL Cars</strong>
+<h1>{{ headings[page] }}</h1>
+{% if page == 'terms' %}
+<p>These terms cover buying, selling and advertising vehicles on the WE-SELL Cars website.</p>
+<h2>Shopping for a car</h2>
+<p>WE-SELL connects you with dealerships and private sellers. A search result or inquiry does not reserve a car or complete a purchase. Confirm the vehicle’s condition, mileage, availability and total price with the seller before you agree to buy.</p>
+<h2>Selling a car</h2>
+<p>Only submit a vehicle you have permission to sell. Use accurate details and photos you have permission to share. Tell us if the car sells or a listing needs a correction. You decide whether to accept an offer and arrange the sale with the buyer.</p>
+<h2>Dealer advertising</h2>
+<p>Keep inventory, pricing and availability current. Describe a vehicle as certified only if you can document that status. Use buyer contact details to respond to the inquiry. Your dealer agreement covers your advertising plan and billing.</p>
+<h2>Accounts and messages</h2>
+<p>Keep your login private. Do not impersonate others, post misleading offers, send spam or collect contact details for unsolicited marketing. <a href="{{ url_for('wesell_support') }}">Report a suspicious listing</a> with its link.</p>
+{% elif page == 'privacy' %}
+<p>This policy covers the WE-SELL Cars website. For the iPhone and iPad app, see the <a href="{{ url_for('wesell_cars_privacy') }}">app privacy policy</a>.</p>
+<h2>Searching and saving</h2>
+<p>We use your search filters, including any ZIP code you enter, to find vehicles. Search details can appear in page addresses and server logs. Saved Cars uses browser storage on your device.</p>
+<h2>Accounts, inquiries and listings</h2>
+<p>We use account details to manage sign-in. When you ask about a vehicle, we use your contact details and message to coordinate a response with the dealership or seller. The recipient may contact you about your request.</p>
+<p>When you submit a car for sale, we use the vehicle details, asking price, photos you provide and contact information to process your request. Published listing details and photos are public. Keep personal documents out of photos.</p>
+<h2>Service providers and support</h2>
+<p>Hosting and email providers process data to operate the site and deliver messages. We store support requests and feedback for review and follow-up. A dealership’s own website may handle information differently.</p>
+<h2>Your choices</h2>
+<p>To ask for access, correction or deletion, <a href="{{ url_for('wesell_support', area='privacy') }}">send a privacy request</a>. Include the email associated with your request or a listing reference. Never include your password.</p>
+{% else %}
+<p>WE-SELL Cars uses cookies and browser storage for different tasks. You can manage both in your browser’s site settings.</p>
+<h2>Session cookies</h2>
+<p>A session cookie helps the website recognize your browser as you move between pages. It supports sign-in and form security. Blocking cookies can prevent you from signing in or submitting a form.</p>
+<h2>Saved cars</h2>
+<p>Your browser keeps your saved list in local storage under <code>wesell_saved_cars</code>. It can remain after you close the browser. On a shared device, others using the same browser profile may see your list.</p>
+<h2>How to clear your data</h2>
+<p>Remove individual vehicles in <a href="{{ url_for('saved_cars') }}">Saved Cars</a>. To clear everything stored by this website in your browser, open site settings, find gowesell.com and clear its site data. This may sign you out and remove saved cars. It does not delete your account or messages you already sent.</p>
+{% endif %}
+<nav aria-label="WE-SELL Cars policies">
+{% for key,label in headings.items() if key != page %}<a href="{{ url_for('cars_site_policy', page=key) }}">{{ label }}</a>{% endfor %}
+<a href="{{ url_for('wesell_support') }}">Contact support</a>
+</nav>
+</article>
+{% endblock %}

@@ -1039,6 +1039,32 @@ img[data-wesell-header-logo="true"][src] {
     </div>
 
     <div class="ws-footer-grid">
+      {% if not is_travelers() %}
+      <section>
+        <h4>WE-SELL Cars</h4>
+        <a href="{{ url_for('wesell_about_us') }}">About Us</a>
+        {% for key, label in [('terms','Terms of Use'),('privacy','Privacy Policy'),('cookies','Cookie Policy')] %}
+        <a href="{{ url_for('cars_site_policy', page=key) }}"{% if request.endpoint == 'cars_site_policy' and page == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+        <a href="{{ url_for('wesell_support') }}">Support</a>
+        <a href="{{ url_for('wesell_feedback') }}">Feedback</a>
+      </section>
+      <section>
+        <h4>Discover</h4>
+        <a href="{{ url_for('wesell_market_dealerships', condition='used') }}">Used Cars</a>
+        <a href="{{ url_for('wesell_market_dealerships', condition='new') }}">New Cars</a>
+        <a href="{{ url_for('sell_car') }}">Sell Your Car</a>
+        <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
+        <a href="{{ url_for('how_it_works') }}">How It Works</a>
+      </section>
+      <section>
+        <h4>Dealerships</h4>
+        <a href="{{ url_for('dealer_register') }}">Become a Partner</a>
+        <a href="{{ url_for('dashboard') if me and me.role == 'dealer' else url_for('login') }}">Dealership Portal</a>
+        <a href="{{ url_for('wesell_support', area='advertise') }}">Advertise With Us</a>
+        <a href="{{ url_for('wesell_support', area='dealer') }}">Dealer Support</a>
+      </section>
+      {% else %}
 
       <section>
         <h4>WE-SELL</h4>
@@ -1227,6 +1253,7 @@ img[data-wesell-header-logo="true"][src] {
       </div>
 </section>
 
+      {% endif %}
       {% if not simple_public_header|default(false) %}
       <section>
         <h4>Your Account</h4>

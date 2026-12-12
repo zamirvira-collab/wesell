@@ -6302,6 +6302,13 @@ def how_it_works():
 
     return render_template("how.html")
 
+@app.get("/cars/<any(terms,privacy,cookies):page>")
+def cars_site_policy(page):
+    if is_travelers():
+        abort(404)
+    return render_template("cars_site_policy.html", page=page)
+
+
 @app.get("/privacy")
 def wesell_cars_privacy():
     return render_template("wesell_cars_privacy.html")

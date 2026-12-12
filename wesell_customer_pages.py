@@ -92,8 +92,11 @@ def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
                            for key, label in topics if key not in ("listing","seller"))
             accounts = {key: label for key, label in ACCOUNTS.items() if key != "dealership"}
         values = dict(name="", email="", topic="", message="", account_type="", business="", phone="")
-        if dealership_help and request.args.get("area") == "advertise":
+        if dealership_help and request.args.get("area") in ("advertise", "dealer"):
             values.update(account_type="dealership", topic="business")
+            title = "Advertise on WE-SELL Cars" if request.args.get("area") == "advertise" else "Dealer Support"
+        elif dealership_help and request.args.get("area") == "privacy":
+            values.update(topic="privacy")
         errors = []
         if request.method == "POST":
             values = {key: request.form.get(key, "").strip() for key in values}
