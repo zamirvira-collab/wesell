@@ -448,63 +448,6 @@
   
   {# WESELL_SELLER_SPLIT_V1 #}
 {% include '_ws_market_seller_hero.html' %}
-<section class="sc-hero" data-wm-seller-previous>
-    <div class="sc-container">
-      <h1>Your <span>Next Car</span> Starts Here.</h1>
-      <p class="sc-intro">
-        Buy it, Rent it, Sell it. WE-SELL connects you.
-      </p>
-    </div>
-  </section>
-
-  <style>
-@media (min-width: 901px) {
-    [data-ws-seller-tab-position], [data-ws-seller-form-position] { translate: 0 -20px; }
-}
-</style>
-<div class="sc-switch-bar" aria-label="Marketplace navigation" data-ws-seller-tab-position data-wm-seller-previous>
-
-    <a class="sc-switch" href="{{ url_for('home') }}#ws-rent">
-      <svg viewBox="0 0 64 48" aria-hidden="true">
-          <path d="M15 22L23 7H41L49 22" fill="#dbeaf5" stroke="#102b46" stroke-width="4"/>
-          <rect x="8" y="21" width="48" height="20" rx="8" fill="#ffc400" stroke="#102b46" stroke-width="3"/>
-          <rect x="12" y="35" width="8" height="11" rx="3" fill="#102b46"/>
-          <rect x="44" y="35" width="8" height="11" rx="3" fill="#102b46"/>
-          <rect x="13" y="26" width="10" height="6" rx="3" fill="white"/>
-          <rect x="41" y="26" width="10" height="6" rx="3" fill="white"/>
-        </svg>
-      <span>Rent a Car</span>
-    </a>
-
-    <a class="sc-switch" href="{{ url_for('home') }}#ws-buy">
-      <svg viewBox="0 0 64 48" aria-hidden="true">
-          <path d="M5 26L17 19L28 7H43L56 23L61 28V39H5Z"
-                fill="#24577b" stroke="#102b46" stroke-width="3"/>
-          <path d="M22 20L30 11H41L49 20Z" fill="#dbeaf5"/>
-          <circle cx="17" cy="37" r="8" fill="#102b46"/>
-          <circle cx="49" cy="37" r="8" fill="#102b46"/>
-          <circle cx="17" cy="37" r="4" fill="#dbeaf5"/>
-          <circle cx="49" cy="37" r="4" fill="#dbeaf5"/>
-          <rect x="53" y="25" width="7" height="5" fill="#ffc400"/>
-        </svg>
-      <span>Buy a Car</span>
-    </a>
-
-    <a class="sc-switch sc-switch-active"
-       href="{{ url_for('sell_car') }}"
-       aria-current="page">
-      <svg viewBox="0 0 64 48" aria-hidden="true">
-          <path d="M9 25L33 3H56V25L32 46Z"
-                fill="#ffc400" stroke="#102b46" stroke-width="3"/>
-          <circle cx="47" cy="12" r="4" fill="white" stroke="#102b46" stroke-width="2"/>
-          <text x="29" y="32" text-anchor="middle"
-                font-size="25" font-weight="900" fill="#102b46">$</text>
-        </svg>
-      <span>Sell Your Car</span>
-    </a>
-
-  </div>
-
   <section class="sc-form-section">
     <div class="sc-container">
       <div class="sc-form-card" data-ws-seller-form-position data-wm-seller-standalone data-wm-seller-panel>
@@ -514,13 +457,13 @@
         <h2>Tell Us About Your Car</h2>
 
         <p>
-          Enter your vehicle details to request offers
-          from participating buyers.
+          Send a private request to the WE-SELL Cars team. We’ll use your contact details to follow up.
         </p>
-
-        <!-- This form is a preview until the Flask submission route is added. -->
-        <form id="sell-car-form" onsubmit="return handleSellPreview(event)">
-
+        <form id="sell-car-form" method="post" action="{{ url_for('wesell_support') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="seller_request" value="1">
+          <input type="hidden" name="account_type" value="customer">
+          <input type="hidden" name="topic" value="seller">
           <div class="sc-form-grid">
 
             <div class="sc-field">
@@ -568,7 +511,7 @@
             <div class="sc-field sc-full">
               <label for="sc-vin">VIN (Optional)</label>
               <input id="sc-vin" name="vin"
-                     minlength="17" maxlength="17"
+                     pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" minlength="17" maxlength="17"
                      placeholder="17-character Vehicle Identification Number">
             </div>
 
@@ -586,19 +529,19 @@
             <div class="sc-field sc-full">
               <label for="sc-price">Your Asking Price (Optional)</label>
               <input id="sc-price" name="asking_price"
-                     type="number" min="0"
+                     type="number" max="99999999" min="0"
                      placeholder="e.g. 15000">
             </div>
 
             <div class="sc-field sc-full">
               <label for="sc-name">Full Name *</label>
-              <input id="sc-name" name="full_name"
+              <input id="sc-name" name="name"
                      autocomplete="name" maxlength="100" required>
             </div>
 
             <div class="sc-field">
               <label for="sc-email">Email *</label>
-              <input id="sc-email" name="email" type="email"
+              <input id="sc-email" name="email" type="email" maxlength="254"
                      autocomplete="email" required>
             </div>
 
@@ -618,13 +561,11 @@
           </div>
 
           <button class="sc-submit" type="submit">
-            Request My Offers →
+            Send seller request →
           </button>
 
           <p class="sc-note">
-            Submitting a request does not guarantee an offer or sale.
-            WE-SELL will help connect sellers with interested buyers
-            when the submission service becomes available.
+            This request goes to WE-SELL for review. It does not create a public listing or guarantee an offer.
           </p>
 
           <p id="sc-message" class="sc-note" role="status"
@@ -657,18 +598,17 @@
 
         <div class="sc-step">
           <span class="sc-number">2</span>
-          <h3>Compare Buyer Offers</h3>
+          <h3>Check your reference</h3>
           <p>
-            WE-SELL helps connect you with interested
-            participating buyers so you can review offers.
+            Keep the reference number on your confirmation page for follow-up.
           </p>
         </div>
 
         <div class="sc-step">
           <span class="sc-number">3</span>
-          <h3>Choose Your Best Offer</h3>
+          <h3>Review any offers</h3>
           <p>
-            Decide whether to accept an offer
+            If a buyer makes an offer, decide whether to accept it
             and arrange the next steps with the buyer.
           </p>
         </div>
@@ -679,46 +619,4 @@
 
 </div>
 
-<script>
-function handleSellPreview(event) {
-  event.preventDefault();
-  document.getElementById('sc-message').textContent =
-    'The Sell Your Car form is not accepting submissions yet. ' +
-    'Please check back when the WE-SELL submission service launches.';
-  return false;
-}
-</script>
-
-
-<style>
-.sc-intro {
-    font-size: 20px !important;
-}
-@media (min-width: 1000px) {
-    h1:has(+ .sc-intro) {
-        max-width: none !important;
-        width: max-content !important;
-        white-space: nowrap !important;
-        font-size: clamp(36px, 3.5vw, 58px) !important;
-    }
-}
-</style>
-
-<style>
-.sc-switch-bar {
-    position: relative;
-    top: -8px;
-    margin-bottom: -8px !important;
-}
-</style>
-
-<style>
-@media (min-width: 992px) {
-    .sc-hero h1,
-    .sc-hero .sc-intro {
-        position: relative;
-        left: -28px !important;
-    }
-}
-</style>
 {% endblock %}

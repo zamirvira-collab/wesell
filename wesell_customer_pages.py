@@ -3,6 +3,7 @@ import re
 from time import time
 from uuid import uuid4
 
+from wesell_sites import is_travelers
 from flask import abort, make_response, redirect, render_template_string, request, session, url_for
 
 
@@ -30,6 +31,7 @@ TOPICS = {
     "support": (
         ("account", "Account or sign-in"),
         ("rental", "Rental search or reservation"),
+        ("seller", "Sell my car"),
         ("listing", "Vehicle listing or inquiry"),
         ("business", "Dealership or rental company account"),
         ("safety", "Report a listing, safety, or fraud concern"),
@@ -74,24 +76,48 @@ def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
 
     def message_form(kind):
         # WESELL_DEALERSHIP_SUPPORT_VIEW
-        dealership_help = kind == "support" and request.args.get("area") == "dealership"
+        dealership_help = kind == "support" and not is_travelers()
         title = kind.title()
         if kind == "support":
-            title = "Dealership Support" if dealership_help else "Rentals Support"
-        contact_url = (url_for("wesell_support", area="dealership") if dealership_help
-                       else url_for(f"wesell_{kind}"))
+            title = "WE-SELL Cars Support" if dealership_help else "Rentals Support"
+        contact_url = url_for(f"wesell_{kind}")
         topics = TOPICS[kind]
         accounts = ACCOUNTS
         if dealership_help:
-            topics = tuple((key, "Dealership Portal or business account" if key == "business" else label)
+            topics = tuple((key, "Dealership advertising, inventory or billing" if key == "business" else label)
                            for key, label in topics if key != "rental")
             accounts = {key: label for key, label in ACCOUNTS.items() if key != "rental"}
+        elif kind == "support":
+            topics = tuple((key, "Rental company account" if key == "business" else label)
+                           for key, label in topics if key not in ("listing","seller"))
+            accounts = {key: label for key, label in ACCOUNTS.items() if key != "dealership"}
         values = dict(name="", email="", topic="", message="", account_type="", business="", phone="")
+        if dealership_help and request.args.get("area") == "advertise":
+            values.update(account_type="dealership", topic="business")
         errors = []
         if request.method == "POST":
             values = {key: request.form.get(key, "").strip() for key in values}
             if request.form.get("website"):
                 abort(400)
+            if request.form.get("seller_request") == "1":
+                if not dealership_help:
+                    abort(400)
+                fields = {"year": 4, "make": 50, "model": 50, "trim": 60, "mileage": 7,
+                          "zip_code": 5, "condition": 16, "asking_price": 8, "vin": 17, "notes": 2000}
+                car = {key: request.form.get(key, "").strip() for key in fields}
+                if (any(len(car[k]) > limit for k, limit in fields.items())
+                    or not all((values["name"], values["phone"], car["make"], car["model"]))
+                    or not re.fullmatch(r"[0-9]{4}", car["year"])
+                    or not 1990 <= int(car["year"]) <= 2027
+                    or not re.fullmatch(r"[0-9]{5}", car["zip_code"])
+                    or not re.fullmatch(r"[0-9]+", car["mileage"])
+                    or not re.fullmatch(r"[0-9]*", car["asking_price"])
+                    or car["condition"] not in ("good","fair","excellent","needs_repairs")
+                    or (car["vin"] and not re.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", car["vin"].upper()))):
+                    errors.append("Check the vehicle and contact details. You can correct the request below.")
+                values.update(topic="seller", account_type="customer", business="",
+                              message="Seller request\n" + "\n".join(
+                                  f"{k.replace('_', ' ').title()} — {v[:fields[k]]}" for k,v in car.items() if v))
             if values["topic"] not in dict(topics):
                 errors.append("Choose a topic.")
             if kind == "support":
@@ -196,6 +222,7 @@ PUBLIC_PAGE = """{% extends 'base.html' %}
 .ws-info label{display:grid;gap:5px;font-weight:650}.ws-info input:not([type=hidden]),.ws-info textarea,.ws-info select{font:inherit;box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #a9bdce;border-radius:7px;background:#fff;color:#102945}
 .ws-info textarea{min-height:145px;resize:vertical}.ws-info button{justify-self:start;background:#123b62;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:750;cursor:pointer}
 .ws-info .notice{background:#e8f4ee;padding:14px 17px;border-radius:8px;margin:18px 0}.ws-info .errors{background:#fff0ee;padding:14px 33px;border-radius:8px}
+{% if dealership_help %}body.ws-cars #ws-chat-launcher{display:none!important}{% endif %}
 .ws-info .support-form{grid-area:form}.ws-info .support-side{grid-area:side;background:#eaf5f2;border-left:4px solid #218478;padding:22px;border-radius:0 10px 10px 0}
 .ws-info .support-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);grid-template-areas:"form side";align-items:start;gap:22px;margin-top:24px}
 .ws-info .support-grid form{margin:0;background:white;box-shadow:0 8px 25px #1838510b}
@@ -207,19 +234,20 @@ PUBLIC_PAGE = """{% extends 'base.html' %}
 </style>
 <div class="ws-info"><h1>{{ 'About WE-SELL' if kind == 'about' else title }}</h1>
 {% if kind == 'about' %}
-<p class="intro">WE-SELL connects people looking to buy, sell, or rent a vehicle with independent sellers, dealerships, and rental companies.</p>
+<p class="intro">{{ 'Find a rental from a local company with WE-SELL Travelers.' if is_travelers() else 'WE-SELL Cars connects buyers with local dealerships and private sellers.' }}</p>
 <div class="cards">
-<section class="card"><h2>Find a rental</h2><p>Compare local rental options. Depending on the listing, send a reservation request through WE-SELL or continue to the rental company’s website.</p></section>
-<section class="card"><h2>Buy or sell a vehicle</h2><p>Explore vehicle listings, contact a seller, or list a vehicle of your own.</p></section>
-<section class="card"><h2>Reach more customers</h2><p>Dealerships can showcase inventory and handle buyer inquiries. Rental companies can list their fleet and receive customer referrals or reservation requests.</p></section>
+{% if is_travelers() %}<section class="card"><h2>Find a rental</h2><p>Compare local rental options. Depending on the listing, send a reservation request through WE-SELL or continue to the rental company’s website.</p></section>
+{% else %}<section class="card"><h2>Find a car</h2><p>Compare prices and mileage, then ask about availability.</p><a href="/dealerships">Search cars →</a></section>
+<section class="card"><h2>Sell your car</h2><p>Send your vehicle details privately to the Cars team.</p><a href="{{ url_for('sell_car') }}">Start a request →</a></section>{% endif %}
+<section class="card"><h2>Reach more customers</h2><p>{{ 'Rental companies can list their fleet and receive requests.' if is_travelers() else 'Dealerships can showcase inventory and manage buyer inquiries.' }}</p></section>
 </div>
-<p>Vehicle sales and rentals are handled by the seller or rental company named on the listing or confirmation.</p>
+<p>{{ 'Confirm booking details with the rental provider.' if is_travelers() else 'Complete the sale directly with the seller.' }}</p>
 <div class="actions"><a href="/">Explore WE-SELL</a><a href="{{ url_for('wesell_support') }}">Contact support</a><a href="{{ url_for('wesell_feedback') }}">Share feedback</a></div>
 {% else %}
 {% if kind == 'support' %}
 {% if dealership_help %}
-<p class="intro">Get help with dealership listings, buyer inquiries, appointments, or your Dealership Portal account.</p>
-<p>Email Dealership Support at <a href="mailto:dealerships@gowesell.com">dealerships@gowesell.com</a>.</p>
+<p class="intro">Ask about a car, a seller listing, a test drive, or your dealership account.</p>
+<p>Email the Cars team at <a href="mailto:dealerships@gowesell.com">dealerships@gowesell.com</a>.</p>
 {% else %}
 <p class="intro">Get help with your rental search, reservation request, or booking questions.</p>
 <p>Email Rentals Support at <a href="mailto:rentals@gowesell.com">rentals@gowesell.com</a>.</p>
@@ -227,7 +255,7 @@ PUBLIC_PAGE = """{% extends 'base.html' %}
 
 {% else %}
 <p class="intro">Tell us what worked, what was confusing, or what would make WE-SELL easier to use.</p>
-<p>If you need help with a specific account or booking, <a href="{{ url_for('wesell_support') }}">contact Support</a>.</p>
+<p>If you need help with a specific account or {{ 'booking' if is_travelers() else 'listing' }}, <a href="{{ url_for('wesell_support') }}">contact Support</a>.</p>
 {% endif %}
 {% if reference %}
 <section class="notice" role="status"><h2>{{ 'Support request received' if kind == 'support' else 'Feedback received' }}</h2>

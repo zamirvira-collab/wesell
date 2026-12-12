@@ -156,8 +156,17 @@ def register_chat(app):
                 return reply("Hotel booking is coming soon. You can search rental cars now using your pickup location and travel dates.")
             if topic == "budget" or re.search(r"\b(budget|estimate)\b", question, re.I):
                 return reply("Multiply the daily rate by the number of billed days. Add taxes, insurance, fuel, parking and any extra mileage. Confirm the total with the rental company before booking.")
+        def answer(key):
+            if not is_travelers():
+                if key == "partner":
+                    return "Open Dealership Partners in Business Solutions. For billing, advertising or DealerCenter, choose Dealership in the support form."
+                if key == "account":
+                    return "Use Sign In / Sign Up for your account. For dealership access, use the Dealership Portal under Business Solutions."
+                if key == "rental":
+                    return "For trip questions, visit https://travelers.gowesell.com/support."
+            return GUIDE[key][1]
         if topic in GUIDE:
-            return reply(GUIDE[topic][1], contact=topic in ("safety", "privacy"))
+            return reply(answer(topic), contact=topic in ("safety", "privacy"))
         if not question:
             return reply("Enter a question to continue.", "status", status=422)
 
@@ -192,5 +201,5 @@ def register_chat(app):
 
         for key, pattern in TOPIC_WORDS.items():
             if re.search(r"\b(?:" + pattern + r")\b", question, re.IGNORECASE):
-                return reply(GUIDE[key][1], contact=key in ("safety", "privacy"))
+                return reply(answer(key), contact=key in ("safety", "privacy"))
         return reply("Choose a help topic or send your question to the WE-SELL team using the support form.", contact=True)

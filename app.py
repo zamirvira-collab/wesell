@@ -1091,6 +1091,11 @@ def home():
 
 
     legacy_search = any(key in request.args for key in ("q", "make", "condition", "zip", "distance"))
+    if request.endpoint == "home" and legacy_search:
+        from wesell_dealership_search import SEARCH_PARAMETERS
+        return redirect(url_for("wesell_market_dealership_results", **{
+            k: request.args[k] for k in (*SEARCH_PARAMETERS, "page") if k in request.args
+        }))
     if request.endpoint == "home" and not legacy_search:
         from wesell_market_explore import featured_context
 
@@ -1320,19 +1325,8 @@ def home():
 
 
 
-    makes = db().execute("""
-
-        SELECT DISTINCT make
-
-        FROM vehicles
-
-        WHERE active=1
-
-        ORDER BY make
-
-    """).fetchall()
-
-
+    from wesell_dealership_search import landing_context
+    makes = landing_context(db())["makes"]
 
     if request.endpoint == "wesell_market_dealership_results":
         from wesell_market_public import dealership_context
@@ -1389,6 +1383,8 @@ def home():
 @app.get("/sell-your-car")
 
 def sell_car():
+    if is_travelers():
+        return redirect("https://www.gowesell.com/sell-your-car")
 
     return render_template("sell_car.html")
 
@@ -6294,6 +6290,8 @@ def issue_reward(lead_id):
 @app.get("/how-it-works")
 
 def how_it_works():
+    if is_travelers():
+        return render_template("how_travel.html")
 
     return render_template("how.html")
 

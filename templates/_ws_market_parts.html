@@ -7,8 +7,8 @@
 
 {% macro nav(active='') %}
 <nav class="wm-nav" aria-label="Marketplace">
-  <a href="{{ url_for('home') }}">Marketplace home</a>
-  <a href="https://travelers.gowesell.com/">WE-SELL Travelers ↗</a>
+  <a href="{{ url_for('home') }}">Cars home</a>
+
   <a href="{{ url_for('wesell_market_dealerships') }}"{% if active == 'buy' %} aria-current="page"{% endif %}>Buy a Car</a>
   <a href="{{ url_for('sell_car') }}"{% if active == 'sell' %} aria-current="page"{% endif %}>Sell Your Car</a>
 </nav>

@@ -851,9 +851,10 @@ img[data-wesell-header-logo="true"][src] {
   img[data-wesell-header-logo="true"][src] { height: 48px !important; }
 }
 </style>
+{% if not is_travelers() %}<link rel="stylesheet" href="{{ url_for('static',filename='wesell-market/cars.css') }}">{% endif %}
 </head>
 
-<body>
+<body class="{{ 'ws-travel' if is_travelers() else 'ws-cars' }}">
 
   <!-- WE-SELL HEADER -->
 
@@ -913,7 +914,10 @@ img[data-wesell-header-logo="true"][src] {
     <!-- MAIN NAVIGATION -->
 
     {% if not simple_public_header|default(false) %}
-    <nav aria-label="Main navigation">
+    {% if not is_travelers() %}
+    <button type="button" hidden class="cars-toggle" id="cars-menu-button" aria-controls="cars-menu" data-open="☰  Menu" data-close="Close ×">Menu</button>
+    {% endif %}
+    <nav aria-label="Main navigation"{% if not is_travelers() %} id="cars-menu"{% endif %}>
 
       
       
@@ -924,7 +928,7 @@ img[data-wesell-header-logo="true"][src] {
 <a href="{{ url_for('rental_portal.login') }}" class="ws-nav-item">Rental Partners</a>
 <a href="https://www.gowesell.com/" class="ws-nav-item">WE-SELL Cars ↗</a>
 {% else %}
-<a href="https://travelers.gowesell.com/" data-wm-home-rent class="ws-nav-item">Travelers ↗</a>
+<a href="{{ url_for('sell_car') }}" class="ws-nav-item">Sell Your Car</a>
 <!-- WESELL_FINAL_HEADER_V3 -->
 <a href="/ai-tools" class="ws-nav-item"><span>✦ AI Tools</span></a>
 <a href="{{ url_for('wesell_market_dealerships') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg> Find a Car</a>
@@ -1044,7 +1048,7 @@ img[data-wesell-header-logo="true"][src] {
 {# WESELL_HOMEPAGE_POLICY_LINK #}{# WESELL_SHARED_POLICY_LINK #}<!-- WESELL_GENERAL_POLICIES_FOOTER_V2 -->
 {% if wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.index') }}">{% if (wesell_footer_policy_preview|default(false)) %}Terms and Policies{% else %}Terms and Conditions{% endif %}</a>
 <!-- WESELL_POLICY_GROUPS -->
-{% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='rental-terms') }}">Rental Terms and Conditions</a>{% endif %}
+{% if is_travelers() and not wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='rental-terms') }}">Rental Terms and Conditions</a>{% endif %}
 {% if not ((wesell_footer_policy_preview|default(false))) %}<a href="{{ url_for('wesell_policy_preview.detail', slug='dealership-terms') }}">Dealership Terms and Conditions</a>{% endif %}
 {% endif %}
           {% if not wesell_footer_policy_preview|default(false) %}<a href="{{ url_for('wesell_cars_privacy') }}">WE-SELL CARS Privacy Policy</a>{% endif %}
@@ -1061,8 +1065,8 @@ img[data-wesell-header-logo="true"][src] {
         <a href="/#rental-search">Rental Cars</a><a href="/#hotels">Hotels · Coming soon</a>
         <a href="https://www.gowesell.com/">WE-SELL Cars</a>
         {% else %}
-        <a href="https://travelers.gowesell.com/">WE-SELL Travelers</a>
-        <a href="{{ url_for('home') }}#ws-buy">New &amp; Used Cars</a>
+        <a href="https://travelers.gowesell.com/" data-wm-home-rent>WE-SELL Travelers</a>
+        <a href="{{ url_for('wesell_market_dealerships') }}">New &amp; Used Cars</a>
         <a href="{{ url_for('sell_car') }}">Sell Your Car</a>
         <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
         {% endif %}
@@ -1391,5 +1395,6 @@ img[data-wesell-header-logo="true"][src] {
 {% if request.path == '/' %}
   {% include 'wesell/support_chat.html' %}
 {% endif %}
+{% if not is_travelers() %}<script defer src="{{ url_for('static',filename='wesell-market/cars.js') }}"></script>{% endif %}
 </body>
 </html>

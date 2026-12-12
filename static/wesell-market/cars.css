@@ -1,0 +1,76 @@
+.ws-cars header.nav {min-height:0!important;padding:10px 4%!important;flex-wrap:wrap;gap:12px}
+.ws-cars header.nav nav {flex-wrap:wrap;gap:clamp(12px,1.6vw,26px)!important}
+.ws-cars .wm-wrap {width:min(1240px,92%);padding:24px 0}
+.ws-cars .wm-shop-hero {grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:#eef4fa;border-radius:22px}
+.ws-cars .wm-shop-intro {padding:clamp(22px,3vw,44px)}
+.ws-cars .wm-shop-intro h1,.ws-cars .wm-hero h1,.ws-cars .wm-shop-results-heading h1 {font-size:clamp(32px,3.7vw,54px);letter-spacing:-.04em;line-height:1.08;overflow-wrap:anywhere}
+.ws-cars .wm-shop-intro p {margin:8px 0 22px;line-height:1.45}
+.ws-cars .wm-shop-modes a {border-radius:30px;padding:10px 19px;font-size:15px}
+.ws-cars .wm-shop-search {padding:0;margin:0;border:none;box-shadow:none;background:transparent}
+.ws-cars .wm-shop-search .wm-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ws-cars .wm-fields label {margin:0;line-height:1.45}
+.ws-cars .wm-fields :is(input:not([type=checkbox]),select) {margin:0;height:46px;border-radius:9px;font-size:16px;padding:0 12px;background-color:white;color:#112d46}
+.ws-cars .wm-shop-search button {grid-column:1/-1;width:100%;margin:4px 0 0;min-height:50px;border-radius:10px;background:#ffbf19;color:#081e35;font-size:17px}
+.ws-cars .wm-shop-search button:hover {background:#ffce50}
+.cars-scene {position:relative;overflow:hidden}
+.ws-cars .cars-scene img {position:absolute;inset:0;height:100%;width:100%;max-height:none;min-height:0;object-fit:cover;object-position:75% center}
+.cars-shortcuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.cars-shortcuts a {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px;border:1px solid #d7e1ea;border-radius:12px;text-decoration:none;font-weight:700}
+.cars-shortcuts span {color:#095993;font-size:21px}
+.cars-shortcuts a:hover {background:#edf6ff;border-color:#3780ba}
+.ws-cars .wm-shop-partner {background:transparent;border:0;text-align:center;font-size:15px;padding:10px;margin:0}
+.ws-cars .wm-shop-partner a {color:#06568a;margin-left:6px;text-underline-offset:4px}
+.ws-cars footer.ws-premium-footer {margin-top:18px;padding:22px 4% 18px!important}
+.ws-cars .ws-footer-inner {max-width:1240px}
+.ws-cars .ws-footer-top {padding:0 0 14px;margin:0 0 18px;align-items:center}
+.ws-cars .ws-footer-logo {width:102px!important;height:auto!important;margin:0!important}
+.ws-cars .ws-footer-top p {display:none}
+.ws-cars .ws-info {width:min(1080px,94%);box-sizing:border-box;padding:28px 12px;margin:auto}
+.ws-cars .ws-info h1 {font-size:clamp(30px,3.5vw,46px);letter-spacing:-.035em}
+.ws-cars .ws-info .support-side {border-color:#156092;background:#edf5fc;border-radius:12px;overflow-wrap:anywhere}
+.ws-cars .ws-info :is(form,.fields,label,input,textarea,select,.support-side) {min-width:0;max-width:100%;box-sizing:border-box}
+.ws-cars .ws-info form label {margin:0}
+.ws-cars .ws-info :is(input,textarea,select) {font-size:16px;margin:4px 0 0}
+.ws-cars :is(a,button,input,select,textarea):focus-visible {outline:3px solid #1175bc;outline-offset:3px}
+@media(max-width:1000px){
+.ws-cars header.nav {justify-content:center!important}
+.ws-cars header.nav nav {margin:0!important;justify-content:center!important}
+.ws-cars .wm-shop-hero {grid-template-columns:1.35fr 1fr}
+}
+@media(max-width:760px){
+.ws-cars .wm-shop-hero,.cars-shortcuts {grid-template-columns:1fr}
+.ws-cars .cars-scene {display:none}
+.ws-cars .wm-shop-intro {padding:20px 16px}
+.ws-cars .wm-shop-search .wm-fields {gap:12px 8px}
+.ws-cars .wm-wrap {padding:14px 0}
+.ws-cars .cars-shortcuts {gap:8px;margin:12px 0}
+.ws-cars .cars-shortcuts a {padding:10px 14px}
+.ws-cars .wm-shop-results-heading {flex-wrap:wrap}
+.ws-cars .ws-info .support-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "side"}
+.ws-cars .ws-info .support-form {padding:16px}
+.ws-cars .ws-info {padding:18px 3px 68px}
+.ws-cars header.nav nav > a {min-height:38px}
+}
+.ws-cars .cars-toggle {display:none}
+.ws-cars #ws-support-request ~ .support-side #ws-chat-open {background:#103958;color:white}
+.ws-cars .ws-info .support-grid:focus-within {scroll-margin-top:14px}
+.ws-cars .wm-shop-filter-pair>* {min-width:0}
+@media(max-width:940px){
+.ws-cars header.nav:has(#cars-menu-button) {flex-direction:row!important;justify-content:space-between!important;padding:6px 4%!important}
+.ws-cars header.nav:has(#cars-menu-button) .brand {margin:0!important}
+.ws-cars header.nav .brand img {height:52px!important;width:auto!important}
+.ws-cars .cars-toggle:not([hidden]) {display:inline-flex;align-items:center;justify-content:center;border:1px solid #ccdae6;background:white;color:#102c46;border-radius:10px;padding:10px 16px;font:700 15px system-ui;min-height:44px;cursor:pointer}
+.ws-cars header.nav #cars-menu {flex-basis:100%;flex-direction:column;align-items:stretch!important;gap:3px!important;padding-bottom:12px}
+.ws-cars header.nav #cars-menu > a {display:flex!important;justify-content:flex-start!important;min-height:44px}
+.ws-cars #cars-menu .ws-account-dropdown {position:static;width:100%}
+.ws-cars #cars-menu-button[aria-expanded=false]+#cars-menu {display:none!important}
+}
+@media(max-width:760px){
+.ws-cars #cars-filter-button {width:100%;margin:10px 0}
+.ws-cars #cars-filter-button[aria-expanded=false]+.wm-shop-sidebar {display:none}
+.ws-cars .wm-shop-results {gap:10px}
+.ws-cars .wm-shop-sort {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ws-cars .wm-shop-sort button {min-height:46px}
+.ws-cars .wm-shop-results-heading h1 {font-size:28px}
+.ws-cars .wm-shop-search .wm-button {padding:10px 5px}
+}

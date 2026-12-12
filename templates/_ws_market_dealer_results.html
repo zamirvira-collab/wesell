@@ -7,16 +7,17 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
 <div class="wm-market wm-wrap wm-shop">
-  {{ nav('buy') }}
+  <a href="{{ url_for('wesell_market_dealerships',condition=selected_condition) }}">← Start a new search</a>
   <header class="wm-shop-results-heading">
     <div>
       <h1>{{ 'New' if is_new else 'Used' }}{% if selected_make %} {{ selected_make }}{% endif %}{% if filters.model %} {{ filters.model }}{% endif %} Cars{% if selected_zip %} near {{ selected_zip }}{% endif %}</h1>
       <p>{{ result_count }} {{ 'vehicle' if result_count == 1 else 'vehicles' }} found{% if selected_zip and selected_distance != 'nationwide' %} within {{ selected_distance }} miles{% endif %}</p>
     </div>
-    <a href="{{ url_for('saved_cars') }}">Saved Cars</a>
+    <a href="{{ url_for('dealer_directory') }}">Find dealerships</a>
   </header>
   <div class="wm-shop-results">
-    <aside class="wm-shop-sidebar" aria-label="Search filters">
+    <button hidden class="cars-toggle" id="cars-filter-button" type="button" aria-controls="cars-filters" data-open="Show search filters +" data-close="Hide search filters −">Filters</button>
+    <aside id="cars-filters" class="wm-shop-sidebar" aria-label="Search filters">
       <div><h2>Filters</h2><a href="{{ url_for('wesell_market_dealership_results', condition=selected_condition) }}">Clear filters</a></div>
       <form id="wm-shop-filters" class="wm-fields" action="{{ url_for('wesell_market_dealership_results') }}" method="get">
         <label>Condition<select name="condition"><option value="used"{% if not is_new %} selected{% endif %}>Used / Pre-Owned</option><option value="new"{% if is_new %} selected{% endif %}>New</option></select></label>
@@ -40,7 +41,7 @@
             {% for name in body_styles %}<option{% if name|lower == filters.body_style %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </select></label>
         {% endif %}
-        {% if q %}<label>Keyword<input name="q" maxlength="100" value="{{ q }}"></label>{% endif %}
+        <label>Keyword<input name="q" maxlength="100" value="{{ q }}"></label>
         <button class="wm-button">Apply Filters</button>
       </form>
     </aside>
@@ -86,7 +87,7 @@
         </nav>
       {% endif %}
       {% if not is_new %}<p class="wm-shop-cert">For Certified Pre-Owned status, check with the listing dealership.</p>{% endif %}
-      <aside class="wm-shop-partner"><a href="/support">Advertise on WE-SELL <span aria-hidden="true">→</span></a></aside>
+      <aside class="wm-shop-partner"><a href="/support?area=advertise">Advertise on WE-SELL <span aria-hidden="true">→</span></a></aside>
     </section>
   </div>
 </div>

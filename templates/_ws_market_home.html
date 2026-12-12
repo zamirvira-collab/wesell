@@ -7,7 +7,7 @@
 {# WESELL_HOME_CHOICES_V1 #}
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <div class="wm-market wm-wrap wm-home">
-  {% call hero('Buy or sell a car.', 'Shop new and used cars from local dealerships or list your car for sale.', 'home', 'Blue SUV on a palm-lined San Diego street') %}{% endcall %}
+  {% call hero('Buy or sell a car.', 'Shop new and used cars from local dealerships or send a seller request.', 'home', 'Blue SUV on a palm-lined San Diego street') %}{% endcall %}
 
   {# WESELL_HOME_CARD_ORDER_V1 #}
   <nav class="wm-grid wm-intent" aria-label="Buy or sell a car">
@@ -22,9 +22,9 @@
     </section>
     <section class="wm-intent-card wm-intent-rent" aria-labelledby="sell-title">
       <h2 id="sell-title"><a href="{{ url_for('sell_car') }}">Sell Your Car →</a></h2>
-      <p>List your vehicle or manage your dealership inventory.</p>
+      <p>Send a private seller request or manage dealership inventory.</p>
       <div class="wm-intent-links">
-        <a href="{{ url_for('sell_car') }}">List a Car</a>
+        <a href="{{ url_for('sell_car') }}">Start a Request</a>
         <a href="{{ url_for('login') }}">Dealer Portal</a>
       </div>
     </section>
