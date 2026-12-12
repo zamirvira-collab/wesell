@@ -74,7 +74,19 @@
 </section>
 <section id="facebook" hidden class="box stack">
 <h2>Facebook Marketplace</h2>
-<p>Choose a vehicle or enter the details. Review the Facebook draft, then copy it and finish posting on Facebook.</p>
+<div id="marketWeek" class="stack" data-csrf="{{ csrf }}" data-url="{{ url_for('wesell_market_week') }}">
+  <div class="banner">
+    <small>WE-SELL INVENTORY</small>
+    <h3 style="font-size:24px">Weekly posting plan</h3>
+    <p>7:00 PM Pacific · Every day</p>
+    <div class="row"><button id="weekRefresh" class="primary">Refresh inventory</button><button id="weekAlarm">Add calendar reminder</button></div>
+  </div>
+  <p id="weekStatus" role="status"></p>
+  <div id="weekDays" class="row"></div>
+  <div id="weekList" class="stack"></div>
+  <p class="hint">Only your active vehicles are included. Pending and verified sales are excluded. New vehicles join the plan when it refreshes. Publish on Facebook yourself, then mark the task done. Review existing ads instead of creating duplicates. WE-SELL cannot see your Facebook listing status.</p>
+</div>
+<h3>Other listing options</h3>
 <div class="row"><button class="primary" data-go="browse">Select a public listing</button><button data-go="market">Enter vehicle details</button></div>
 {% set create='https://www.facebook.com/marketplace/create/vehicle' %}
 <div class="row"><a class="button" href="{{ create }}" target="_blank" rel="noopener noreferrer">Create a vehicle listing ↗</a><a class="button" href="https://www.facebook.com/marketplace/" target="_blank" rel="noopener noreferrer">Open Marketplace ↗</a></div>
@@ -130,3 +142,5 @@
 <p class="hint">Review all drafts. Nothing is posted or sent automatically. Copy your work before leaving this page. Phone reminders and conversations stay on their original device.</p>
 </div>
 <script src="{{ url_for('static', filename='dealer-studio-v2.js') }}" defer></script>
+
+<script src="{{ url_for('static', filename='market-week.js') }}" defer></script>

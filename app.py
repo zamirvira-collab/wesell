@@ -4573,6 +4573,9 @@ def wesell_edit_listing(vid):
     return response
 
 
+from wesell_market_week import register as register_market_week
+register_market_week(app, db, login_required)
+
 @app.get("/dealer")
 
 @login_required("dealer")
