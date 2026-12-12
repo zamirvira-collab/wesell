@@ -30,7 +30,7 @@ def number(row, key):
     return int(value)
 
 
-def read_export(source, account, condition, encoding):
+def read_export(source, account, condition, encoding, strict_account=False):
     delimiter, photo_separator = DELIMITERS[source.suffix.lower()]
     vehicles, source_rows = [], []
     with source.open(encoding=encoding, newline="") as stream:
@@ -53,6 +53,8 @@ def read_export(source, account, condition, encoding):
             if not row["AccountID"]:
                 raise ValueError(f"Export row ending at line {line}: AccountID is blank.")
             if row["AccountID"] != account:
+                if strict_account:
+                    raise ValueError("Unexpected AccountID in dealership file.")
                 continue
             if len(vehicles) == MAX_ROWS:
                 raise ValueError(f"WE-SELL supports at most {MAX_ROWS} vehicles per export.")
@@ -74,6 +76,15 @@ def read_export(source, account, condition, encoding):
                 }
             except ValueError as error:
                 raise ValueError(f"Export row ending at line {line}: {error}") from None
+            if strict_account:
+                if not vehicle["price"]:
+                    raise ValueError("Zero price requires review.")
+                vehicle["photo_urls"] = list(dict.fromkeys(url.strip() for url in row.get("PhotoURLs","").split(photo_separator) if url.strip()))
+                vehicle["image_url"] = next(iter(vehicle["photo_urls"]), "")
+                kind = (row.get("NewUsed") or row.get("Condition") or condition).strip().lower()
+                vehicle["condition"] = {"n":"new","u":"used"}.get(kind,kind)
+                state = (row.get("Status") or row.get("InventoryStatus") or "active").strip().lower()
+                vehicle["status"] = {"in inventory":"active","available":"active"}.get(state,state)
             vehicles.append(vehicle)
             source_rows.append(line)
     return vehicles, source_rows

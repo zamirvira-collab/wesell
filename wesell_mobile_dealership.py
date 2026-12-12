@@ -9,7 +9,7 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
     api = Blueprint("wesell_mobile_dealership", __name__, url_prefix="/api/v1/dealership")
     active = " FROM vehicles v JOIN dealers d ON d.id=v.dealer_id WHERE v.active=1 AND d.approved=1"
     columns = """SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
-        v.condition, v.image_url, v.description, d.name AS dealer_name, d.city"""
+        v.condition, v.image_url, v.dc_photos, v.description, d.name AS dealer_name, d.city"""
     ordering = {
         "recent": "v.created_at DESC, v.id DESC",
         "price_low": "v.price ASC, v.id DESC",
@@ -28,6 +28,7 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
             "price": row["price"],
             "mileage": row["mileage"],
             "condition": row["condition"],
+            "photo_urls": row["dc_photos"] or ([row["image_url"]] if row["image_url"] else []),
             "image_url": row["image_url"] or None,
             "description": row["description"] or "",
             "dealer_name": row["dealer_name"],

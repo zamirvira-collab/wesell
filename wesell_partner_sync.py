@@ -28,6 +28,9 @@ SCHEMA = """
         last_success TIMESTAMPTZ,
         last_error TEXT
     );
+    ALTER TABLE wesell_dealer_feed_connections ADD COLUMN IF NOT EXISTS dc_account TEXT;
+    CREATE UNIQUE INDEX IF NOT EXISTS wesell_dc_account_unique ON wesell_dealer_feed_connections(dc_account);
+    ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS dc_photos TEXT[] DEFAULT ARRAY[]::TEXT[];
     CREATE TABLE IF NOT EXISTS wesell_dealer_feed_items (
         dealer_id INTEGER NOT NULL REFERENCES wesell_dealer_feed_connections(dealer_id) ON DELETE CASCADE,
         external_id TEXT NOT NULL,
@@ -55,6 +58,7 @@ class Vehicle:
     vin: str
     active: int
     fields: tuple
+    photos: tuple = ()
 
 
 def text_field(item, key, maximum, required=False):
@@ -80,7 +84,12 @@ def normalize_snapshot(payload):
     revision = integer_field(payload, "revision", 1, MAX_REVISION)
     if payload.get("mode") != "full":
         raise InvalidFeed("Set mode to full for a complete dealership inventory export.")
+    account = payload.get("dealercenter_account")
+    if "dealercenter_account" in payload and (not isinstance(account, str) or not re.fullmatch(r"[0-9]{1,30}", account)):
+        raise InvalidFeed("Invalid DealerCenter account.")
     raw = payload["vehicles"]
+    if account and not raw:
+        raise InvalidFeed("Empty DealerCenter exports are blocked.")
     if len(raw) > MAX_ROWS:
         raise InvalidFeed(f"At most {MAX_ROWS} vehicles are supported per export.")
     if not raw and payload.get("confirm_empty") is not True:
@@ -103,15 +112,21 @@ def normalize_snapshot(payload):
             if status not in {"active", "sold", "inactive"}:
                 raise InvalidFeed("Status must be active, sold or inactive.")
             image = text_field(item, "image_url", 2000)
-            if image:
+            photos = item.get("photo_urls", [image] if image else [])
+            if (not isinstance(photos, list) or len(photos)>80 or
+                    (photos[0] if photos else "") != image):
+                raise InvalidFeed("Invalid photo list or primary photo.")
+            for link in photos:
+                if not isinstance(link,str) or len(link)>2000 or any(ch.isspace() for ch in link) or re.search(r"""[\x00-\x20'"()<>\\]""",link):
+                    raise InvalidFeed("Invalid photo URL. Encode special characters.")
                 try:
-                    parsed = urlsplit(image)
-                    valid = (parsed.scheme == "https" and parsed.hostname and parsed.username is None
-                             and parsed.password is None and not any(ch.isspace() for ch in image))
+                    parsed = urlsplit(link)
+                    valid = parsed.scheme == "https" and parsed.hostname and parsed.username is None
+                    _ = parsed.port
                 except ValueError:
                     valid = False
                 if not valid:
-                    raise InvalidFeed("Image URL must use HTTPS without credentials.")
+                    raise InvalidFeed("Photo URL must use HTTPS without credentials.")
             condition = text_field(item, "condition", 4).lower() or "used"
             if condition not in {"new", "used"}:
                 raise InvalidFeed("Condition must be new or used.")
@@ -130,13 +145,15 @@ def normalize_snapshot(payload):
                 zip_code,
                 condition,
             )
-            vehicles.append(Vehicle(external, vin, int(status == "active"), fields))
+            vehicles.append(Vehicle(external, vin, int(status == "active"), fields, tuple(photos)))
         except InvalidFeed as error:
             raise InvalidFeed(f"Vehicle {position}: {error}") from error
 
     canonical = sorted((item.external_id, item.vin, item.active, item.fields) for item in vehicles)
+    if account:
+        canonical = [account, canonical, sorted((v.external_id,v.photos) for v in vehicles)]
     digest = sha256(json.dumps(canonical, ensure_ascii=True, separators=(",", ":")).encode()).hexdigest()
-    return revision, digest, vehicles
+    return revision, digest, vehicles, account
 
 
 def init_schema(connect):
@@ -164,7 +181,7 @@ def authenticate(conn, feed_id, token_hash):
     if not dealer or dealer["approved"] != 1:
         raise UnauthorizedFeed()
     row = conn.execute("""
-        SELECT dealer_id, token_hash, last_revision, last_digest, last_count
+        SELECT dealer_id, dc_account, token_hash, last_revision, last_digest, last_count
         FROM wesell_dealer_feed_connections WHERE dealer_id=? FOR UPDATE
     """, (dealer["id"],)).fetchone()
     if not row or not row["token_hash"] or not hmac.compare_digest(row["token_hash"], token_hash):
@@ -173,9 +190,11 @@ def authenticate(conn, feed_id, token_hash):
 
 
 def sync_dealership(conn, feed_id, token_hash, snapshot):
-    revision, digest, vehicles = snapshot
+    revision, digest, vehicles, account = snapshot
     connection = authenticate(conn, feed_id, token_hash)
     dealer_id = connection["dealer_id"]
+    if connection["dc_account"] != account:
+        raise FeedConflict("DealerCenter account does not match the owner mapping.")
     previous = connection["last_revision"]
     if revision == previous and hmac.compare_digest(connection["last_digest"] or "", digest):
         return dict(ok=True, revision=revision, imported=connection["last_count"], replayed=True)
@@ -183,11 +202,16 @@ def sync_dealership(conn, feed_id, token_hash, snapshot):
         raise FeedConflict("Revision is older than the last accepted export or its contents differ.")
 
     listings = conn.execute("""
-        SELECT v.id, v.vin, f.external_id FROM vehicles v
+        SELECT v.id, v.vin, v.active, f.external_id FROM vehicles v
         LEFT JOIN wesell_dealer_feed_items f ON f.vehicle_id=v.id
         WHERE v.dealer_id=?
     """, (dealer_id,)).fetchall()
     by_external = {row["external_id"]: row for row in listings if row["external_id"] is not None}
+    if account:
+        old = {k for k,v in by_external.items() if v["active"]}
+        current = {v.external_id for v in vehicles if v.active}
+        if not current or len(old-current)*5 > len(old):
+            raise FeedConflict("More than 20% would disappear or no active stock remains. Review the full export.")
     by_vin = {}
     for row in listings:
         by_vin.setdefault((row["vin"] or "").strip().upper(), []).append(row["id"])
@@ -214,6 +238,10 @@ def sync_dealership(conn, feed_id, token_hash, snapshot):
                 INSERT INTO wesell_dealer_feed_items (dealer_id,external_id,vehicle_id)
                 VALUES(?,?,?)
             """, (dealer_id, vehicle.external_id, created["id"]))
+        if account:
+            vehicle_id = existing["id"] if existing else created["id"]
+            conn.execute("UPDATE vehicles SET dc_photos=?::text[] WHERE dealer_id=? AND id=?",
+                         (list(vehicle.photos),dealer_id,vehicle_id))
     hidden = conn.execute("""
         UPDATE vehicles SET active=0
         WHERE dealer_id=? AND active=1 AND id IN (
@@ -259,6 +287,7 @@ def private_response(html):
 
 
 def register_routes(portal, db, owner_required, csrf, verify_csrf):
+    @portal.post("/inventory-sync/dealercenter/<feed_id>")
     @portal.post("/inventory-sync/dealership/<feed_id>")
     def receive_dealer_inventory(feed_id):
         authorization = request.headers.get("Authorization", "").split(None, 1)
@@ -268,7 +297,10 @@ def register_routes(portal, db, owner_required, csrf, verify_csrf):
         conn = db()
         token_hash = sha256(authorization[1].encode()).hexdigest()
         try:
-            result = sync_dealership(conn, feed_id, token_hash, read_snapshot())
+            snapshot = read_snapshot()
+            if ("/dealercenter/" in request.path) != bool(snapshot[3]):
+                raise InvalidFeed("Use the correct endpoint for this feed type.")
+            result = sync_dealership(conn, feed_id, token_hash, snapshot)
             conn.commit()
         except UnauthorizedFeed:
             conn.rollback()
@@ -292,13 +324,28 @@ def register_routes(portal, db, owner_required, csrf, verify_csrf):
             verify_csrf()
             feed_id = request.form.get("feed_id", "")
             action = request.form.get("action")
-            if not FEED.fullmatch(feed_id) or action not in {"rotate", "revoke"}:
+            if not FEED.fullmatch(feed_id) or action not in {"rotate", "revoke", "bind"}:
                 abort(400)
             dealer = conn.execute("""
                 SELECT id,approved FROM dealers WHERE wesell_inventory_feed_id=? FOR UPDATE
             """, (feed_id,)).fetchone()
             if not dealer or (action == "rotate" and dealer["approved"] != 1):
                 abort(404)
+            if action == "bind":
+                account = request.form.get("account","").strip()
+                if not dealer["approved"] or not re.fullmatch(r"[0-9]{1,30}", account):
+                    abort(400)
+                conn.execute("SELECT pg_advisory_xact_lock(1745143292)")
+                if conn.execute("SELECT 1 FROM wesell_dealer_feed_connections WHERE dc_account=? OR (dealer_id=? AND (dc_account IS NOT NULL OR last_revision>0))", (account,dealer["id"])).fetchone():
+                    conn.rollback()
+                    return "Account already linked or existing sync needs review.",409
+                conn.execute("""INSERT INTO wesell_dealer_feed_connections(dealer_id,dc_account)
+                    VALUES(?,?) ON CONFLICT(dealer_id) DO UPDATE SET dc_account=excluded.dc_account""",
+                    (dealer["id"],account))
+                conn.commit()
+                return redirect(url_for("owner_portal.dealership_inventory_sync"))
+            linked = conn.execute("SELECT dc_account FROM wesell_dealer_feed_connections WHERE dealer_id=?", (dealer["id"],)).fetchone()
+            is_dc = bool(linked and linked["dc_account"])
             secret = secrets.token_hex(32) if action == "rotate" else None
             token_hash = sha256(secret.encode()).hexdigest() if secret else None
             conn.execute("""
@@ -307,14 +354,14 @@ def register_routes(portal, db, owner_required, csrf, verify_csrf):
             """, (dealer["id"], token_hash))
             conn.commit()
         dealers = conn.execute("""
-            SELECT d.name,d.approved,d.wesell_inventory_feed_id AS feed,c.last_revision,c.last_count,
+            SELECT d.name,d.approved,d.wesell_inventory_feed_id AS feed,c.dc_account,c.last_revision,c.last_count,
                    c.last_success,c.last_error,c.token_hash IS NOT NULL AS has_token
             FROM dealers d LEFT JOIN wesell_dealer_feed_connections c ON c.dealer_id=d.id
             ORDER BY d.name,d.id
         """).fetchall()
         return private_response(render_template_string(
             STATUS_PAGE, title="Dealership Sync", workspace="dealerships",
-            dealers=dealers, secret=secret, feed_id=feed_id, csrf=csrf(),
+            is_dc=is_dc if secret else False, dealers=dealers, secret=secret, feed_id=feed_id, csrf=csrf(),
             rotated=request.method == "POST",
         ))
 
@@ -351,12 +398,17 @@ button[value="revoke"]{background:#f4e7e7;color:#73242a}.token{border-color:#d5a
 <section class="token"><h2>Dealership connection token</h2>
 <p>Copy this token into your connector’s secure configuration. It is shown once.</p>
 <p><code>{{ secret }}</code></p>
-<p>Endpoint <code>{{ url_for('owner_portal.receive_dealer_inventory', feed_id=feed_id) }}</code></p>
+<p>Endpoint <code>{{ '/we-sell-admin/inventory-sync/dealercenter/' ~ feed_id if is_dc else url_for('owner_portal.receive_dealer_inventory', feed_id=feed_id) }}</code></p>
 </section>
 {% elif rotated %}<p role="status">Dealership connection token revoked.</p>{% endif %}
 
 <section><h2>Dealerships</h2><table><thead><tr><th>Dealership</th><th>Feed ID</th><th>Connection</th><th>Latest accepted export</th><th>Token</th></tr></thead>
-<tbody>{% for d in dealers %}<tr><td>{{ d.name }}</td><td><code>{{ d.feed }}</code></td>
+<tbody>{% for d in dealers %}<tr><td>{{ d.name }}</td><td><code>{{ d.feed }}</code>
+{% if d.dc_account %}<small>DealerCenter · {{ d.dc_account }}</small>
+{% elif d.approved and not d.last_revision %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="feed_id" value="{{ d.feed }}">
+<input name="account" aria-label="DealerCenter account for {{ d.name }}" required pattern="[0-9]{1,30}" placeholder="DealerCenter Account ID">
+<button name="action" value="bind">Link DealerCenter</button></form>{% endif %}</td>
 <td>{{ state(d) }}{% if d.last_error %}<small>{{ d.last_error }}</small>{% endif %}</td>
 <td>{% if d.last_success %}{{ d.last_success }}<small>{{ d.last_count }} rows · Revision {{ d.last_revision }}</small>{% else %}—{% endif %}</td>
 <td>{% if d.approved or d.has_token %}<form method="post">
