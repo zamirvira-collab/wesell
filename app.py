@@ -1076,6 +1076,11 @@ def wesell_used_car_guide():
     return render_template("_ws_market_used_car_guide.html")
 
 
+@app.get("/ai-tools")
+def wesell_ai_tools():
+    return render_template("wesell/ai_tools.html")
+
+
 @app.get("/")
 
 def home():

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}AI Tools{% endblock %}
+{% block content %}
+<style>
+#wsGuide{max-width:1100px;margin:auto;padding:24px 16px 60px;color:#132c44;font:16px/1.5 system-ui}
+#wsGuide *{box-sizing:border-box;min-width:0}
+#wsGuide [hidden]{display:none!important}
+#wsGuide :is(h1,h2,h3,p){margin:0;letter-spacing:normal;color:inherit}
+#wsGuide h1{font-size:clamp(28px,4vw,42px);line-height:1.12}
+#wsGuide .intro{background:linear-gradient(110deg,#10263d,#12536a);color:white;padding:clamp(20px,4vw,40px);border-radius:20px}
+#wsGuide .intro small{color:#ffda71;font-weight:800;letter-spacing:2px}
+#wsGuide .stack{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+#wsGuide .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+#wsGuide .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#wsGuide .box{border:1px solid #d7e2eb;border-radius:16px;background:white;padding:clamp(14px,2.5vw,24px)}
+#wsGuide label{display:grid;gap:5px;font-weight:600;font-size:14px}
+#wsGuide :is(button,input,textarea,select,.action){border:1px solid #afc2d1;border-radius:10px;font:inherit;min-height:44px;padding:10px 12px;background:white;color:#102942;width:100%}
+#wsGuide :is(button,.action){cursor:pointer;font-weight:650;width:auto;white-space:normal;text-decoration:none}
+#wsGuide button:hover{border-color:#11668b}
+#wsGuide :is(.gold,[aria-pressed=true]){background:#ffd557;border-color:#e4b739}
+#wsGuide .note{font-size:14px;color:#49647a}
+#wsGuide .result{background:#edf6fb;border-radius:12px;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+#wsGuide .result:empty{display:none}
+#wsGuide :focus-visible{outline:3px solid #d39716;outline-offset:2px}
+#wsGuide button:disabled{opacity:.6}
+</style>
+<div id="wsGuide" class="stack">
+<a id="guideBack" href="/">← Back to inventory</a>
+<div class="intro stack"><small>WE-SELL &nbsp; / &nbsp; AI TOOLS</small>
+<h1 id="guideTitle">Find your next car</h1><p>Compare asking prices, check costs and prepare for a conversation.</p>
+<div class="line"><button data-area="find">Find cars</button><button data-area="compare">Price &amp; compare</button><button data-area="cost">Cost planner</button><button data-area="vin">VIN details</button><button data-area="write">AI assistant</button></div></div>
+<div class="box stack">
+<div class="line"><strong id="selected">No vehicle selected</strong><button id="manualToggle">Enter a car</button><button id="clearCars">Clear cars</button></div>
+<form id="manualCar" class="stack" hidden>
+<div class="grid">
+{% for name,label in [('year','Year'),('make','Make'),('model','Model'),('trim','Trim (optional)'),('mileage','Miles'),('price','Asking price ($)')] %}
+<label>{{ label }}<input name="{{ name }}" {% if name!='trim' %}required{% endif %} {% if name in ('price','year','mileage') %}type="number" min="{{ 1886 if name=='year' else 1 if name=='price' else 0 }}" max="{{ 2100 if name=='year' else 999999999 }}"{% else %}maxlength="70"{% endif %}></label>
+{% endfor %}
+<label>Condition<select name="condition"><option value="used">Used</option><option value="new">New</option></select></label>
+</div><button class="gold">Add to comparison</button></form>
+<p id="carStatus" role="status" class="note"></p>
+</div>
+<section id="find" class="box stack"><h2>Car finder</h2>
+<form id="findCars" class="stack"><div class="grid">
+<label>Make<input name="make" maxlength="90" placeholder="Toyota"></label><label>Model<input name="model" maxlength="90" placeholder="RAV4"></label>
+<label>Budget ($)<input name="budget" type="number" min="1" max="999999999"></label>
+<label>ZIP code<input name="zip" inputmode="numeric" pattern="[0-9]{5}"></label>
+<label>Condition<select name="condition"><option value="used">Used</option><option value="new">New</option></select></label>
+<label>Priority<select name="sort"><option value="price_low">Lowest price</option><option value="mileage">Lowest mileage</option><option value="year">Newest model year</option><option value="recent">Recently listed</option></select></label>
+</div><button class="gold">Search WE-SELL inventory</button></form>
+<p id="searchStatus" role="status"></p><div id="matches" class="grid"></div><button id="loadMore" hidden>Load more</button></section>
+<section id="compare" class="stack" hidden><h2>Compare up to three cars</h2>
+<p>Check asking prices against up to five pages of WE-SELL listings with the same make, model and condition, within one year and 25,000 miles. Trim, condition and location can affect the price.</p>
+<div id="columns" class="grid"></div><div class="line"><button data-area="find">Find another car</button><button id="explain">Explain differences with AI</button></div></section>
+<section id="cost" class="box stack" hidden><h2>Cost planner</h2>
+<p class="note">Enter your own figures. This is a fixed-rate estimate with monthly payments. Confirm the actual terms and taxes with the dealer.</p>
+<form id="estimate" class="stack"><div class="grid">
+{% for name,label in [('amount','Price ($)'),('extras','Taxes and fees ($)'),('deposit','Down payment ($)'),('apr','Annual rate (%)'),('months','Term (months)'),('operating','Monthly insurance, fuel and upkeep ($)')] %}
+<label>{{ label }}<input name="{{ name }}" type="number" required min="{{ 1 if name in ('months','amount') else 0 }}" step="{{ 1 if name=='months' else '0.01' }}" max="{{ 120 if name=='months' else 100 if name=='apr' else 999999999 }}"></label>
+{% endfor %}
+</div><button class="gold">Calculate monthly cost</button></form><p class="result" id="costOutput" role="status"></p></section>
+<section id="vin" class="box stack" hidden><h2>VIN assistant</h2><p>Decode factory specifications through NHTSA. A VIN decode does not establish accident history, title status or current condition.</p>
+<form class="stack" id="vinForm"><label>17-character VIN<input id="vinText" required maxlength="17" pattern="[a-hj-npr-zA-HJ-NPR-Z0-9]{17}" autocapitalize="characters"></label>
+<button class="gold">Send VIN to NHTSA &amp; decode</button></form><p role="status" id="vinResult" class="result"></p>
+<div class="line"><a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noreferrer">Official VIN decoder ↗</a><a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noreferrer">Check recalls ↗</a></div></section>
+<section id="write" class="box stack" hidden><h2>Ask WE-SELL</h2>
+<div class="grid"><label>What do you need?<select id="goalAI">
+<option>Questions for the dealer</option><option>Negotiate an offer</option><option>Compare my cars</option><option>Test-drive checklist</option><option>Write a vehicle ad</option><option>Review a listing</option><option>Respond to a buyer</option><option>Follow up after a visit</option><option>Ask a car question</option>
+</select></label><label>Language<select id="langAI"><option>English</option><option>Spanish</option></select></label></div>
+<label>Question, verified features or listing text<textarea id="aiNotes" rows="5" maxlength="1600" placeholder="Leave out personal data, VINs and financial account information."></textarea></label>
+<p class="note">Includes the selected cars. Local AI may need a browser download. Templates work without AI. Check facts before sharing.</p>
+<div class="line"><button class="gold" id="askLocal">Generate with AI</button><button id="useGuide">Use standard guide</button></div>
+<p id="aiStatus" role="status"></p><label>Editable result<textarea id="aiOutput" rows="8"></textarea></label>
+<div class="line"><button id="copyGuide">Copy</button><button id="clearGuide">Clear draft</button></div></section>
+<p class="note">This workspace keeps your selections only while the page is open. Nothing is sent to buyers or published automatically.</p>
+</div>
+<script src="{{ url_for('static',filename='wesell-guide.js') }}" defer></script>
+{% endblock %}

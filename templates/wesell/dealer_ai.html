@@ -47,6 +47,8 @@
     <button class="tile" data-go="{{ key }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="{{ path }}"/></svg><b>{{ name }}</b><span>{{ detail }}</span></button>
   {% endfor %}
   </div>
+  <h2>Pricing &amp; customer tools</h2>
+  <div class="row"><a class="button primary" href="/ai-tools?mode=dealer">✦ Deal analysis</a><a class="button" href="/ai-tools?mode=dealer#write">Review a listing</a><a class="button" href="/ai-tools?mode=dealer#vin">VIN details</a></div>
   <h2>Signed-in portal</h2>
   <div class="row">{% for key,title in [('inventory','My Inventory'),('leads','My Leads'),('reports','Reports')] %}<a class="button" href="{{ url_for('dealer_dashboard',view=key) }}">{{ title }}</a>{% endfor %}</div>
 </section>
