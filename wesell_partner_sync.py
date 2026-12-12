@@ -426,3 +426,23 @@ button[value="revoke"]{background:#f4e7e7;color:#73242a}.token{border-color:#d5a
 </main></body></html>"""
 
 # WESELL_SPLIT_INVENTORY_SYNC_V1
+
+
+def dealer_sync_summary(conn, dealer_id):
+    """Only expose operational facts to this dealer, never tokens or payload errors."""
+    return conn.execute("""
+        SELECT c.dc_account IS NOT NULL AS linked,
+               c.token_hash IS NOT NULL AS configured,
+               c.last_error IS NOT NULL AS failed,
+               c.last_count,
+               to_char(c.last_success AT TIME ZONE 'America/Los_Angeles',
+                       'Mon DD, YYYY HH24:MI') AS imported,
+               c.last_success < CURRENT_TIMESTAMP - INTERVAL '48 hours' AS overdue,
+               count(v.id) AS active_count,
+               count(v.id) FILTER (WHERE nullif(trim(v.image_url),'') IS NULL) AS missing_photos
+        FROM wesell_dealer_feed_connections c
+        LEFT JOIN wesell_dealer_feed_items f ON f.dealer_id=c.dealer_id
+        LEFT JOIN vehicles v ON v.id=f.vehicle_id AND v.dealer_id=c.dealer_id AND v.active=1
+        WHERE c.dealer_id=?
+        GROUP BY c.dealer_id
+    """, (dealer_id,)).fetchone()

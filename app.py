@@ -4016,6 +4016,29 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <div><h1 id="inventory-title">Inventory</h1><p>{{ stock.active }} active · {{ stock.total }} total</p></div>
             <a class="button primary" href="{{ url_for('add_vehicle') }}">Add vehicle</a>
           </div>
+          {% set fs = feed_status %}
+          <section class="panel" style="margin-bottom:16px" aria-labelledby="feed-title">
+            <h2 id="feed-title">{{ 'Inventory feed' if fs and not fs.linked else 'DealerCenter' }}</h2>
+            <strong>{% if not fs %}No feed linked
+              {% elif not fs.configured %}Connection setup required
+              {% elif fs.failed %}Import needs review
+              {% elif not fs.imported %}Waiting for first import
+              {% elif fs.overdue %}No successful import in 48 hours
+              {% else %}Last import successful{% endif %}</strong>
+            {% if fs and fs.imported %}
+              <p>Last success · {{ fs.imported }} Pacific · {{ fs.last_count }} rows received</p>
+              <p>{{ fs.active_count }} active feed listings · {{ fs.missing_photos }} without a primary photo link</p>
+            {% endif %}
+            {% if not fs or fs.linked %}
+            <details class="vehicle-activity">
+              <summary>DealerCenter setup and troubleshooting</summary>
+              <p>Confirm your account ID with WE-SELL. In DealerCenter, open Settings → Inventory → Export → WE-SELL.
+              Choose All Vehicles and In Inventory. Check the last published date and confirm price settings with your dealership.</p>
+              <p>Ask DealerCenter to deliver the full export to /incoming/. If the import is missing, send your dealership name
+              and last export time to <a href="mailto:dealerships@gowesell.com">dealerships@gowesell.com</a>. Keep passwords and tokens private.</p>
+            </details>
+            {% endif %}
+          </section>
           <form class="filters" method="get" action="{{ url_for('dealer_dashboard') }}">
             <input type="hidden" name="view" value="inventory">
             <input class="search-field" type="search" name="q" value="{{ search }}" maxlength="80" placeholder="Vehicle or VIN" aria-label="Search inventory">
@@ -4352,6 +4375,8 @@ def wesell_dealer_workspace():
         search = "" if tab == "overview" else request.args.get("q", "").replace(chr(0), "").strip()[:80]
         pattern = "%" + search.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
         if tab == "inventory":
+            from wesell_partner_sync import dealer_sync_summary
+            context["feed_status"] = dealer_sync_summary(conn, dealer_id)
             inventory_filters = {
                 "active": " AND active=1",
                 "inactive": " AND COALESCE(active, 0)<>1",

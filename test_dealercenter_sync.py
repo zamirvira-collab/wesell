@@ -117,6 +117,28 @@ Environment().parse((Path(__file__).parent/'templates/vehicle.html').read_text()
 assert client.post(dc+'/'+feed,json={}).status_code==401
 assert client.post(portal+'/'+feed,data=worker.build(data,account,'used',1),content_type='application/json',headers={'Authorization':'Bearer '+token}).status_code==400
 print('PASS template parse, authentication, endpoint isolation')
+first=sync.dealer_sync_summary(db,1)
+assert first['active_count']==4 and first['missing_photos']==0 and first['failed']
+assert sync.dealer_sync_summary(db,2) is None
+other='WS0000000002'
+second='99999999'
+assert client.post(portal,data=dict(feed_id=other,account=second,action='bind')).status_code==302
+assert not sync.dealer_sync_summary(db,2)['configured']
+key='b'*64
+db.execute('UPDATE wesell_dealer_feed_connections SET token_hash=? WHERE dealer_id=2',(hashlib.sha256(key.encode()).hexdigest(),))
+db.commit()
+raw=worker.build(csvdata(2,29000).replace(account.encode(),second.encode()).replace(b'1HG',b'2HG'),second,'used',1)
+def second_post(secret):
+    return client.post(dc+'/'+other,data=raw,content_type='application/json',headers={'Authorization':'Bearer '+secret})
+assert second_post(token).status_code==401
+assert second_post(key).status_code==200
+assert sync.dealer_sync_summary(db,2)['active_count']==2
+assert sync.dealer_sync_summary(db,1)['active_count']==4
+assert db.execute('SELECT count(*) FROM vehicles WHERE dealer_id=1 AND price=29000').fetchone()[0]==0
+db.execute("UPDATE wesell_dealer_feed_connections SET last_success=now()-interval '49 hours' WHERE dealer_id=2")
+assert sync.dealer_sync_summary(db,2)['overdue']
+db.rollback()
+print('PASS overlapping stock numbers, separate tokens, isolated counts, error and overdue states')
 db.close()
 server.cleanup()
 tmp.cleanup()
