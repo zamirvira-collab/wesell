@@ -32,7 +32,7 @@
 <aside class="rail">
     <div class="brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
     <nav aria-label="Dealership workspace">
-      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports')] %}
+      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tools')] %}
         <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
@@ -49,7 +49,7 @@
       {% endif %}
     </nav>
   </aside>
-<div class="ws-more-tools-content">
+<div class="ws-more-tools-content"><a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>
 
 
 <style>

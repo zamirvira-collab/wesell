@@ -2713,7 +2713,7 @@ def dealer_connect_google():
 
     <a class="btn" href="{{link_url}}">Connect Google securely</a>{% endif %}
 
-    <a class="back" href="{{dashboard_url}}"><span aria-hidden="true">←</span> Dealership Settings</a>
+    <a class="back" href="{{dashboard_url}}"><span aria-hidden="true">←</span> Back to settings</a>
 
     </main></body></html>
 
@@ -3575,7 +3575,7 @@ def _wesell_dealer_navigation_context():
     portal_pages = {
         "add_vehicle", "dealer_dashboard", "dealer_profile", "lead_detail",
         "wesell_dealer_team", "wesell_dealer_billing", "wesell_dealer_invoice",
-        "wesell_edit_listing", "wesell_shopper_details",
+        "wesell_edit_listing", "wesell_shopper_details", "wesell_dealers_privacy",
     }
     is_portal = route in portal_pages or (
         route in {"dealer_inventory", "wesell_public_dealer_reviews"}
@@ -3611,7 +3611,7 @@ _WESELL_DELETION_HTML = """
   a{color:#174c7d}
 </style>
 <main>
-  <p><a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a></p>
+  <p><a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a></p>
   <h1>Dealer account deletion</h1>
   <p>WE-SELL reviews requests and aims to complete them within 30 days. We’ll email you
     when the process is complete. We may retain records that we are required to keep.</p>
@@ -3835,7 +3835,7 @@ WESELL_DEALER_WORKSPACE_HTML = """
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ {'overview':'Overview','inventory':'Inventory','leads':'Buyer leads','edit':'Edit listing','reports':'Reports','team':'Team Access','billing':'Billing','settings':'Dealership Settings'}[tab] }} | WE-SELL Dealership</title>
+<title>{{ {'ai':'AI Tools','overview':'Overview','inventory':'Inventory','leads':'Buyer leads','edit':'Edit listing','reports':'Reports','team':'Team Access','billing':'Billing','settings':'Dealership Settings'}[tab] }} | WE-SELL Dealership</title>
 <style>
 :root{color-scheme:light;--navy:#102942;--ink:#182b3d;--muted:#516477;--line:#dce5ed;--surface:#f2f6f9;--blue:#145579;--yellow:#ffcf49}
 *{box-sizing:border-box}
@@ -3895,6 +3895,13 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
 @media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:194px minmax(0,1fr)}}
 @media(max-width:700px){.shell{display:block}.rail{position:static;height:auto;padding:12px;gap:10px}.brand{display:flex;align-items:baseline;gap:10px}.brand strong{font-size:21px}.rail nav{display:flex;flex-wrap:wrap;gap:2px}.rail a{padding:6px 9px}.account-nav{padding-top:7px}.topbar{min-height:54px}main{padding-top:20px}.panel{padding:14px}.hero{min-height:0}.hero .button{width:100%}th,td{padding:9px 7px}}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}.metric{padding:13px}.metric b{font-size:25px}}
+
+.rail{gap:16px;padding:16px 12px}.rail a{padding:8px 12px}.rail details{border-top:1px solid #38516a}.rail summary{padding:12px;cursor:pointer;font-weight:600}.rail .account-nav{border:0;padding:0}
+.hero{padding:20px;min-height:0}.hero h1{font-size:clamp(26px,3vw,34px)}
+.overview-grid{display:grid;gap:16px;margin-top:18px}.overview-grid>.panel{margin:0;min-width:0}.overview-grid .section-title{align-items:baseline;gap:8px}.overview-grid .empty{padding:14px 0}
+@media(min-width:1180px){.overview-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.studio{display:grid;gap:14px;max-width:850px}.studio label{display:grid;gap:6px;font-weight:650}.studio textarea,.studio select{width:100%;min-width:0;padding:12px;border:1px solid #aebfce;border-radius:8px;font:inherit;background:white;color:inherit}
+@media(max-width:700px){.hero .portal-header-actions{width:100%;flex-wrap:nowrap}.hero .button{flex:1;padding:8px}.rail .brand img{max-height:46px;max-width:73px}.rail{gap:6px;padding:10px}.rail summary{padding:8px}.rail a{font-size:14px;padding:8px}.topbar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -3903,12 +3910,13 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
   <aside class="rail">
     <div class="brand"><img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="110" height="76" style="display:block;object-fit:contain;background:#fff;border-radius:8px;padding:6px;margin:0 0 8px"><span>Dealership Portal</span></div>
     <nav aria-label="Dealership workspace">
-      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports')] %}
+      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tools')] %}
         <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
-    <nav class="account-nav" aria-label="Dealership account">
-        <small style="display:block;padding:4px 12px;color:#cbdbe7">Account</small>
+    <details{% if tab in ('billing','team','settings') %} open{% endif %}><summary>Account &amp; support</summary>
+    <nav class="account-nav"  aria-label="Dealership account">
+
       {% if not g.get('wesell_staff') %}
         <a href="{{ url_for('dealer_profile') }}"{% if tab == 'settings' %} aria-current="page"{% endif %}>Dealership Settings</a>
       {% endif %}
@@ -3922,10 +3930,11 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
           <a href="{{ url_for('wesell_dealer_policies') }}">Dealership Policies</a>
       <a href="{{ url_for('wesell_dealers_privacy') }}">WE-SELL Dealers Privacy Policy</a>
       <a data-wesell-dealership-support href="mailto:dealerships@gowesell.com"><span>Dealership Support<br><small>dealerships@gowesell.com</small></span></a>
-    </nav>
+    </nav></details>
   </aside>
   <div>
     <header class="topbar">
+      {% if tab == "edit" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard', view='inventory') }}">← Back to inventory</a>{% elif tab != "overview" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>{% endif %}
       <div><strong>{{ dealer.name }}</strong>{% if dealer.city %}<small>{{ dealer.city }}</small>{% endif %}</div>
       {% if tab == 'overview' %}
       <div class="portal-header-actions">
@@ -3943,7 +3952,8 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
       {% if tab == 'overview' %}
         <div class="hero">
           <div><h1>Dealership overview</h1><p>Review your listings and follow up with buyers.</p></div>
-          <a class="button primary" href="{{ url_for('add_vehicle') }}">Add vehicle</a>
+          <div class="portal-header-actions"><a class="button" href="{{ url_for('dealer_dashboard', view='ai') }}">✦ AI Tools</a>
+          <a class="button primary" href="{{ url_for('add_vehicle') }}">Add vehicle</a></div>
         </div>
         <div class="metrics">
           <a class="metric" href="{{ url_for('dealer_dashboard', view='inventory', status='active') }}"><span>Active listings</span><b>{{ stock.active }}</b></a>
@@ -3961,6 +3971,8 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
         {% endif %}
       {% endif %}
 
+      {% if tab == 'ai' %}{% include 'wesell/dealer_ai.html' %}{% endif %}
+      {% if tab == 'overview' %}<div class="overview-grid">{% endif %}
       {% if tab in ('overview', 'leads') %}
         <section class="{{ 'panel' if tab == 'overview' else '' }}" aria-labelledby="leads-title">
           {% if tab == 'overview' %}
@@ -4033,7 +4045,6 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
           </div>
         </section>
       {% elif tab == 'edit' %}
-        <a class="edit-return detail-link" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Inventory</a>
         <h1>Edit listing</h1>
         <p>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}{% if vehicle.vin %} · VIN {{ vehicle.vin }}{% endif %}</p>
         <form class="panel edit-form" method="post" action="{{ url_for('wesell_edit_listing', vid=vid) }}">
@@ -4247,7 +4258,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <a class="detail-link" href="{{ url_for('dealer_dashboard', view='reports') }}">View reports</a>
           </div>
           {{ activity_chart() }}
-        </section>
+        </section></div>
       {% endif %}
       {% if tab in ('inventory','leads') and (page > 1 or more) %}
         <nav class="pagination" aria-label="Result pages">
@@ -4285,7 +4296,7 @@ def wesell_dealer_workspace():
         abort(404)
 
     tab = request.args.get("view", "overview")
-    if tab not in {"overview", "inventory", "leads", "reports"}:
+    if tab not in {"overview", "inventory", "leads", "reports", "ai"}:
         abort(404)
 
     lead_labels = {

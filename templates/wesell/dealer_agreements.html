@@ -59,7 +59,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
 
       <p>
         {% if trash %}
-        <a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id, q=search) }}">Back to agreements</a>
+        <a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id, q=search) }}">← Back to agreements</a>
         {% else %}
         <a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=selected.id, q=search, view='trash') }}">View Trash</a>
         {% endif %}
@@ -125,7 +125,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
   </div>
 </div>
 {% elif mode == 'dealer_list' %}
-<a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a>
+<a href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Back to overview</a>
 <h1>Agreements</h1><p>{{ selected.name }}</p>
 <a href="{{ url_for('wesell_dealer_agreement_profile') }}">Agreement profile</a>
 <section class="card">
@@ -145,7 +145,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
 </section>
 {% else %}
 {% set file_endpoint = 'owner_portal.wesell_agreements_file' if owner else 'wesell_dealer_agreement_file' %}
-<a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=agreement.dealer_id) if owner else url_for('wesell_dealer_agreements') }}">Back to agreements</a>
+<a href="{{ url_for('owner_portal.wesell_agreements_index', dealer=agreement.dealer_id) if owner else url_for('wesell_dealer_agreements') }}">← Back to agreements</a>
 <h1>{{ agreement.title }}</h1>
 <p><strong>{{ agreement.dealership_name }}</strong> · {{ agreement.term_months }}-month term · {{ plans[agreement.term_months] }} free {{ 'month' if plans[agreement.term_months] == 1 else 'months' }}</p>
 <section class="card">

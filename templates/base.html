@@ -876,7 +876,7 @@ img[data-wesell-header-logo="true"][src] {
 .ws-dealer-return-brand{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ws-dealer-return-brand strong{font-size:19px;letter-spacing:-.04em}
 .ws-dealer-return-brand span{font-size:13px;color:#516477}
-.ws-dealer-compact-return{display:inline-flex;min-height:44px;align-items:center;gap:7px;color:#174c7d;text-decoration:none;font-size:14px;font-weight:650}
+.ws-dealer-compact-return{order:-1;display:inline-flex;min-height:44px;align-items:center;gap:7px;color:#174c7d;text-decoration:none;font-size:14px;font-weight:650}
 .ws-dealer-compact-return:hover{text-decoration:underline;text-underline-offset:3px}
 .ws-dealer-compact-return:focus-visible{outline:3px solid #e3aa16;outline-offset:3px;border-radius:3px}
 </style>
@@ -884,13 +884,13 @@ img[data-wesell-header-logo="true"][src] {
   <div class="ws-dealer-return-inner">
     <div class="ws-dealer-return-brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
     {% if request.endpoint == 'lead_detail' %}
-      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='leads') }}"><span aria-hidden="true">←</span> Buyer leads</a>
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='leads') }}"><span aria-hidden="true">←</span> Back to Buyer leads</a>
     {% elif request.endpoint == 'wesell_dealer_invoice' %}
-      <a class="ws-dealer-compact-return" href="{{ url_for('wesell_dealer_billing') }}"><span aria-hidden="true">←</span> Billing</a>
+      <a class="ws-dealer-compact-return" href="{{ url_for('wesell_dealer_billing') }}"><span aria-hidden="true">←</span> Back to Billing</a>
     {% elif request.endpoint in ('add_vehicle', 'wesell_shopper_details', 'vehicle') %}
-      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Inventory</a>
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Back to Inventory</a>
     {% else %}
-      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Dealership overview</a>
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Back to Dealership overview</a>
     {% endif %}
   </div>
 </header>

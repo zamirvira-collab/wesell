@@ -153,6 +153,7 @@ th,td{padding:8px;text-align:left;border-bottom:1px solid #dce4ed}.table{overflo
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealership Policies | WE-SELL</title>
 """ + STYLES + """</head><body><main>
+{% if not active or accepted %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>{% endif %}
 <h1>Dealership Policies</h1>
 {% if blocked %}<p>Review the current dealership policies before submitting this action.</p>
 <a href="{{ url_for('wesell_dealer_policies') }}">Review dealership policies</a>
@@ -181,7 +182,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 </form>
 {% endif %}
 <div class="actions">
-{% if not active or accepted %}<a href="{{ url_for('dealer_dashboard') }}">Back to Dealership Portal</a>{% endif %}
+
 <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sign out</button></form>
 </div>
 {% endif %}</main></body></html>"""
