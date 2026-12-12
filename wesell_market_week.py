@@ -7,15 +7,20 @@ PACIFIC = ZoneInfo('America/Los_Angeles')
 
 def plan(conn, dealer_id, now, action='', vehicle=None):
     # Serialize concurrent tabs for this dealer, including completion checks.
-    dealer = conn.execute("SELECT name, city, approved FROM dealers WHERE id=? FOR UPDATE", (dealer_id,)).fetchone()
+    dealer = conn.execute("SELECT name, city, approved, zip_code FROM dealers WHERE id=? FOR UPDATE", (dealer_id,)).fetchone()
     if not dealer or not dealer['approved']:
         raise ValueError('An approved dealership is required.')
     conn.execute("""CREATE TABLE IF NOT EXISTS wesell_market_week (
         dealer_id BIGINT NOT NULL, vehicle_id BIGINT NOT NULL, due_date DATE NOT NULL,
         last_done DATE, PRIMARY KEY(dealer_id,vehicle_id))""")
-    cars = conn.execute("""SELECT v.id,v.year,v.make,v.model,v.trim,v.price,v.mileage,v.description,
+    cars = conn.execute("""SELECT v.id,v.year,v.make,v.model,v.trim,v.price,v.mileage,v.description,v.zip_code,v.image_url,
+        s.exterior,s.history_flags,
         w.due_date,w.last_done FROM vehicles v
         LEFT JOIN wesell_market_week w ON w.dealer_id=v.dealer_id AND w.vehicle_id=v.id
+        LEFT JOIN wesell_shopper_vehicle_details s ON s.vehicle_id=v.id AND s.identity=(
+            CAST(v.year AS TEXT) || '|' || LOWER(TRIM(v.make)) || '|' ||
+            LOWER(TRIM(v.model)) || '|' || LOWER(TRIM(COALESCE(v.trim, ''))) || '|' ||
+            LOWER(TRIM(COALESCE(v.vin, ''))))
         WHERE v.dealer_id=? AND v.active=1 AND NOT EXISTS (
             SELECT 1 FROM leads l WHERE l.dealer_id=v.dealer_id AND l.vehicle_id=v.id
             AND l.status IN ('sold_verified','sold_pending'))
@@ -56,13 +61,17 @@ def plan(conn, dealer_id, now, action='', vehicle=None):
         if row['mileage'] is not None:
             lines.append(format(row['mileage'],',')+' mi')
         lines.extend([dealer['name'],dealer['city'],row['description']])
-        result.append(dict(id=row['id'],title=title,ad='\n'.join(str(x) for x in lines if x),
+        fields = {k: str(row[k]) if row[k] is not None else '' for k in
+                  ('year','make','model','trim','mileage','price','exterior','description')}
+        fields.update(location=row['zip_code'] or dealer['zip_code'] or dealer['city'] or '',
+                      owners='1' if 'one_owner' in (row['history_flags'] or '').split(',') else '')
+        result.append(dict(fields=fields,photo=row['image_url'] or '',id=row['id'],title=title,ad='\n'.join(str(x) for x in lines if x),
                            due=due.isoformat(),last=str(last) if last else None,
                            ready=due<today or (due==today and now.hour>=19)))
     if action=='done' and not handled:
         raise ValueError('This vehicle is no longer available. Refresh the schedule.')
     conn.commit()
-    return dict(today=str(today),first=str(first),items=result)
+    return dict(dealer=dealer_id,today=str(today),first=str(first),items=result)
 
 
 def register(app,db,login_required):

@@ -31,7 +31,122 @@
     } catch(e) { days.replaceChildren();list.replaceChildren();data=null;message(e.message); }
     finally {loading=false;el('weekRefresh').disabled=false;}
   }
+  // Private browser-side preferences, scoped to the dealership.
+  let groups=[],scope='';
+  const notice=text=>el('placeNotice').textContent=text;
+  function read(key,initial) {
+    try {return JSON.parse(localStorage.getItem(scope+key)) ?? initial;} catch {return initial;}
+  }
+  function store(key,value) {
+    try {localStorage.setItem(scope+key,JSON.stringify(value));return true;}
+    catch {message('Browser storage unavailable. Changes will not persist.');return false;}
+  }
+  function setup(){
+    const key='wesell:groups:'+data.dealer+':';
+    if(scope===key) return;
+    scope=key;groups=read('names',[]);
+    el('placeNames').value=groups.join('\n');
+    el('placeCount').textContent=groups.length+' of 21 groups';
+  }
+  el('placeFile').onchange=async event=>{
+    const file=event.target.files[0];
+    if(!file) return;
+    if(file.size>15000) return notice('Select a short text file.');
+    el('placeNames').value=await file.text();
+    notice('Check the names and save. You can add a 21st group.');
+  };
+  el('placeSave').onclick=()=>{
+    if(!data) return notice('Refresh your dealership inventory first.');
+    const names=el('placeNames').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(names.length>21||names.some(n=>n.length>180||n.toLowerCase()==='marketplace')||
+       new Set(names.map(n=>n.toLowerCase())).size!==names.length) return notice('Enter up to 21 unique group names. Marketplace is already included.');
+    if(!store('names',names)) return notice('Could not save in this browser.');
+    groups=names;
+    el('placeCount').textContent=groups.length+' of 21 groups';
+    notice('Saved locally. Select the groups separately on Facebook.');
+    draw();
+  };
+  function tracking(v) {
+    const area=node('details','','box');
+    const head=node('summary','');head.style.cursor='pointer';
+    area.append(head,node('p','Check only after you verify each destination on Facebook. These marks stay on this device for this review cycle.','hint'));
+    const key='checked:'+v.id+':'+v.due;
+    const done=new Set(read(key,[]));
+    const names=['Marketplace',...groups];
+    function count(){head.textContent='Confirmed by you · '+names.filter(n=>done.has(n)).length+' of '+names.length+' places';}
+    count();
+    for(const name of names){
+      const line=node('label','','check'), check=node('input','');
+      check.type='checkbox';check.checked=done.has(name);
+      check.onchange=()=>{if(check.checked)done.add(name);else done.delete(name);store(key,[...done]);count();};
+      line.append(check,document.createTextNode(name));area.append(line);
+    }
+    return area;
+  }
+  function worksheet(v,ad) {
+    const sheet=node('details','','box'),summary=node('summary','Marketplace fields & photos');
+    summary.style.cursor='pointer';
+    const body=node('div','','stack'),grid=node('div','','tiles');
+    body.style.marginTop='14px';
+    body.append(node('p','Transfer these values to the matching Facebook fields. Verify dropdowns, title, damage, accident history and warranty. Blank values need review. Edits stay in this browser.','hint'));
+    if(v.photo){
+      try{
+        const url=new URL(v.photo,location.origin);
+        if(url.protocol==='https:' || url.origin===location.origin){
+          const photo=node('a','Open main photo ↗','detail-link');
+          photo.href=url.href;photo.target='_blank';photo.rel='noopener noreferrer';body.append(photo);
+        }
+      }catch{}
+    }
+    body.append(node('p','Choose the main photo first. Your example allows 20 photos and one optional video up to 60 seconds. Upload media in Facebook.','hint'),grid);
+    const key='fields:'+v.id+':'+v.due, saved=read(key,{}), inputs={};
+    const conflict=node('p','','msg');
+    const labels={type:'Vehicle type',year:'Year',make:'Make',model:'Model',trim:'Trim',body:'Body style',exterior:'Exterior color',interior:'Interior color',transmission:'Transmission',fuel:'Fuel type',mileage:'Mileage',title:'Clean title and no significant damage or persistent problems',owners:'Number of owners',owed:'Money still owed',location:'Location / ZIP',price:'Price ($)',description:'Description'};
+    const defaults={type:'Cars & Trucks',...v.fields};
+    function validate(){
+      const style=inputs.body.value.toLowerCase(), desc=inputs.description.value.toLowerCase();
+      const warnings=[];
+      if((style.includes('sedan')&&desc.includes('wagon'))||(style.includes('wagon')&&desc.includes('sedan'))) warnings.push('Body style and description may disagree. Verify sedan versus wagon.');
+      if(inputs.title.value==='Yes' && /salvage|rebuilt|significant damage/.test(desc)) warnings.push('Check title and damage history before claiming a clean title.');
+      const missing=Object.keys(labels).filter(k=>!inputs[k].value.trim());
+      summary.textContent='Marketplace fields & photos · '+missing.length+' blank';
+      conflict.textContent=warnings.join(' ');
+    }
+    for(const [k,label] of Object.entries(labels)){
+      const box=node('div','','stack'), tag=node('label',label);
+      const select=['title','owed'].includes(k);
+      const control=node(select?'select':k==='description'?'textarea':'input','');
+      if(select) for(const option of ['','Yes','No']) control.add(new Option(option||'Verify first',option));
+      if(k==='description'){control.rows=6;box.style.gridColumn='1 / -1';}
+      if(['price','mileage','year'].includes(k)) control.inputMode='numeric';
+      control.placeholder='Verify or enter';
+      const source=String(defaults[k]??'');
+      control.value=saved[k]?.source===source?saved[k].value:source;
+      control.oninput=()=>{
+        saved[k]={source,value:control.value};store(key,saved);validate();
+      };
+      inputs[k]=control;
+      const copyField=button('Copy '+label.split(' and ')[0],async()=>{
+        if(!control.value.trim()){control.focus();return;}
+        try{await navigator.clipboard.writeText(control.value);copyField.textContent='Copied';}
+        catch {control.focus();control.select?.();copyField.textContent='Copy manually';}
+        setTimeout(()=>copyField.textContent='Copy '+label.split(' and ')[0],1800);
+      });
+      tag.append(control);box.append(tag,copyField);grid.append(box);
+    }
+    const update=button('Build draft from reviewed fields',()=>{
+      const get=k=>inputs[k].value.trim();
+      const lines=[['year','make','model','trim'].map(get).filter(Boolean).join(' '),
+        [get('price')&&'$'+get('price').replace(/^\$/,''),get('mileage')&&get('mileage')+' mi',get('location')].filter(Boolean).join(' · '),
+        ['body','exterior','interior','transmission','fuel'].filter(k=>get(k)).map(k=>labels[k]+' — '+get(k)).join('\n'),get('description')];
+      ad.value=lines.filter(Boolean).join('\n\n');ad.dispatchEvent(new Event('input'));ad.focus();
+    });
+    body.insertBefore(conflict,grid);
+    body.append(update,node('p','On Facebook, review the AI label and commenting settings. Leave paid promotion off unless you intend to purchase an ad.','hint'));
+    sheet.append(summary,body);validate();return sheet;
+  }
   function draw() {
+    setup();
     const {items,first}=data;
     days.replaceChildren();list.replaceChildren();
     message(items.length ? items.length+' active vehicles · '+items.filter(v=>v.ready).length+' due now · Review each draft before sharing.' : 'No eligible vehicles yet. Add or activate a vehicle in Inventory, then refresh.');
@@ -71,7 +186,11 @@
       } else receipt.textContent='Preview only. Posting actions appear at 7:00 PM Pacific.';
       const edit=node('a','Manage existing ads ↗','detail-link');
       edit.href=manage;edit.rel='noopener';edit.target='_blank';row.append(edit);
-      card.append(row,receipt);list.append(card);
+      const draftKey='draft:'+v.id+':'+v.due, previous=read(draftKey,null);
+      if(previous?.original===v.ad) ad.value=previous.value;
+      ad.oninput=()=>store(draftKey,{original:v.ad,value:ad.value});
+      card.insertBefore(worksheet(v,ad),ad);
+      card.append(row,receipt,tracking(v));list.append(card);
     }
   }
   el('weekRefresh').onclick=()=>{tab='';load();};

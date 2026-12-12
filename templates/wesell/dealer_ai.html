@@ -81,6 +81,16 @@
     <p>7:00 PM Pacific · Every day</p>
     <div class="row"><button id="weekRefresh" class="primary">Refresh inventory</button><button id="weekAlarm">Add calendar reminder</button></div>
   </div>
+  <details class="box">
+    <summary style="cursor:pointer;font-weight:700">Facebook groups · <span id="placeCount">Set up</span></summary>
+    <div class="stack" style="margin-top:16px">
+      <p>Import your list once per browser. Use one group name per line. Confirm that each group allows dealership listings.</p>
+      <label>Import group names<input id="placeFile" type="file" accept=".txt,text/plain"></label>
+      <label>Up to 21 groups in addition to Marketplace<textarea id="placeNames" rows="7"></textarea></label>
+      <button id="placeSave">Save groups on this device</button>
+      <p id="placeNotice" role="status"></p>
+    </div>
+  </details>
   <p id="weekStatus" role="status"></p>
   <div id="weekDays" class="row"></div>
   <div id="weekList" class="stack"></div>
@@ -143,4 +153,4 @@
 </div>
 <script src="{{ url_for('static', filename='dealer-studio-v2.js') }}" defer></script>
 
-<script src="{{ url_for('static', filename='market-week.js') }}" defer></script>
+<script src="{{ url_for('static', filename='market-week.js', version='fields1') }}" defer></script>
