@@ -2,6 +2,20 @@
 {% from "_ws_market_parts.html" import nav %}
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <div class="wm-market wm-wrap wm-rent-head">
-  {{ nav('rent') }}
+  {% if is_travelers() %}
+  <style>
+  .ws-trip{background:linear-gradient(90deg,#082746 0%,#082746ef 32%,#08274622 90%),url('/static/wesell-market/rent.webp') center 53%/cover;border-radius:22px;color:white;padding:clamp(20px,4vw,54px);margin-bottom:16px}
+  .ws-trip strong{color:#ffda73;letter-spacing:.09em;font:800 14px system-ui}
+  .ws-trip h2{font-size:clamp(28px,4vw,54px);line-height:1.1;color:white;margin:12px 0 22px;max-width:17ch}
+  .ws-trip a,.ws-trip span{display:inline-block;border-radius:30px;padding:12px 18px;font-weight:700;margin:4px 6px 4px 0}
+  .ws-trip a{background:#ffce49;color:#102c46}.ws-trip span{background:#102c46;color:#fff}
+  </style>
+  <section class="ws-trip" aria-label="WE-SELL Travelers">
+    <strong>WE-SELL TRAVELERS</strong>
+    <h2>Where are you headed?</h2>
+    <a href="#rental-search">Find a rental car ↓</a>
+    <span id="hotels">Hotels · Coming soon</span>
+  </section>
+  {% else %}{{ nav('rent') }}{% endif %}
 </div>
 <script defer src="{{ url_for('static', filename='wesell-market/market.js') }}"></script>

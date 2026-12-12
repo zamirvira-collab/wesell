@@ -2,29 +2,30 @@
 {# WESELL_BUY_CONDITION_V1 #}
 {% extends "base.html" %}
 {% from "_ws_market_parts.html" import hero %}
-{% block title %}Buy, Rent, or Sell a Car | WE-SELL{% endblock %}
+{% block title %}WE-SELL Cars | Buy or Sell a Car{% endblock %}
 {% block content %}
 {# WESELL_HOME_CHOICES_V1 #}
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <div class="wm-market wm-wrap wm-home">
-  {% call hero('Buy, rent, or sell a car.', 'Shop new and used cars from local dealerships, find a rental, or list your car for sale.', 'home', 'Blue SUV on a palm-lined San Diego street') %}{% endcall %}
+  {% call hero('Buy or sell a car.', 'Shop new and used cars from local dealerships or list your car for sale.', 'home', 'Blue SUV on a palm-lined San Diego street') %}{% endcall %}
 
   {# WESELL_HOME_CARD_ORDER_V1 #}
-  <nav class="wm-grid wm-intent" aria-label="Buy, rent, or sell a car">
-    <section class="wm-intent-card wm-intent-rent" aria-labelledby="wm-intent-rent">
-      <h2 id="wm-intent-rent"><a data-wm-home-rent href="{{ url_for('rentals') }}">Rent a Car <span aria-hidden="true">→</span></a></h2>
-      <p>Find the best deal from your local rentals.</p>
-      <div class="wm-intent-links">
-        <a href="{{ url_for('rentals') }}">Browse Rentals</a>
-      </div>
-    </section>
+  <nav class="wm-grid wm-intent" aria-label="Buy or sell a car">
     <section class="wm-intent-card wm-intent-buy" aria-labelledby="wm-intent-buy">
       <h2 id="wm-intent-buy"><a data-wm-home-buy href="{{ url_for('wesell_market_dealerships') }}">Buy a Car <span aria-hidden="true">→</span></a></h2>
       <p>Shop new and pre-owned cars from local dealerships.</p>
       <div class="wm-intent-links">
         <a href="{{ url_for('wesell_market_dealerships', condition='new') }}">New Cars</a>
         <a href="{{ url_for('wesell_market_dealerships', condition='used') }}">Used Cars</a>
-        <a class="wm-intent-sell" href="{{ url_for('sell_car') }}">Sell Your Car</a>
+        <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
+      </div>
+    </section>
+    <section class="wm-intent-card wm-intent-rent" aria-labelledby="sell-title">
+      <h2 id="sell-title"><a href="{{ url_for('sell_car') }}">Sell Your Car →</a></h2>
+      <p>List your vehicle or manage your dealership inventory.</p>
+      <div class="wm-intent-links">
+        <a href="{{ url_for('sell_car') }}">List a Car</a>
+        <a href="{{ url_for('login') }}">Dealer Portal</a>
       </div>
     </section>
   </nav>

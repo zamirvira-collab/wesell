@@ -1081,9 +1081,14 @@ def wesell_ai_tools():
     return render_template("wesell/ai_tools.html")
 
 
-@app.get("/")
+from wesell_sites import is_travelers
+app.jinja_env.globals["is_travelers"] = is_travelers
 
+@app.get("/")
 def home():
+    if is_travelers():
+        return rentals()
+
 
     legacy_search = any(key in request.args for key in ("q", "make", "condition", "zip", "distance"))
     if request.endpoint == "home" and not legacy_search:

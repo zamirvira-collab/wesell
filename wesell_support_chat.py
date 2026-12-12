@@ -11,6 +11,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from wesell_sites import is_travelers
 from flask import jsonify, request, session
 
 MAX_QUESTION = 600
@@ -150,6 +151,11 @@ def register_chat(app):
         history_raw = request.form.get("history", "[]")
         if len(question) > MAX_QUESTION or "\x00" in question or len(history_raw) > 20000:
             return reply("Please shorten your message and try again.", "status", status=422)
+        if is_travelers():
+            if topic == "hotel" or re.search(r"\bhotels?\b", question, re.I):
+                return reply("Hotel booking is coming soon. You can search rental cars now using your pickup location and travel dates.")
+            if topic == "budget" or re.search(r"\b(budget|estimate)\b", question, re.I):
+                return reply("Multiply the daily rate by the number of billed days. Add taxes, insurance, fuel, parking and any extra mileage. Confirm the total with the rental company before booking.")
         if topic in GUIDE:
             return reply(GUIDE[topic][1], contact=topic in ("safety", "privacy"))
         if not question:

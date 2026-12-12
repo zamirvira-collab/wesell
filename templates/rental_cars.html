@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Rental Cars | WE-SELL{% endblock %}
+{% block title %}Rental Cars | WE-SELL Travelers{% endblock %}
 {% block content %}
 
 <style>
@@ -565,7 +565,7 @@
       </p>
 
       {# WE-SELL public ProAuto filter #}
-      {% if request.endpoint in ('rentals', 'wesell_proauto_rentals') and request.args.get('from_portal') != '1' %}
+      {% if request.endpoint in ('home', 'rentals', 'wesell_proauto_rentals') and request.args.get('from_portal') != '1' %}
         <p class="rental-search-subtitle">
           {% if request.endpoint == 'wesell_proauto_rentals' %}
             Showing ProAuto Rental only.

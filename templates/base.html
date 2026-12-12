@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <meta name="description"
-        content="WE-SELL connects car buyers with dealerships and rental vehicle providers.">
+        content="{{ 'Compare rental cars from local companies with WE-SELL Travelers.' if is_travelers() else 'Buy or sell vehicles and explore dealerships with WE-SELL Cars.' }}">
 
   <title>{% block title %}WE-SELL{% endblock %} | Find your next car</title>
 
@@ -918,10 +918,18 @@ img[data-wesell-header-logo="true"][src] {
       
       
 
+{% if is_travelers() %}
+<a href="/#rental-search" class="ws-nav-item">Rental Cars</a>
+<a href="/#hotels" class="ws-nav-item">Hotels</a>
+<a href="{{ url_for('rental_portal.login') }}" class="ws-nav-item">Rental Partners</a>
+<a href="https://www.gowesell.com/" class="ws-nav-item">WE-SELL Cars ↗</a>
+{% else %}
+<a href="https://travelers.gowesell.com/" data-wm-home-rent class="ws-nav-item">Travelers ↗</a>
 <!-- WESELL_FINAL_HEADER_V3 -->
 <a href="/ai-tools" class="ws-nav-item"><span>✦ AI Tools</span></a>
-<a href="{{ url_for('home') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg> Find a Car</a>
+<a href="{{ url_for('wesell_market_dealerships') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg> Find a Car</a>
 <a href="{{ url_for('how_it_works') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg> How It Works</a>
+{% endif %}
 <a href="{{ url_for('wesell_support') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
 <!-- CUSTOMER DASHBOARD -->
 
@@ -936,7 +944,7 @@ img[data-wesell-header-logo="true"][src] {
 
       {% endif %}
 
-      <!-- SAVED CARS -->
+      {% if not is_travelers() %}<!-- SAVED CARS -->
 
       <a
         href="{{ url_for('saved_cars') }}"
@@ -957,6 +965,7 @@ img[data-wesell-header-logo="true"][src] {
 
       </a>
 
+      {% endif %}
       {% if not me %}
 <details class="ws-account-menu">
   <summary><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3z"/></svg><span>Sign In / Sign Up</span><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
@@ -1017,7 +1026,7 @@ img[data-wesell-header-logo="true"][src] {
                src="{{ url_for('static', filename='wesell-brand-orange.png') }}"
                alt="WE-SELL">
         </a>
-        <p>Your next car starts here.</p>
+        <p>{{ 'WE-SELL Travelers' if is_travelers() else 'WE-SELL Cars' }}</p>
       </div>
 
       <a class="ws-footer-help"
@@ -1048,17 +1057,22 @@ img[data-wesell-header-logo="true"][src] {
 
       <section>
         <h4>Discover</h4>
-        <a href="{{ url_for('rentals') }}">Rental Cars</a>
+        {% if is_travelers() %}
+        <a href="/#rental-search">Rental Cars</a><a href="/#hotels">Hotels · Coming soon</a>
+        <a href="https://www.gowesell.com/">WE-SELL Cars</a>
+        {% else %}
+        <a href="https://travelers.gowesell.com/">WE-SELL Travelers</a>
         <a href="{{ url_for('home') }}#ws-buy">New &amp; Used Cars</a>
         <a href="{{ url_for('sell_car') }}">Sell Your Car</a>
         <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
+        {% endif %}
         <a href="{{ url_for('how_it_works') }}">How It Works</a>
       </section>
 
       <section>
         <h4>Business Solutions</h4>
-        <a href="{{ url_for('rental_portal.login') }}">Rental Partners</a>
-        <a href="{{ url_for('dealers_page') }}">Dealership Partners</a>
+        {% if is_travelers() %}<a href="{{ url_for('rental_portal.login') }}">Rental Partners</a>{% else %}
+        <a href="{{ url_for('dealers_page') }}">Dealership Partners</a>{% endif %}
       
 <!-- BUSINESS PORTAL -->
 
@@ -1097,7 +1111,7 @@ img[data-wesell-header-logo="true"][src] {
             WE-SELL PARTNER ACCESS
           </div>
 
-          <!-- DEALERSHIP PORTAL -->
+          {% if not is_travelers() %}<!-- DEALERSHIP PORTAL -->
 
           <a href="{{ url_for('dashboard') }}">
 
@@ -1133,7 +1147,7 @@ img[data-wesell-header-logo="true"][src] {
 
           </a>
 
-          <!-- RENTAL COMPANY PORTAL -->
+          {% else %}<!-- RENTAL COMPANY PORTAL -->
 
           <a href="{{ url_for('rental_portal.dashboard') }}">
 
@@ -1166,7 +1180,7 @@ img[data-wesell-header-logo="true"][src] {
 
           </a>
 
-          <!-- WE-SELL OWNER PORTAL -->
+          {% endif %}<!-- WE-SELL OWNER PORTAL -->
 
           <a href="/we-sell-admin/login"
              aria-label="WE-SELL Owner Portal login">
@@ -1220,7 +1234,7 @@ img[data-wesell-header-logo="true"][src] {
           <a href="{{ url_for('customer_login') }}">Sign In</a>
           <a href="{{ url_for('customer_register') }}">Create an Account</a>
         {% endif %}
-        <a href="{{ url_for('saved_cars') }}">Saved Cars</a>
+        {% if not is_travelers() %}<a href="{{ url_for('saved_cars') }}">Saved Cars</a>{% endif %}
       </section>
       {% endif %}
 

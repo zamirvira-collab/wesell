@@ -43,7 +43,9 @@ def mode():
 
 
 def public_rental_supplier_mode():
-    if request.path.rstrip("/") == "/rentals" and request.args.get("from_portal") != "1":
+    from wesell_sites import is_travelers
+    public_page = request.path.rstrip("/") == "/rentals" or (request.path == "/" and is_travelers())
+    if public_page and request.args.get("from_portal") != "1":
         return mode()
     return ""
 

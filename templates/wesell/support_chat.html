@@ -26,19 +26,22 @@
 #ws-chat :focus-visible:is([type="submit"]){outline-color:#0b423d}
 #ws-chat-state:empty{display:none}
 </style>
-<button id="ws-chat-launcher" type="button" aria-haspopup="dialog" aria-controls="ws-chat" hidden>Ask WE-SELL</button>
+<button id="ws-chat-launcher" type="button" aria-haspopup="dialog" aria-controls="ws-chat" hidden>{{ 'AI Travel Assistant' if is_travelers() else 'Ask WE-SELL' }}</button>
 <dialog id="ws-chat" aria-labelledby="ws-chat-title" data-url="{{ url_for('wesell_support_chat') }}" data-mode="{{ 'ai' if ai_enabled else 'guide' }}">
   <header>
-    <div><h2 id="ws-chat-title">Ask WE-SELL</h2><p id="ws-chat-mode">{{ 'AI assistant' if ai_enabled else 'Guided help' }}</p></div>
+    <div><h2 id="ws-chat-title">{{ 'AI Travel Assistant' if is_travelers() else 'Ask WE-SELL' }}</h2><p id="ws-chat-mode">{{ 'AI assistant' if ai_enabled else 'Guided help' }}</p></div>
     <button class="ws-chat-close" type="button" aria-label="Close chat">×</button>
   </header>
   <div id="ws-chat-log" role="log" aria-label="Conversation" aria-relevant="additions" tabindex="0">
-    <p>I can help with rentals, vehicle listings, and WE-SELL accounts. Choose a topic or ask a question below.</p>
+    <p>{{ 'I can help with rental cars, trip budgets and hotel plans. Hotel booking is coming soon.' if is_travelers() else 'I can help with vehicle listings and WE-SELL accounts.' }} Choose a topic or ask a question below.</p>
   </div>
   <div class="ws-chat-controls">
     <div class="ws-chat-topics" role="group" aria-label="Help topics">
+      {% if is_travelers() %}
+      <button type="button" data-topic="budget">Trip budget</button>
+      <button type="button" data-topic="hotel">Hotels</button>
       <button type="button" data-topic="rental">Renting a car</button>
-      <button type="button" data-topic="listing">Vehicle listings</button>
+      {% else %}<button type="button" data-topic="listing">Vehicle listings</button>{% endif %}
       <button type="button" data-topic="account">Sign-in help</button>
       <button type="button" data-topic="partner">Business accounts</button>
     </div>
