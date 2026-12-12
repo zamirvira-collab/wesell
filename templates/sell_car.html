@@ -560,7 +560,8 @@
 
           </div>
 
-          <button class="sc-submit" type="submit">
+          {% with action_kind="seller" %}{% include "cars_accept.html" %}{% endwith %}
+<button class="sc-submit" type="submit">
             Send seller request →
           </button>
 

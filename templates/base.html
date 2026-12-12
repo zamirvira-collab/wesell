@@ -1055,10 +1055,12 @@ img[data-wesell-header-logo="true"][src] {
         <a href="{{ url_for('wesell_market_dealerships', condition='new') }}">New Cars</a>
         <a href="{{ url_for('sell_car') }}">Sell Your Car</a>
         <a href="{{ url_for('dealer_directory') }}">Find Dealerships</a>
+        <a href="/cars/safety">Buyer and Seller Safety</a>
         <a href="{{ url_for('how_it_works') }}">How It Works</a>
       </section>
       <section>
         <h4>Dealerships</h4>
+        <a href="/cars/dealer">Dealer Advertising Terms</a>
         <a href="{{ url_for('dealer_register') }}">Become a Partner</a>
         <a href="{{ url_for('dashboard') if me and me.role == 'dealer' else url_for('login') }}">Dealership Portal</a>
         <a href="{{ url_for('wesell_support', area='advertise') }}">Advertise With Us</a>

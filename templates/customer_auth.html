@@ -477,7 +477,8 @@
                 </div>
             </div>
 
-            <button type="submit"
+            {% if mode == 'register' %}{% with action_kind="buyer" %}{% include "cars_accept.html" %}{% endwith %}{% endif %}
+<button type="submit"
                     class="ws-customer-submit">
 
                 {{ "Create Account"

@@ -265,6 +265,9 @@ def close_db(_):
 
 
 
+import cars_agreements
+app.jinja_env.globals["cars_version"] = cars_agreements.VERSION
+
 def init_db():
 
     conn = connect_main_db()
@@ -620,6 +623,7 @@ def init_db():
             )
         """)
 
+        cars_agreements.initialize(conn)
         wesell_customer_deletion.init_schema(conn)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS wesell_dealer_deletion_requests (
@@ -1636,6 +1640,7 @@ def vehicle(vid):
 def register():
 
     if request.method == "POST":
+        cars_agreements.require_acceptance()
 
         name = request.form.get(
 
@@ -1737,6 +1742,7 @@ def register():
 
                 user_id = cur.fetchone()["id"]
 
+                cars_agreements.record(db(), "buyer", user_id)
                 db().commit()
 
 
@@ -1787,6 +1793,7 @@ def register():
 @app.route("/dealer/register", methods=["GET", "POST"])
 def dealer_register():
     if request.method == "POST":
+        cars_agreements.require_acceptance()
         name = request.form.get("name", "").strip()
         dealership = request.form.get("dealership", "").strip()
         city = request.form.get("city", "").strip()
@@ -1817,6 +1824,7 @@ def dealer_register():
                         "INSERT INTO users(email,password_hash,name,phone,role,dealer_id) VALUES(?,?,?,?,?,?)",
                         (email, password_hash, name, phone, "dealer", dealer_id),
                     )
+                    cars_agreements.record(conn, "dealer", dealer_id)
                     conn.commit()
                     flash("Dealership application submitted. You can sign in after WE-SELL approves your dealership.", "success")
                     return redirect(url_for("login"))
@@ -1970,6 +1978,7 @@ def customer_login():
 def customer_register():
 
     if request.method == "POST":
+        cars_agreements.require_acceptance()
 
         name = request.form.get("name", "").strip()[:100]
         email = request.form.get("email", "").strip().lower()[:254]
@@ -2003,6 +2012,7 @@ def customer_register():
                 ))
 
                 user_id = cur.fetchone()["id"]
+                cars_agreements.record(db(), "buyer", user_id)
                 db().commit()
 
                 session.clear()
@@ -2473,6 +2483,7 @@ def dashboard():
 @login_required("buyer")
 
 def inquire(vid):
+    cars_agreements.require_acceptance()
 
     v = db().execute("""
 
@@ -2576,6 +2587,7 @@ def inquire(vid):
 
 
 
+    cars_agreements.record(db(), "inquiry", lead_id)
     db().commit()
     _wesell_send_inquiry_alert(
         v["dealer_id"], lead_id, v, g.user, note,
@@ -6302,7 +6314,7 @@ def how_it_works():
 
     return render_template("how.html")
 
-@app.get("/cars/<any(terms,privacy,cookies):page>")
+@app.get("/cars/<any(terms,privacy,cookies,seller,dealer,safety,ai):page>")
 def cars_site_policy(page):
     if is_travelers():
         abort(404)

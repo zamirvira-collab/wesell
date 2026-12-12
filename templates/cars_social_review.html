@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Continue to WE-SELL Cars{% endblock %}
+{% block content %}
+<form method="post" action="{{ url_for('customer_social.start', provider=provider) }}" style="max-width:480px;margin:48px auto;padding:20px">
+<h1>Continue with {{ provider|title }}</h1>
+<p>Sign in or create a shopper account using your provider’s identity and email.</p>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% with action_kind='buyer' %}{% include 'cars_accept.html' %}{% endwith %}
+<button class="btn gold" type="submit">Continue with {{ provider|title }}</button>
+<a href="{{ url_for('customer_login') }}">Cancel</a>
+</form>
+{% endblock %}

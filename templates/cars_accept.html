@@ -1,0 +1,10 @@
+{% if not is_travelers() %}
+<div style="margin:16px 0;padding:14px;background:#f0f6fb;color:#163750;border-radius:10px;font:15px/1.55 system-ui;text-align:left">
+  <input id="cars-agree-{{ action_kind }}" type="checkbox" name="cars_agreement" required value="{{ cars_version }}" style="display:inline-block;width:19px;height:19px;vertical-align:middle;margin:0 5px 0 0;appearance:auto">
+  <label for="cars-agree-{{ action_kind }}" style="display:inline;color:inherit;font:inherit">I’m at least 18{% if action_kind == 'dealer' %} and authorized to represent this dealership{% endif %}. I agree to the</label>
+  <a style="color:#075292;text-decoration:underline" target="_blank" rel="noopener" href="{{ url_for('cars_site_policy', page='terms') }}">Terms of Use</a>{% if action_kind in ['seller','dealer'] %} and the
+  <a style="color:#075292;text-decoration:underline" target="_blank" rel="noopener" href="{{ url_for('cars_site_policy', page=action_kind) }}">{{ 'Private Seller Agreement' if action_kind == 'seller' else 'Dealer Advertising Terms' }}</a>{% endif %}.
+  <div style="margin-top:6px">{{ {'dealer':'We use business and contact details to review applications and administer partner accounts.', 'buyer':'We use your contact details to set up and manage your account.', 'seller':'WE-SELL receives your contact and vehicle details to review your request.', 'inquiry':'The dealership receives your inquiry. Email sharing above is optional.'}[action_kind] }}
+  <a style="color:#075292;text-decoration:underline" target="_blank" rel="noopener" href="{{ url_for('cars_site_policy', page='privacy') }}">Privacy Policy</a></div>
+</div>
+{% endif %}

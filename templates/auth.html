@@ -732,7 +732,8 @@ body:has(.ws-dealer-page) .navbar {
 
                 {% endif %}
 
-                <button
+                {% if mode == 'register' %}{% with action_kind="dealer" %}{% include "cars_accept.html" %}{% endwith %}{% endif %}
+<button
                     type="submit"
                     class="ws-dealer-submit">
 

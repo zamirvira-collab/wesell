@@ -1,5 +1,6 @@
 """WE-SELL About, Support, Feedback, and the private submissions inbox."""
 import re
+import cars_agreements
 from time import time
 from uuid import uuid4
 
@@ -105,6 +106,7 @@ def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
             if request.form.get("seller_request") == "1":
                 if not dealership_help:
                     abort(400)
+                cars_agreements.require_acceptance()
                 fields = {"year": 4, "make": 50, "model": 50, "trim": 60, "mileage": 7,
                           "zip_code": 5, "condition": 16, "asking_price": 8, "vin": 17, "notes": 2000}
                 car = {key: request.form.get(key, "").strip() for key in fields}
@@ -153,6 +155,8 @@ def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
                     VALUES(?,?,?,?,?,?,?,?,?)
                 """, (reference, kind, values["topic"], values["name"], email, values["message"],
                       values["account_type"], values["business"], values["phone"]))
+                if request.form.get("seller_request") == "1":
+                    cars_agreements.record(conn, "seller", reference)
                 conn.commit()
                 session["wesell_last_public_message"] = now
                 session["wesell_public_message_receipt"] = {"kind": kind, "reference": reference}
@@ -288,7 +292,8 @@ PUBLIC_PAGE = """{% extends 'base.html' %}
 {% if kind == 'support' %}<label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="30" value="{{ values.phone }}"></label>{% endif %}
 <label>Message<textarea name="message" required minlength="10" maxlength="4000" aria-describedby="ws-message-hint">{{ values.message }}</textarea></label>
 <p class="hint" id="ws-message-hint">Do not include passwords, card numbers, or ID documents.</p>
-<button type="submit">{{ 'Send support request' if kind == 'support' else 'Send feedback' }}</button>
+{% if not is_travelers() %}<p>We store your details and message to review and respond. Leave out sensitive documents. <a href="/cars/privacy" target="_blank" rel="noopener">Privacy Policy</a></p>{% endif %}
+<button type="submit">{{ 'Send support request'  if kind == 'support' else 'Send feedback' }}</button>
 </form>
 {% if kind == 'support' %}
 <aside class="support-side">

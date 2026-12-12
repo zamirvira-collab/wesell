@@ -1,3 +1,6 @@
+import cars_agreements
+from wesell_sites import is_travelers
+from flask import render_template
 import re
 import secrets
 import psycopg2
@@ -18,7 +21,7 @@ customer_social = Blueprint(
 PROVIDERS = ("google", "facebook")
 
 
-@customer_social.get("/customer/auth/<provider>")
+@customer_social.route("/customer/auth/<provider>", methods=["GET","POST"])
 def start(provider):
 
     if provider not in PROVIDERS:
@@ -30,6 +33,11 @@ def start(provider):
         flash("Social sign-in is not configured.", "error")
         return redirect(url_for("customer_login"))
 
+    if not is_travelers():
+        if request.method == "GET":
+            return render_template("cars_social_review.html", provider=provider)
+        cars_agreements.require_acceptance()
+        session["cars_social_version"] = cars_agreements.VERSION
     session["customer_social_provider"] = provider
 
     callback = url_for(
@@ -60,6 +68,9 @@ def start(provider):
 @customer_social.get("/customer/auth/<provider>/callback")
 def callback(provider):
 
+    version = session.pop("cars_social_version", None)
+    if not is_travelers() and version != cars_agreements.VERSION:
+        return redirect(url_for("customer_social.start", provider=provider))
     expected = session.pop(
         "customer_social_provider", None
     )
@@ -194,7 +205,9 @@ def callback(provider):
                     provider, provider_id, user_id
                 ))
 
-                conn.commit()
+            if not is_travelers():
+                cars_agreements.social_receipt(conn, user_id, version)
+            conn.commit()
 
         session.clear()
         session["uid"] = user_id

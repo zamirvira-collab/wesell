@@ -46,6 +46,7 @@
       <button type="button" data-topic="partner">Business accounts</button>
     </div>
     <p id="ws-chat-state" class="ws-chat-notice" role="status"></p>
+    {% if not is_travelers() and ai_enabled %}<small>AI chat sends your question and recent messages to OpenAI. Leave out private details. <a href="/cars/ai" target="_blank" rel="noopener">AI limits</a></small>{% endif %}
     <form>
       <input name="question" aria-label="Your question" placeholder="Ask a question" maxlength="600" autocomplete="off" required>
       <input name="csrf" type="hidden" value="{{ csrf }}">
