@@ -1,9 +1,10 @@
 """Context for the customer dealership marketplace using eligible vehicle rows."""
 
 from flask import g, request
+from wesell_dealership_search import PER_PAGE, results_page
 
 
-def dealership_context(rows, conn, can_save):
+def dealership_context(filters, args, condition, conn, can_save):
     """Add optional buyer filters after the original condition and ZIP search."""
     model = request.args.get("model", "").strip()[:100]
     body_style = request.args.get("body_style", "").strip().casefold()[:60]
@@ -11,26 +12,33 @@ def dealership_context(rows, conn, can_save):
     year = non_negative_int("year")
     max_price = non_negative_int("max_price")
     max_mileage = non_negative_int("max_mileage")
-    body_styles = sorted({
-        str(car.get("body_style") or car.get("body_type"))
-        for car in rows if car.get("body_style") or car.get("body_type")
-    }, key=str.casefold)
+    style = "COALESCE(NULLIF(to_jsonb(v)->>'body_style',''), to_jsonb(v)->>'body_type')"
+    styles = conn.execute("SELECT DISTINCT " + style + " AS style " + filters, args)
+    body_styles = sorted((r["style"] for r in styles if r["style"]), key=str.casefold)
 
-    rows = [
-        car for car in rows
-        if (not model or model.casefold() in str(car["model"]).casefold())
-        and (year is None or car["year"] == year)
-        and (max_price is None or car["price"] <= max_price)
-        and (max_mileage is None or car["mileage"] <= max_mileage)
-        and (not body_style or str(car.get("body_style") or car.get("body_type") or "").casefold() == body_style)
-    ]
-    sort_options = {
-        "price-asc": ("price", False), "price-desc": ("price", True),
-        "mileage": ("mileage", False), "year": ("year", True),
-    }
-    if sort in sort_options:
-        column, descending = sort_options[sort]
-        rows.sort(key=lambda car: car[column], reverse=descending)
+    params = list(args)
+    if model:
+        filters += " AND strpos(LOWER(v.model), LOWER(?)) > 0"
+        params.append(model)
+    if body_style:
+        filters += " AND LOWER(" + style + ")=LOWER(?)"
+        params.append(body_style)
+    for clause, value in (("v.year=?", year), ("v.price<=?", max_price), ("v.mileage<=?", max_mileage)):
+        if value is not None:
+            filters += " AND " + clause
+            params.append(value)
+
+    order = {
+        "price-asc": "v.price ASC, ", "price-desc": "v.price DESC, ",
+        "mileage": "v.mileage ASC, ", "year": "v.year DESC, ",
+    }.get(sort, "") + "v.created_at DESC, v.id DESC"
+    count = conn.execute("SELECT COUNT(*) AS n " + filters, params).fetchone()["n"]
+    pagination = results_page(count, condition)
+    rows = conn.execute("""
+        SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
+               v.image_url, d.name AS dealer_name, d.city
+    """ + filters + " ORDER BY " + order + " LIMIT ? OFFSET ?",
+        params + [PER_PAGE, pagination.pop("offset")]).fetchall()
 
     buyer = g.get("user")
     can_save = bool(can_save and buyer and buyer["role"] == "buyer")
@@ -43,7 +51,7 @@ def dealership_context(rows, conn, can_save):
             ).fetchall()
         }
     return {
-        "vehicles": rows, "can_save": can_save, "saved_ids": saved_ids, "body_styles": body_styles,
+        **pagination, "vehicles": rows, "can_save": can_save, "saved_ids": saved_ids, "body_styles": body_styles,
         "filters": {
             "model": model, "body_style": body_style, "sort": sort,
             "year": "" if year is None else year,

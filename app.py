@@ -155,15 +155,12 @@ app = Flask(__name__)
 
 
 
-app.secret_key = os.environ.get(
+import cars_security
+from cars_distance import nearby_filter
 
-    "SECRET_KEY",
-
-    secrets.token_hex(32)
-
-)
-
-
+app.secret_key = os.environ.get("SECRET_KEY")
+if not (app.secret_key or "").strip():
+    raise RuntimeError("Configure a stable SECRET_KEY before starting WE-SELL.")
 
 app.config.update(
 
@@ -171,7 +168,7 @@ app.config.update(
 
     SESSION_COOKIE_SAMESITE="Lax",
 
-    SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",
+    SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "1") != "0",
 
     MAX_CONTENT_LENGTH=100 * 1024 * 1024
 
@@ -623,6 +620,7 @@ def init_db():
             )
         """)
 
+        cars_security.initialize(conn)
         cars_agreements.initialize(conn)
         wesell_customer_deletion.init_schema(conn)
         conn.execute("""
@@ -952,62 +950,21 @@ def lead_for_role(lead_id):
 
 
 
-@lru_cache(maxsize=4096)
-
 def zip_coordinates(zip_code):
-
-    if not re.fullmatch(r"\d{5}", zip_code or ""):
-
+    if not re.fullmatch(r"[0-9]{5}", zip_code or ""):
         return None
-
-
-
     try:
-
-        with urlopen(
-
-            f"https://api.zippopotam.us/us/{zip_code}",
-
-            timeout=4
-
-        ) as response:
-
-            data = json.load(response)
-
-
-
-        place = data["places"][0]
-
-
-
-        return (
-
-            float(place["latitude"]),
-
-            float(place["longitude"])
-
-        )
-
-
-
-    except (
-
-        OSError,
-
-        ValueError,
-
-        KeyError,
-
-        IndexError,
-
-        TypeError
-
-    ):
-
+        return _lookup_zip(zip_code)
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        # Let the next search retry transient failures.
         return None
 
 
-
+@lru_cache(maxsize=4096)
+def _lookup_zip(zip_code):
+    with urlopen(f"https://api.zippopotam.us/us/{zip_code}", timeout=4) as response:
+        place = json.load(response)["places"][0]
+    return float(place["latitude"]), float(place["longitude"])
 
 
 def distance_miles(point_a, point_b):
@@ -1100,6 +1057,8 @@ def home():
         return rentals()
 
 
+    if any("\x00" in value for _, value in request.args.items(multi=True)):
+        abort(400, "Invalid search input.")
     legacy_search = any(key in request.args for key in ("q", "make", "condition", "zip", "distance"))
     if request.endpoint == "home" and legacy_search:
         from wesell_dealership_search import SEARCH_PARAMETERS
@@ -1185,17 +1144,6 @@ def home():
 
 
     sql = """
-
-        SELECT
-
-            v.*,
-
-            d.name AS dealer_name,
-
-            d.city,
-
-            d.zip_code AS dealer_zip_code
-
         FROM vehicles v
 
         JOIN dealers d ON v.dealer_id=d.id
@@ -1244,96 +1192,15 @@ def home():
 
 
 
-    sql += " ORDER BY v.created_at DESC, v.id DESC"
-
-
-
-    all_vehicles = db().execute(
-
-        sql,
-
-        args
-
-    ).fetchall()
-
-
-
-    vehicles = all_vehicles
-
-
-
     if selected_zip and selected_distance != "nationwide":
-
-        origin = zip_coordinates(selected_zip)
-
-
-
-        if origin is None:
-
-            flash(
-
-                "ZIP code could not be located. "
-
-                "Please try another ZIP code.",
-
-                "error"
-
-            )
-
-            vehicles = []
-
-
-
+        area = nearby_filter(db(), sql, args, selected_zip, int(selected_distance),
+                             zip_coordinates, distance_miles)
+        if area is None:
+            flash("ZIP code could not be located. Please try another ZIP code.", "error")
+            sql += " AND FALSE"
         else:
-
-            nearby = []
-
-
-
-            for vehicle in all_vehicles:
-
-                vehicle_zip = (
-
-                    vehicle["zip_code"]
-
-                    or vehicle["dealer_zip_code"]
-
-                )
-
-
-
-                coords = (
-
-                    zip_coordinates(vehicle_zip)
-
-                    if vehicle_zip
-
-                    else None
-
-                )
-
-
-
-                if coords is not None:
-
-                    miles = distance_miles(
-
-                        origin,
-
-                        coords
-
-                    )
-
-
-
-                    if miles <= int(selected_distance):
-
-                        nearby.append(vehicle)
-
-
-
-            vehicles = nearby
-
+            sql += area[0]
+            args.extend(area[1])
 
 
     from wesell_dealership_search import landing_context
@@ -1341,14 +1208,12 @@ def home():
 
     if request.endpoint == "wesell_market_dealership_results":
         from wesell_market_public import dealership_context
-        from wesell_dealership_search import results_page
 
         context = dealership_context(
-            vehicles, db(), "wesell_account_vehicle_save" in app.view_functions
+            sql, args, selected_condition, db(), "wesell_account_vehicle_save" in app.view_functions
         )
         from flask import make_response
 
-        context.update(results_page(context, selected_condition))
         response = make_response(render_template(
             "_ws_market_dealer_results.html", **context, makes=makes, q=q,
             selected_make=make, selected_zip=selected_zip,
@@ -1358,6 +1223,10 @@ def home():
             response.headers["Cache-Control"] = "private, no-store"
         return response
 
+    vehicles = db().execute(
+        "SELECT v.*, d.name AS dealer_name, d.city, d.zip_code AS dealer_zip_code " +
+        sql + " ORDER BY v.created_at DESC, v.id DESC", args
+    ).fetchall()
     return render_template(
 
         "home.html",
@@ -1935,6 +1804,10 @@ def shopper_account():
 def customer_login():
 
     if request.method == "POST":
+        limited = cars_security.login_limit(db())
+        if limited:
+            return limited
+
 
         email = request.form.get(
             "email", ""
@@ -2040,6 +1913,10 @@ def customer_register():
 def login():
 
     if request.method == "POST":
+        limited = cars_security.login_limit(db())
+        if limited:
+            return limited
+
 
         u = db().execute(
 
@@ -3802,12 +3679,15 @@ def wesell_owner_dealer_account_deletions():
                 or request.form.get("processed") != "yes"):
             abort(400)
         row = conn.execute("""
-            SELECT id, kind, email FROM wesell_dealer_deletion_requests
+            SELECT id, kind, email, user_id, dealer_id FROM wesell_dealer_deletion_requests
             WHERE id=? AND completed_at IS NULL FOR UPDATE
         """, (request_id,)).fetchone()
         if not row:
             conn.rollback()
             flash("This request is already closed or no longer available.", "error")
+        elif cars_security.still_active(conn, row):
+            conn.rollback()
+            flash("The account is still active. Complete the requested deletion before sending confirmation.", "error")
         else:
             try:
                 _wesell_send_deletion_completion(row)
@@ -6390,7 +6270,7 @@ def dealer_directory():
 
             ON v.dealer_id=d.id
 
-            AND v.active=1
+            AND v.active=1 AND v.condition IN ('new','used')
 
         WHERE d.approved=1
 
@@ -6881,7 +6761,7 @@ def dealer_inventory(dealer_id):
 
     sql = """
 
-        SELECT v.* FROM vehicles v WHERE dealer_id=? AND active=1
+        SELECT v.* FROM vehicles v WHERE dealer_id=? AND active=1 AND condition IN ('new','used')
 
     """
 
@@ -6994,7 +6874,7 @@ def dealer_inventory(dealer_id):
 
         FROM vehicles
 
-        WHERE dealer_id=? AND active=1
+        WHERE dealer_id=? AND active=1 AND condition IN ('new','used')
 
         ORDER BY make
 
@@ -7008,7 +6888,7 @@ def dealer_inventory(dealer_id):
 
         FROM vehicles
 
-        WHERE dealer_id=? AND active=1
+        WHERE dealer_id=? AND active=1 AND condition IN ('new','used')
 
     """, (dealer_id,)).fetchone()[0]
 

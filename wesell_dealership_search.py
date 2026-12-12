@@ -34,8 +34,7 @@ def landing_context(connection):
     return {"selected_condition": condition, "makes": makes, "shop_styles": styles}
 
 
-def results_page(context, condition):
-    count = len(context["vehicles"])
+def results_page(count, condition):
     last = max(1, (count + PER_PAGE - 1) // PER_PAGE)
     raw = request.args.get("page", "")
     number = int(raw) if raw.isascii() and raw.isdecimal() and len(raw) <= 9 else 1
@@ -44,7 +43,7 @@ def results_page(context, condition):
     query = {key: request.args[key] for key in SEARCH_PARAMETERS if request.args.get(key)}
     query["condition"] = condition
     return {
-        "vehicles": context["vehicles"][start:start + PER_PAGE],
+        "offset": start,
         "result_count": count,
         "page": page,
         "last_page": last,

@@ -17,7 +17,7 @@ def featured_context(connect):
                v.image_url, d.name AS dealer_name, d.city
         FROM vehicles v
         JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.active=1 AND d.approved=1
+        WHERE v.active=1 AND d.approved=1 AND v.condition IN ('used','new')
     """
     if zip_code:
         query += " AND COALESCE(NULLIF(TRIM(v.zip_code), ''), NULLIF(TRIM(d.zip_code), '')) = ?"

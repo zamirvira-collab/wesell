@@ -2,13 +2,15 @@
 
 import re
 
+from cars_distance import nearby_filter
+
 from flask import Blueprint, jsonify, request, url_for
 
 
 def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
     api = Blueprint("wesell_mobile_dealership", __name__, url_prefix="/api/v1/dealership")
     active = " FROM vehicles v JOIN dealers d ON d.id=v.dealer_id WHERE v.active=1 AND d.approved=1"
-    columns = """SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
+    columns = """SELECT v.id, v.dealer_id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
         v.condition, v.image_url, v.dc_photos, v.description, d.name AS dealer_name, d.city"""
     ordering = {
         "recent": "v.created_at DESC, v.id DESC",
@@ -21,6 +23,7 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
     def public_listing(row):
         return {
             "id": row["id"],
+            "dealer_id": row["dealer_id"],
             "year": row["year"],
             "make": row["make"],
             "model": row["model"],
@@ -52,6 +55,28 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
                 models.setdefault(row["make"], []).append(row["model"])
         return jsonify(makes=sorted(models, key=str.casefold), models=models)
 
+    @api.get("/dealers")
+    def directory():
+        postal = request.args.get("zip", "").strip()
+        if postal and not re.fullmatch(r"[0-9]{5}", postal):
+            return jsonify(error="Enter a valid five-digit ZIP code."), 400
+        conn = connect()
+        params = []
+        if postal:
+            filters = active + " AND v.condition IN ('new','used')"
+            area = nearby_filter(conn, filters, [], postal, 50, zip_coordinates, distance_miles)
+            if area is None:
+                return jsonify(error="ZIP code could not be located."), 422
+            filters += area[0]
+            params = area[1]
+        else:
+            filters = (" FROM dealers d LEFT JOIN vehicles v ON v.dealer_id=d.id"
+                       " AND v.active=1 AND v.condition IN ('new','used') WHERE d.approved=1")
+        rows = conn.execute("SELECT d.id, d.name, d.city, COUNT(v.id) AS listings" + filters
+                            + " GROUP BY d.id, d.name, d.city ORDER BY LOWER(d.name), d.id", params)
+        return jsonify(dealers=[dict(id=r["id"], name=r["name"], city=r["city"] or "",
+                                     listings=r["listings"]) for r in rows])
+
     @api.get("/inventory")
     def inventory():
         condition = request.args.get("condition", "used")
@@ -69,8 +94,16 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
 
         params = [condition]
         filters = active + " AND v.condition=?"
+        if "dealer_id" in request.args:
+            dealer = request.args["dealer_id"]
+            if not re.fullmatch(r"[1-9][0-9]{0,9}", dealer) or int(dealer) > 2147483647:
+                return jsonify(error="Invalid dealership."), 400
+            filters += " AND d.id=?"
+            params.append(int(dealer))
         for field in ("make", "model"):
             value = request.args.get(field, "").strip()
+            if "\x00" in value:
+                return jsonify(error="Invalid make or model."), 400
             if len(value) > 100:
                 return jsonify(error="Make or model is too long."), 400
             if value:
@@ -84,31 +117,16 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
         page = int(page)
         offset = (page - 1) * per_page
         order = " ORDER BY " + ordering.get(request.args.get("sort"), ordering["recent"])
-        query = columns + filters + order
-
+        connection = connect()
         if postal:
-            origin = zip_coordinates(postal)
-            if origin is None:
+            area = nearby_filter(connection, filters, params, postal, 50, zip_coordinates, distance_miles)
+            if area is None:
                 return jsonify(error="This ZIP code could not be located. Check the ZIP or search without it."), 422
-            rows = connect().execute(
-                columns + ", COALESCE(NULLIF(TRIM(v.zip_code), ''), d.zip_code) AS listing_zip"
-                + filters + order, params,
-            ).fetchall()
-            coordinates = {postal: origin}
-            matches = []
-            for row in rows:
-                listing_zip = (row["listing_zip"] or "").strip()
-                if listing_zip not in coordinates:
-                    coordinates[listing_zip] = zip_coordinates(listing_zip)
-                point = coordinates[listing_zip]
-                if point is not None and distance_miles(origin, point) <= 50:
-                    matches.append(row)
-            total = len(matches)
-            rows = matches[offset:offset + per_page]
-        else:
-            connection = connect()
-            total = connection.execute("SELECT COUNT(*) AS total" + filters, params).fetchone()["total"]
-            rows = connection.execute(query + " LIMIT ? OFFSET ?", params + [per_page, offset]).fetchall()
+            filters += area[0]
+            params.extend(area[1])
+        total = connection.execute("SELECT COUNT(*) AS total" + filters, params).fetchone()["total"]
+        rows = connection.execute(columns + filters + order + " LIMIT ? OFFSET ?",
+                                  params + [per_page, offset]).fetchall()
         return jsonify(items=[public_listing(row) for row in rows], total=total, page=page,
                        has_more=offset + per_page < total)
 
@@ -116,7 +134,7 @@ def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
     def listing(vehicle_id):
         if vehicle_id > 2147483647:
             return jsonify(error="This vehicle is no longer available."), 404
-        row = connect().execute(columns + active + " AND v.id=?", (vehicle_id,)).fetchone()
+        row = connect().execute(columns + active + " AND v.condition IN ('new','used') AND v.id=?", (vehicle_id,)).fetchone()
         if row is None:
             return jsonify(error="This vehicle is no longer available."), 404
         return jsonify(public_listing(row))

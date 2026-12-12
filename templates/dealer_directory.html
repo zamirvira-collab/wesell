@@ -106,7 +106,7 @@
     margin: 0 0 6px;
 }
 
-.dealer-location {
+.dealer-address {
     color: #c4d4e6;
     font-size: 13px;
 }
@@ -203,11 +203,9 @@
                     <div>
                         <h3>{{ dealer.name }}</h3>
 
-                        <div class="dealer-location">
-                            &#128205; {{ dealer.city }}
-                            {% if dealer.zip_code %}
-                                {{ dealer.zip_code }}
-                            {% endif %}
+                        <div class="dealer-address">
+                            <div class="dealer-location" style="display:inline">&#128205; {{ dealer.city }}</div>
+                            {% if dealer.zip_code %} {{ dealer.zip_code }}{% endif %}
                         </div>
                     </div>
 
