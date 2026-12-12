@@ -15,3 +15,7 @@ for (const button of document.querySelectorAll(".cars-toggle")) {
     }
   });
 }
+
+const shop = document.querySelector('.ws-shop');
+const launcher = document.getElementById('ws-chat-launcher');
+if (shop && launcher) shop.append(launcher);

@@ -18,10 +18,20 @@ def landing_context(connection):
     makes = connection.execute("""
         SELECT DISTINCT v.make
         FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.active=1 AND d.approved=1 AND v.condition=?
+        WHERE v.active=1 AND d.approved=1 AND v.condition IN ('used', 'new')
         ORDER BY v.make
-    """, (condition,)).fetchall()
-    return {"selected_condition": condition, "makes": makes}
+    """).fetchall()
+    styles = {"used": set(), "new": set()}
+    if request.endpoint in ("home", "wesell_market_dealerships"):
+        for row in connection.execute("""
+            SELECT DISTINCT v.condition,
+                   LOWER(COALESCE(NULLIF(to_jsonb(v)->>'body_style',''), to_jsonb(v)->>'body_type')) AS style
+            FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
+            WHERE v.active=1 AND d.approved=1 AND v.condition IN ('used','new')
+        """).fetchall():
+            if row["style"]:
+                styles[row["condition"]].add(row["style"])
+    return {"selected_condition": condition, "makes": makes, "shop_styles": styles}
 
 
 def results_page(context, condition):

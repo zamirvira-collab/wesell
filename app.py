@@ -1066,6 +1066,12 @@ def wesell_market_dealerships():
 
 @app.get("/dealerships/results")
 def wesell_market_dealership_results():
+    budget = request.args.get("budget")
+    if budget in {"10000", "15000", "20000", "25000"}:
+        from wesell_dealership_search import SEARCH_PARAMETERS
+        query = {key: request.args[key] for key in SEARCH_PARAMETERS if request.args.get(key)}
+        query["max_price"] = budget
+        return redirect(url_for("wesell_market_dealership_results", **query))
     return home()
 
 
@@ -1097,9 +1103,10 @@ def home():
             k: request.args[k] for k in (*SEARCH_PARAMETERS, "page") if k in request.args
         }))
     if request.endpoint == "home" and not legacy_search:
-        from wesell_market_explore import featured_context
+        from wesell_dealership_search import landing_context
 
-        return render_template("_ws_market_home.html", **featured_context(db))
+        from wesell_market_explore import featured_context
+        return render_template("_ws_market_home.html", **landing_context(db()), **featured_context(db))
 
     q = request.args.get("q", "").strip()[:100]
 
@@ -1227,7 +1234,7 @@ def home():
 
     if make:
 
-        sql += " AND v.make=?"
+        sql += " AND LOWER(v.make)=LOWER(?)"
 
         args.append(make)
 

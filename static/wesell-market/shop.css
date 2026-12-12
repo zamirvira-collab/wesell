@@ -1,0 +1,64 @@
+.ws-shop {width:min(94%,1320px);margin:20px auto 0;color:#102d48;font:16px/1.5 Arial, sans-serif,sans-serif}
+.ws-shop * {box-sizing:border-box}
+.ws-shop .scenic {position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:clamp(46px,6vw,90px) 6% 112px;background:#12304b}
+.scenic img,.scenic:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 60%;z-index:-2}
+.scenic:after {content:"";background:linear-gradient(90deg,#061f38de,rgba(6,31,56,.67) 29%,transparent 63%);z-index:-1}
+.ws-shop h1,.ws-shop h2,.ws-shop p {margin:0;text-align:left}
+.ws-shop h1 {color:white;font:750 clamp(48px,5.3vw,78px)/1 Arial, sans-serif;letter-spacing:-.055em}
+.ws-shop p {color:white;font-size:17px;margin-top:18px;max-width:290px}
+#car-finder {position:relative;margin:-70px auto 0;width:90%;padding:20px 26px 26px;background:white;box-shadow:0 8px 36px #12345718;border-radius:20px}
+.modes {display:flex;gap:24px;margin-bottom:18px}
+#car-finder label {display:block;margin:0;font:650 14px/1.4 Arial, sans-serif;color:#173650;min-width:0}
+.modes span {display:block;font-size:16px;cursor:pointer;padding:5px 0 9px;color:#516679;border-bottom:3px solid transparent}
+#car-finder .modes input {position:absolute;width:1px;height:1px;opacity:0}
+.modes input:checked+span {border-color:#ef821c;color:#102d48}
+.modes input:focus-visible+span {outline:2px solid #0862ad}
+.finder-row,.styles>div,.help-links {display:grid;gap:14px}
+.finder-row {grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+#car-finder .finder-row input,.ws-shop button {width:100%;height:50px;margin:6px 0 0;padding:0 14px;border:1px solid #ccd9e3;border-radius:11px;background:white;color:#102d48;font:400 16px Arial, sans-serif}
+.ws-shop button {cursor:pointer;font-weight:650}
+.ws-shop .finder-row button {background:#075eab;color:white;display:flex;align-items:center;justify-content:center;gap:9px;border:none}
+.ws-shop .finder-row button:hover {background:#034579}
+.ws-shop .styles,.ws-shop .help-links {width:90%;margin:44px auto}
+.ws-shop h2 {font-size:clamp(23px,2vw,31px);letter-spacing:-.04em;margin-bottom:14px;color:#102d48}
+.styles>div {grid-template-columns:repeat(6,minmax(0,1fr))}
+.ws-shop .styles button {background:#f2f6fa;height:auto;border:1px solid transparent;padding:14px 5px 17px;border-radius:16px}
+.styles svg {display:block;width:88%;max-width:140px;margin:0 auto 6px}
+.ws-shop .styles button:hover {background:#e5f2fe;border-color:#94bfde}
+.help-links {grid-template-columns:repeat(3,1fr);border-block:1px solid #dae3eb;padding:22px 0}
+.help-links a {color:#085895;text-decoration:none;font-weight:600;text-align:center}
+.help-links a:after {content:" →"}
+.help-links a:hover {text-decoration:underline}
+@media(max-width:950px){
+.finder-row {grid-template-columns:1fr 1fr}
+.finder-row button {grid-column:1/-1}
+.styles>div {grid-template-columns:repeat(3,1fr)}
+.help-links {grid-template-columns:1fr}
+}
+@media(max-width:600px){
+.ws-shop {width:100%;margin:0 auto}
+.ws-shop .scenic {border-radius:0;padding:36px 5% 112px}
+.scenic img {object-position:64% center}
+.scenic:after {background:linear-gradient(90deg,#061f38ce,transparent 90%)}
+.ws-shop h1 {font-size:34px}
+.ws-shop p {display:none}
+#car-finder {width:93%;padding:14px 16px 18px;margin-top:-46px}
+#car-finder .finder-row input {padding:0 8px;height:45px}
+.finder-row,.styles>div {gap:9px}
+.ws-shop .styles,.ws-shop .help-links {width:92%;margin:30px auto}
+.ws-shop .styles button {font-size:14px;padding:10px 1px}
+}
+.ws-shop:has([value=new]:checked) .for-used,
+.ws-shop:has([value=used]:checked) .for-new {display:none}
+.styles>div.budgets {grid-template-columns:repeat(4,1fr)}
+.ws-shop .budgets button {padding:20px 4px;background:#edf5fb;color:#104673;font-size:17px}
+.ws-cars .ws-shop #ws-chat-launcher {position:static;display:block;margin:12px auto 30px}
+.ws-cars .ws-shop #ws-chat-launcher[hidden] {display:none}
+@media(max-width:660px){
+.styles>div.budgets {grid-template-columns:repeat(2,1fr)}
+.ws-shop .budgets button {font-size:15px}
+}
+.ws-shop .shop-feature {display:flex;align-items:center;flex-wrap:wrap;gap:20px;width:90%;margin:auto;color:#134b7b;text-decoration:none;overflow-wrap:anywhere}
+.shop-feature img {width:min(230px,100%);border-radius:16px}
+.shop-feature strong {font-size:22px;color:#102d48}
+.shop-feature:hover strong {text-decoration:underline}

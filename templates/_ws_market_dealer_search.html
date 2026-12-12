@@ -1,38 +1,72 @@
 {% extends "base.html" %}
-
-{% set new = selected_condition == 'new' %}
-{% block title %}{{ 'New' if new else 'Used' }} Car Search | WE-SELL{% endblock %}
+{% block title %}{{ selected_condition|title }} cars | WE-SELL{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
-<div class="wm-market wm-wrap wm-shop">
-
-  <section class="wm-shop-hero" aria-labelledby="wm-shop-title">
-    <div class="wm-shop-intro">
-      <nav class="wm-shop-modes" aria-label="Vehicle condition">
-        <a href="{{ url_for('wesell_market_dealerships', condition='used') }}"{% if not new %} aria-current="page"{% endif %}>Used Cars</a>
-        <a href="{{ url_for('wesell_market_dealerships', condition='new') }}"{% if new %} aria-current="page"{% endif %}>New Cars</a>
-      </nav>
-      <h1 id="wm-shop-title">Find {{ selected_condition }} cars</h1>
-      <p>Search local dealerships by model, location and price.</p>
-  <form id="dealer-results" class="wm-form wm-shop-search" method="get" action="{{ url_for('wesell_market_dealership_results') }}">
-    <input type="hidden" name="condition" value="{{ selected_condition }}">
-    <div class="wm-fields">
-      <label>Make<select name="make"><option value="">Any make</option>{% for row in makes %}<option value="{{ row.make }}">{{ row.make }}</option>{% endfor %}</select></label>
-      <label>Model<input name="model" placeholder="Any model" maxlength="100"></label>
-      <label>ZIP code<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code"></label>
-      <label>Max price ($)<input type="number" name="max_price" inputmode="numeric" min="0" max="9999999999" placeholder="Any price"></label>
-      <button class="wm-button">Search {{ selected_condition }} cars →</button>
+<link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/shop.css') }}">
+<div class="ws-shop">
+  <section class="scenic">
+    <img src="{{ url_for('static',filename='wesell-market/home.webp') }}" alt="" fetchpriority="high">
+    <div><h1>Find your<br>next car.</h1><p>Browse new and used cars from local dealers.</p></div>
+  </section>
+  <form id="car-finder" action="{{ url_for('wesell_market_dealership_results') }}" method="get">
+    <div class="modes" role="group" aria-label="Condition">
+      {% for mode in ['used','new'] %}
+      <label><input type="radio" name="condition" value="{{ mode }}" {% if mode == selected_condition %}checked{% endif %}><span>{{ mode|title }} cars</span></label>
+      {% endfor %}
+    </div>
+    <div class="finder-row">
+      <label>Make<input list="car-makes" name="make" maxlength="50" placeholder="Any make"></label>
+      <datalist id="car-makes">{% for row in makes %}<option value="{{ row.make }}"></option>{% endfor %}</datalist>
+      <label>Model<input name="model" maxlength="100" placeholder="Any model"></label>
+      <label>ZIP code<input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="Nationwide"></label>
+      <label>Max price<input name="max_price" type="number" min="0" max="9999999999" inputmode="numeric" placeholder="Any price"></label>
+      <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search cars</button>
     </div>
   </form>
+  {% for mode in ['used','new'] %}
+  {% set available = shop_styles[mode] %}
+  <section class="styles for-{{ mode }}">
+    {% if available.intersection(['suv','sedan','pickup','coupe','minivan','hatchback']) %}
+    <h2>Shop by body style</h2>
+    <div>
+    {% for name,roof,glass in [
+    ('SUV','L24 19 Q26 14 34 14 H78 Q88 14 106 32','M26 30 L30 18 H79 Q86 18 100 31Z'),
+    ('Sedan','L27 31 Q46 12 72 18 Q81 19 102 33','M33 31 Q50 16 72 21 Q81 22 94 32Z'),
+    ('Pickup','L52 32 V15 H85 L101 31','M56 30 V19 H83 L96 30Z'),
+    ('Coupe','L34 31 Q64 9 99 34','M40 31 Q65 17 92 33Z'),
+    ('Minivan','L18 15 Q19 12 29 12 H75 Q86 12 110 34','M22 30 V16 H76 Q83 16 103 32Z'),
+    ('Hatchback','L33 19 Q52 12 73 17 L96 32','M35 30 L38 21 Q54 16 72 20 L90 31Z')] if name|lower in available %}
+      <button type="submit" form="car-finder" name="body_style" value="{{ name }}">
+        <svg aria-hidden="true" viewBox="0 0 140 70" fill="#193952">
+          <ellipse cx="70" cy="59" rx="62" ry="2" opacity=".12"/>
+          <path d="M11 51 L12 33 {{ roof }} Q128 34 130 41 L131 52 Q71 56 11 51Z" fill="#acc9da" stroke="#284860" stroke-width="1.6"/>
+          <path d="{{ glass }}"/><path d="M61 16V31" stroke="#acc9da" stroke-width="3"/>
+          <path d="M16 36L121 37M46 48H93" stroke="white" stroke-width="2"/>
+          <path d="M12 37h8" stroke="#dc6036" stroke-width="4"/>
+          {% for x in [33,108] %}<circle cx="{{ x }}" cy="50" r="11"/><circle cx="{{ x }}" cy="50" r="6" fill="#edf4fa"/><circle cx="{{ x }}" cy="50" r="3" fill="#7893a6"/>{% endfor %}
+        </svg>{{ name }}
+      </button>
+    {% endfor %}
     </div>
-    <div class="cars-scene"><img src="{{ url_for('static', filename='wesell-market/buy.webp') }}" alt="" fetchpriority="high"></div>
+    {% else %}
+    <h2>Shop by budget</h2>
+    <div class="budgets">
+      {% for amount in [10000,15000,20000,25000] %}
+      <button form="car-finder" type="submit" name="budget" value="{{ amount }}">Up to {{ '${:,}'.format(amount) }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
   </section>
-  <nav class="cars-shortcuts" aria-label="More ways to shop">
-    <a href="{{ url_for('wesell_market_dealership_results',condition=selected_condition) }}">Browse all {{ selected_condition }} cars <span>→</span></a>
-    <a href="{{ url_for('dealer_directory') }}">Find a dealership <span>→</span></a>
-    <a href="/ai-tools">Compare cars &amp; costs <span>→</span></a>
-  </nav>
-  <div class="wm-shop-partner"><strong>Have a dealership?</strong> <a href="/support?area=advertise">Advertise your inventory →</a></div>
+  {% endfor %}
+  {% if featured_car %}
+  <a class="shop-feature" href="{{ url_for('vehicle',vid=featured_car.id) }}">
+    {% if featured_car.image_url %}<img loading="lazy" src="{{ featured_car.image_url }}" alt="">{% endif %}
+    <span>Featured listing<br><strong>{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}</strong><br>{{ featured_car.dealer_name }}{% if featured_car.price %} · ${{ '{:,}'.format(featured_car.price) }}{% endif %}</span>
+  </a>
+  {% endif %}
+  <section class="help-links">
+    <a href="{{ url_for('dealer_directory') }}">Find a dealership</a>
+    <a href="/ai-tools">Compare cars and costs</a>
+    <a href="{{ url_for('wesell_used_car_guide') }}">Used car buying guide</a>
+  </section>
 </div>
 {% endblock %}
