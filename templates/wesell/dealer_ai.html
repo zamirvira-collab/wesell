@@ -26,6 +26,9 @@
 #pro .backlink{border:0;padding:0;background:none;color:#16577a;justify-self:start}
 #pro .vehicle{padding:14px 0;border-bottom:1px solid #dee6ee;justify-content:space-between}
 #pro input[type=range]{padding:0;accent-color:#16577a}
+#pro :focus-visible{outline:3px solid #1674bb;outline-offset:3px}
+#pro [role="status"]{overflow-wrap:anywhere}
+@media(max-width:768px){ #pro input,#pro select,#pro textarea{font-size:16px;min-width:0;max-width:100%;box-sizing:border-box}}
 </style>
 <div id="pro" class="stack">
 <section id="studio" class="stack">
@@ -120,7 +123,7 @@
 <label id="platformLabel">Platform<select id="platform"><option>Facebook Marketplace</option><option>Instagram</option><option>Craigslist</option></select></label>
 <label>Editable draft<textarea rows="8" id="ad"></textarea></label>
 <div class="row"><button class="primary" id="copyFB" data-url="{{ create }}">Copy ad &amp; open Facebook ↗</button><button data-copy="ad">Copy</button><button data-share="ad">Share</button><button id="review">Review draft</button></div>
-<p id="coach" class="msg"></p></div>
+<p id="coach" role="status" class="msg"></p></div>
 <div class="row"><button data-go="photo">Prepare a vehicle photo</button></div>
 </section>
 <section id="reply" hidden class="box stack">
@@ -153,6 +156,6 @@
 <p class="hint" id="modelInfo"></p>
 <p class="hint">Review all drafts. Nothing is posted or sent automatically. Copy your work before leaving this page. Phone reminders and conversations stay on their original device.</p>
 </div>
-<script src="{{ url_for('static', filename='dealer-studio-v2.js') }}" defer></script>
+<script src="{{ url_for('static', filename='dealer-studio-v2.js', version='rc13') }}" defer></script>
 
 <script src="{{ url_for('static', filename='market-week.js', version='fields1') }}" defer></script>

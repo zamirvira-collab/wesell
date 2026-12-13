@@ -102,11 +102,18 @@ let rows = [], page = 0, query, total, selected;
 async function inventory(filters,n) {
   const params = new URLSearchParams(filters);
   params.set('page',n);
-  const response = await fetch('/api/v1/dealership/inventory?'+params);
-  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Inventory unavailable. Try again or enter the vehicle manually.');
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error || 'Unable to load inventory.');
-  return data;
+  const deadline=new AbortController();
+  const timer=setTimeout(()=>deadline.abort(),15000);
+  try {
+    const response = await fetch('/api/v1/dealership/inventory?'+params,{signal:deadline.signal});
+    if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Inventory unavailable. Try again or enter the vehicle manually.');
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || 'Unable to load inventory.');
+    return data;
+  } catch(error) {
+    if(deadline.signal.aborted) throw Error('Inventory timed out. Try again or enter the vehicle manually.');
+    throw error;
+  } finally { clearTimeout(timer); }
 }
 function list(id,items,selectable) {
   $(id).replaceChildren();
@@ -138,7 +145,7 @@ function search(n) {
     if (n===1) { page=0; rows=[]; $('cars').replaceChildren(); $('moreCars').hidden=true; put('resultsInfo','Searching…'); }
     let data;
     try { data = await inventory(params,n); }
-    catch(e) { put('resultsInfo','Search failed.'); throw e; }
+    catch(e) { put('resultsInfo',e.message || 'Search failed.'); throw e; }
     query=params; page=n; total=data.total; rows.push(...data.items);
     $('moreCars').hidden=!data.has_more;
     filter(); say('');
@@ -178,7 +185,7 @@ async function compare(v) {
 }
 
 // Keep each editable platform draft separate until the page closes.
-let drafts=[], verifiedFacts='', platformNames=[];
+let drafts=[], verifiedNumbers=[], verifiedFacts='', platformNames=[];
 function clearDrafts() {
   drafts=[]; $('ad').value=''; $('drafts').hidden=true; $('platform').selectedIndex=0; put('coach','');
 }
@@ -223,7 +230,7 @@ $('campaign').onsubmit=event=>{
   ];
   run(async()=>{
     const ai=manual?null:await generate(channels.map(channel=>'Write one concise '+channel+' ad. Include the exact asking price and mileage. Facts: '+JSON.stringify(facts)));
-    drafts=ai||templates; verifiedFacts=facts; platformNames=channels;
+    drafts=ai||templates; verifiedFacts=facts; verifiedNumbers=[price,miles]; platformNames=channels;
     $('drafts').hidden=false; $('platform').selectedIndex=0; displayDraft();
     say(ai?'AI drafts ready. Verify all claims.':'Standard templates used. No AI generation.');
     $('drafts').scrollIntoView({block:'nearest'});
@@ -235,14 +242,13 @@ $('review').onclick=()=>{
   run(async()=>{
     const ai=await generate(['Briefly review the '+platformNames[$('platform').selectedIndex]+' draft for incorrect details or unsupported claims. Facts and draft: '+JSON.stringify([verifiedFacts,text])]);
     // Match complete dollar and mileage values, not substrings of larger numbers.
-    const expected=verifiedFacts.split('\n')[1].split(' · ').slice(0,2);
     const amounts=[...text.matchAll(/\$\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?(?!\w|[.,]\d)/g)];
-    const miles=[...text.matchAll(/(?:^|[^\w.,$])(\d{1,3}(?:,\d{3})+|\d+)\s*mi(?:les?)?\b/gi)];
-    const checks=expected.filter((field,index)=>{
+    const miles=[...text.matchAll(/(?:^|[^\w.,$+−-])(\d{1,3}(?:,\d{3})+|\d+)\s*mi(?:les?)?\b/gi)];
+    const checks=verifiedNumbers.filter((field,index)=>{
       const value=Number(field.replace(/\D/g,''));
       return ![amounts,miles][index].some(match=>Number(match[1].replaceAll(',',''))===value);
     });
-    put('coach',ai?'AI review · '+ai[0]:'Local text check · '+(checks.length?'Check these missing exact values: '+checks.join(', '):'Price and mileage text found. Verify context, condition, disclosures and availability manually.'));
+    put('coach',(ai?'AI review · '+ai[0]+'\n':'')+'Local text check · '+(checks.length?'Check these missing exact values: '+checks.join(', '):'Price and mileage text found. Verify context, condition, disclosures and availability manually.'));
     say('');
   });
 };

@@ -2227,8 +2227,8 @@ def reset_password(token):
 
             valid = datetime.fromisoformat(record["expires_at"]) > datetime.now(timezone.utc)
 
-        except ValueError:
-
+        except (ValueError, TypeError, OverflowError):
+            # Reject malformed or timezone-naive expiry data without a server error.
             pass
 
     if not valid:

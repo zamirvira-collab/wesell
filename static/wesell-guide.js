@@ -38,18 +38,26 @@ $('manualCar').onsubmit=e=>{
   for(const k of ['year','mileage','price'])car[k]=Number(car[k]);
   add(car);
 };
-async function feed(params,id){
-  const r=await fetch('/api/v1/dealership/inventory'+(id?'/'+id:'?'+new URLSearchParams(params)));
-  if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Inventory unavailable. Try manual entry.');
-  const data=await r.json();if(!r.ok)throw Error(data.error||'Listing unavailable.');return data;
+async function feed(params,id,deadline=new AbortController()){
+  const timer=setTimeout(()=>deadline.abort(),15000);
+  try {
+    const r=await fetch('/api/v1/dealership/inventory'+(id?'/'+id:'?'+new URLSearchParams(params)),{signal:deadline.signal});
+    if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Inventory unavailable. Try manual entry.');
+    const data=await r.json();if(!r.ok)throw Error(data.error||'Listing unavailable.');return data;
+  } catch(error) {
+    if(deadline.signal.aborted) throw Error('Inventory timed out. Try again or enter the vehicle manually.');
+    throw error;
+  } finally { clearTimeout(timer); }
 }
-let filters,page=0,searchID=0;
+let searchRequest,filters,page=0,searchID=0;
 async function search(n){
   const token=++searchID;
+  searchRequest?.abort();
+  searchRequest=new AbortController();
   $('searchStatus').textContent='Searching…';$('loadMore').hidden=true;
   if(n===1)$('matches').replaceChildren();
   try {
-    const data=await feed({...filters,page:n});
+    const data=await feed({...filters,page:n},null,searchRequest);
     if(searchID!==token)return;
     page=n;
     $('searchStatus').textContent=data.total?data.total+' listings found.':'No matches. Broaden your criteria or enter a vehicle above.';
@@ -60,7 +68,12 @@ async function search(n){
       $('matches').append(card);
     }
     $('loadMore').hidden=!data.has_more;
-  }catch(e){if(token===searchID)$('searchStatus').textContent=e.message;}
+  }catch(e){
+    if(token===searchID){
+      $('searchStatus').textContent=e.message;
+      $('loadMore').hidden=n===1;
+    }
+  }finally{if(token===searchID)searchRequest=null;}
 }
 $('findCars').onsubmit=e=>{e.preventDefault();filters=Object.fromEntries(new FormData(e.target));search(1);};
 $('loadMore').onclick=()=>search(page+1);
@@ -103,20 +116,26 @@ $('estimate').onsubmit=e=>{
   const monthly=r?principal*r/(-Math.expm1(-n*Math.log1p(r))):principal/n;
   $('costOutput').textContent='Purchase total '+money(total)+'\nAmount financed '+money(principal)+'\nMonthly payment '+money(monthly)+'\nMonthly payment plus running costs '+money(monthly+Number(a.operating))+'\nEstimated interest '+money(Math.max(0,monthly*n-principal));
 };
+let vinRequest;
 $('vinForm').onsubmit=async e=>{
   e.preventDefault();
   const vin=$('vinText').value.toUpperCase(),out=$('vinResult');
+  vinRequest?.abort();
+  const current=vinRequest=new AbortController();
+  const timer=setTimeout(()=>current.abort(),15000);
   out.textContent='Checking NHTSA…';
   try{
-    const r=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+vin+'?format=json',{referrerPolicy:'no-referrer'});
+    const r=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+vin+'?format=json',{referrerPolicy:'no-referrer',credentials:'omit',signal:current.signal});
     if(!r.ok)throw Error();
     const item=(await r.json()).Results[0];
-    if($('vinText').value.toUpperCase()!==vin)return;
+    if(current!==vinRequest || $('vinText').value.toUpperCase()!==vin)return;
     const fields={ModelYear:'Year',Make:'Make',Model:'Model',Trim:'Trim',BodyClass:'Body',DriveType:'Drive',FuelTypePrimary:'Fuel',TransmissionStyle:'Transmission',EngineCylinders:'Cylinders'};
     out.textContent=(String(item.ErrorCode)!=='0'?'Partial or invalid VIN. Check before relying on results. '+(item.ErrorText||'')+'\n':'')+Object.entries(fields).filter(([k])=>item[k]).map(([k,v])=>v+' · '+item[k]).join('\n');
-  }catch{out.textContent='Could not load VIN data. Try the official decoder below.';}
+  }catch{
+    if(current===vinRequest)out.textContent='Could not load VIN data. Try the official decoder below.';
+  }finally{clearTimeout(timer);if(current===vinRequest)vinRequest=null;}
 };
-$('vinText').oninput=()=>$('vinResult').textContent='';
+$('vinText').oninput=()=>{vinRequest?.abort();vinRequest=null;$('vinResult').textContent='';};
 $('explain').onclick=()=>{$('goalAI').selectedIndex=2;show('write');};
 function standard(i,es,notes){
   const car=cars[0]?info(cars[0]):'';

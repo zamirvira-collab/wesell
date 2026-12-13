@@ -7,6 +7,9 @@ const server=spawn(process.env.P || 'python3',['-B','audit/staging/browser.py'],
 // Always use an ephemeral profile and isolate macOS credential storage.
 const profile=mkdtempSync('/private/tmp/ws-browser-');
 const chrome=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless','--password-store=basic','--use-mock-keychain','--remote-debugging-pipe','--disable-background-networking','--disable-sync','--no-first-run','--host-resolver-rules=MAP * ~NOTFOUND','--user-data-dir='+profile,'about:blank'],{env:{HOME:profile,PATH:process.env.PATH,TMPDIR:profile},stdio:['ignore','ignore','ignore','pipe','pipe']});
+chrome.once('exit',(code,signal)=>{
+  if(!chrome.killed){console.error('Chrome exited before test completion',code,signal);server.kill();process.exit(2)}
+});
 let seq=0,sessionId,buffer='',pending=new Map(),queue=[],errors=0;
 const flask=req=>new Promise(resolve=>{queue.push(resolve);server.stdin.write(JSON.stringify(req)+'\n')});
 createInterface({input:server.stdout}).on('line',line=>queue.shift()(JSON.parse(line)));

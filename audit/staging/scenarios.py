@@ -139,6 +139,12 @@ class Scenarios:
                     self.assertEqual(self.post('/forgot-password',email=email).status_code,302)
                 send.assert_called_once()
                 url=urlsplit(send.call_args.args[1])
+            expires=self.db.execute("SELECT expires_at FROM password_reset_tokens WHERE used_at IS NULL").fetchone()["expires_at"]
+            self.db.execute("UPDATE password_reset_tokens SET expires_at='2099-01-01T00:00:00' WHERE used_at IS NULL")
+            self.db.commit()
+            self.assertEqual(self.client.get(url.path).location,'/forgot-password')
+            self.db.execute("UPDATE password_reset_tokens SET expires_at=? WHERE used_at IS NULL",(expires,))
+            self.db.commit()
             response=self.client.get(url.path)
             self.assertEqual(response.status_code,200)
             self.assertTrue(response.cache_control.no_store)
