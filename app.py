@@ -6932,7 +6932,6 @@ _agreement_register_routes(
 from wesell_dealer_documents import init_schema as _dealer_documents_init_schema
 from wesell_dealer_documents import register_routes as _dealer_documents_register_routes
 
-_dealer_documents_init_schema(connect_main_db)
 _dealer_documents_register_routes(
     owner_portal, db, _agreement_owner_required, _agreement_owner_csrf, _agreement_verify_owner_csrf,
 )
@@ -7004,6 +7003,7 @@ def _init_wesell_dealership_feed_ids():
 
 
 init_db()
+_dealer_documents_init_schema(connect_main_db)
 _ws_contact_init(connect_main_db)
 _wesell_dealer_policy_init(connect_main_db)
 _init_wesell_dealership_feed_ids()
