@@ -1474,6 +1474,7 @@ def vehicle(vid):
         WHERE v.id=?
 
           AND v.active=1
+          AND v.condition IN ('new', 'used')
 
           AND d.approved=1
 
@@ -2391,6 +2392,7 @@ def inquire(vid):
         WHERE v.id=?
 
           AND v.active=1
+          AND v.condition IN ('new', 'used')
 
           AND d.approved=1
 
@@ -2715,7 +2717,7 @@ def _wesell_render_saved_cars(template):
     if not buyer or buyer["role"] != "buyer":
         return render_template(template)
     account_saves = db().execute("""
-        SELECT v.id, v.year, v.make, v.model, v.active, d.approved
+        SELECT v.id, v.year, v.make, v.model, v.active, v.condition, d.approved
         FROM wesell_account_vehicle_saves s
         JOIN vehicles v ON v.id=s.vehicle_id
         JOIN dealers d ON d.id=v.dealer_id
@@ -2733,7 +2735,7 @@ def _wesell_render_saved_cars(template):
       <ul>
         {% for car in account_saves %}
           <li style="margin: 10px 0">
-            {% if car.active == 1 and car.approved == 1 %}
+            {% if car.active == 1 and car.approved == 1 and car.condition in ("new", "used") %}
               <a href="{{ url_for('vehicle', vid=car.id) }}">{{ car.year }} {{ car.make }} {{ car.model }}</a>
             {% else %}
               {{ car.year }} {{ car.make }} {{ car.model }} (listing unavailable)
@@ -2776,6 +2778,7 @@ def wesell_account_vehicle_save(vid):
             SELECT v.id, ?
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
             WHERE v.id=? AND v.active=1 AND d.approved=1
+              AND v.condition IN ('new', 'used')
             ON CONFLICT (vehicle_id, buyer_id) DO NOTHING
         """, (buyer_id, vid))
     else:
