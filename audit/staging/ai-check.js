@@ -1,7 +1,7 @@
 const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/strict');
 const pages=JSON.parse(fs.readFileSync(0,'utf8'));
 const wait=()=>new Promise(r=>setImmediate(r));
-function tools(kind,model){
+function tools(kind,model,timeout=setTimeout){
   const ids={};
   function element(id){
     return {id,value:'',selectedIndex:0,children:[],elements:{amount:{}},dataset:{},append(...items){this.children.push(...items)},
@@ -17,7 +17,7 @@ function tools(kind,model){
     return {headers:{get:()=>'application/json'},ok:true,json:async()=>pages.inventory[n-1]};
   };
   const form=class{constructor(el){return Object.entries(el.fields||{})}};
-  const context={document,fetch,window:{LanguageModel:model},location:{hash:'',search:''},URLSearchParams,FormData:form,confirm:()=>true};
+  const context={setTimeout:timeout,clearTimeout,AbortController,document,fetch,window:{LanguageModel:model},location:{hash:'',search:''},URLSearchParams,FormData:form,confirm:()=>true};
   const file=kind==='shopper'?'wesell-guide.js':'dealer-studio-v2.js';
   vm.runInNewContext(fs.readFileSync('static/'+file,'utf8'),context,{filename:file,timeout:2000});
   return ids;
@@ -56,5 +56,25 @@ function tools(kind,model){
     else{ai.writeReply.onclick();await wait();assert.equal(ai.answer.value,'Simulated response')}
     assert(disposed);
   }
+  for(const kind of ['shopper','dealer']){
+    for(const stall of ['create','prompt']){
+      let expire, disposed=false, finish;
+      const pending=new Promise(resolve=>{finish=resolve});
+      const session={prompt:()=>pending,destroy(){disposed=true}};
+      const model={create:()=>stall==='create'?pending:Promise.resolve(session)};
+      const ui=tools(kind,model,callback=>{expire=callback});
+      if(kind==='shopper')ui.askLocal.onclick();else ui.writeReply.onclick();
+      await wait();
+      assert.equal(typeof expire,'function','AI needs a deadline when '+stall+' stalls');
+      expire();await wait();
+      const output=kind==='shopper'?ui.aiOutput:ui.answer;
+      assert(output.value.length>0);
+      const fallback=output.value;
+      finish(stall==='create'?session:'late reply');await wait();
+      assert.equal(output.value,fallback);
+      assert(disposed);
+    }
+  }
+  console.log('Both tools recover from stalled startup and inference, discard late output and release sessions.');
   console.log('Simulated browser model response and cleanup passed for both interfaces. No real AI inference or browser rendering.');
 })().catch(e=>{console.error(e);process.exitCode=1});
