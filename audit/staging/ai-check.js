@@ -49,6 +49,15 @@ function tools(kind,model,timeout=setTimeout){
   d.campaign.onsubmit({...event,submitter:{value:'template'}});await wait();
   assert.match(d.ad.value,/Synthetic sedan/);assert.match(d.ad.value,/14,000/);
   console.log('Dealer inventory, median, fallback reply and advertisement template passed');
+  for(const [text,found] of [
+    ['$14,000 · 30,000 mi',true], ['$14000.00 / 30000 miles',true],
+    ['$140,000 · 30,000 mi',false], ['$14,000.50 · 30,000 mi',false],
+    ['$14,000 · 130,000 mi',false], ['$14,000 · 30,000 minutes',false]
+  ]){
+    d.ad.value=text;d.review.onclick();await wait();
+    assert.equal(d.coach.textContent.includes('Price and mileage text found.'),found,text);
+  }
+  console.log('Dealer fallback rejects mismatched price, mileage and units');
   for(const kind of ['shopper','dealer']){
     let disposed=false;
     const ai=tools(kind,{create:async()=>({prompt:async()=>'Simulated response',destroy(){disposed=true}})});

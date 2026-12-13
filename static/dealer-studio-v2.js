@@ -234,7 +234,14 @@ $('review').onclick=()=>{
   if(!text || text.length>1800) return say('Review requires a draft of 1–1,800 characters.');
   run(async()=>{
     const ai=await generate(['Briefly review the '+platformNames[$('platform').selectedIndex]+' draft for incorrect details or unsupported claims. Facts and draft: '+JSON.stringify([verifiedFacts,text])]);
-    const checks=verifiedFacts.split('\n')[1].split(' · ').slice(0,2).filter(f=>!text.replaceAll(',','').includes(f.replaceAll(',','')));
+    // Match complete dollar and mileage values, not substrings of larger numbers.
+    const expected=verifiedFacts.split('\n')[1].split(' · ').slice(0,2);
+    const amounts=[...text.matchAll(/\$\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?(?!\w|[.,]\d)/g)];
+    const miles=[...text.matchAll(/(?:^|[^\w.,$])(\d{1,3}(?:,\d{3})+|\d+)\s*mi(?:les?)?\b/gi)];
+    const checks=expected.filter((field,index)=>{
+      const value=Number(field.replace(/\D/g,''));
+      return ![amounts,miles][index].some(match=>Number(match[1].replaceAll(',',''))===value);
+    });
     put('coach',ai?'AI review · '+ai[0]:'Local text check · '+(checks.length?'Check these missing exact values: '+checks.join(', '):'Price and mileage text found. Verify context, condition, disclosures and availability manually.'));
     say('');
   });
