@@ -226,6 +226,13 @@ class Workflows(unittest.TestCase):
         fields["cars_agreement"] = app.cars_agreements.VERSION
         self.assertEqual(self.post("/support",**fields).status_code,303)
         self.assertEqual(self.db.execute("SELECT topic FROM wesell_public_messages").fetchone()["topic"],"seller")
+        receipt = self.db.execute("""
+            SELECT r.version, r.accepted_at FROM cars_agreement_receipts r
+            JOIN wesell_public_messages m ON m.id=r.reference_id
+            WHERE m.topic='seller' AND r.action='seller'
+        """).fetchone()
+        self.assertEqual(receipt["version"], app.cars_agreements.VERSION)
+        self.assertTrue(receipt["accepted_at"])
         self.assertEqual(self.post("/support",**fields).status_code,429)
 
     def test_buyer_deletion(self):

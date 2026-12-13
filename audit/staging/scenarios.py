@@ -11,6 +11,62 @@ from test_cars_workflows import app, Workflows, API
 real_alert=app._wesell_send_inquiry_alert
 
 class Scenarios:
+    def test_stage_inventory_edit(self):
+        import re
+        self.dealer()
+        path='/dealer/inventory/1/edit'
+        self.assertEqual(self.client.get('/dealer/inventory/27/edit').status_code,404)
+        page=self.client.get(path)
+        self.assertTrue(page.cache_control.no_store)
+        revision=re.search('name="revision" value="([^"]+)"',page.text).group(1)
+        fields=dict(revision=revision,year='2025',make='Make',model='Model',condition='used',price='2500',mileage='42',zip_code='92102')
+        self.assertEqual(self.post('/dealer/inventory/27/edit',**fields).status_code,404)
+        self.assertEqual(self.post(path,**dict(fields,price='-1')).status_code,422)
+        self.assertEqual(self.post(path,**fields).status_code,302)
+        self.assertEqual(self.client.get(API+'inventory/1').json['price'],2500)
+        self.post(path,**dict(fields,price='5000'))
+        self.assertEqual(self.client.get(API+'inventory/1').json['price'],2500)
+
+
+    def test_stage_toggle_owner(self):
+        self.dealer()
+        self.assertEqual(self.post('/dealer/vehicles/27/toggle').status_code,404)
+        self.assertEqual(self.client.get(API+'inventory/27').status_code,200)
+        for status in [404,200]:
+            self.assertIn(self.post('/dealer/vehicles/1/toggle').status_code,(302,303))
+            self.assertEqual(self.client.get(API+'inventory/1').status_code,status)
+            self.assertEqual(self.client.get('/vehicle/1').status_code,status)
+
+    def test_stage_delete_and_mail(self):
+        if not isinstance(self.db,app.DatabaseConnection):
+            self.skipTest('Requires PostgreSQL time and foreign key behavior')
+        import re
+        address='controlled@example.invalid'
+        uid=self.signup(address)
+        self.post('/vehicle/1/account-save',action='save')
+        self.post('/inquire/1',cars_agreement=self.accept,note='Synthetic')
+        self.assertTrue(self.db.execute('SELECT 1 FROM leads WHERE buyer_id=?',(uid,)).fetchone())
+        with patch.dict(os.environ,SMTP_HOST='smtp.invalid',SMTP_USER='test@example.invalid',SMTP_PASSWORD='fixture',WESELL_CARS_RESET_ORIGIN='https://stage.invalid'), patch('smtplib.SMTP') as smtp:
+            send=smtp.return_value.__enter__.return_value.send_message
+            self.post('/forgot-password',email=address)
+            send.assert_called_once()
+            msg=send.call_args.args[0]
+            self.assertEqual(str(msg['To']),address)
+            self.assertIn('https://stage.invalid/',msg.get_content())
+            send.reset_mock()
+            path='/customer/delete-account'
+            for _ in range(2):
+                self.post(path,action='send_code',email=address)
+            send.assert_called_once()
+            msg=send.call_args.args[0]
+            self.assertEqual(str(msg['To']),address)
+            code=re.search(r'\b[0-9]{8}\b',msg.get_content()).group()
+            self.assertEqual(self.post(path,action='confirm',confirm_delete='yes',code=code).status_code,303)
+            for table,column in [('users','id'),('leads','buyer_id'),('wesell_account_vehicle_saves','buyer_id'),('wesell_customer_deletion_codes','user_id')]:
+                self.assertFalse(self.db.execute('SELECT 1 FROM '+table+' WHERE '+column+'=?',(uid,)).fetchone())
+            self.assertEqual(self.client.get('/dashboard').status_code,302)
+
+
     def test_stage_eligibility(self):
         self.signup()
         self.post('/vehicle/2/account-save',action='save')
