@@ -4895,87 +4895,25 @@ def add_vehicle():
 
 
 
-            assert (
+            if not 1980 <= year <= datetime.now().year + 2:
+                raise ValueError("Invalid vehicle year")
+            if not 0 <= price <= 10000000 or not 0 <= mileage <= 2000000:
+                raise ValueError("Invalid price or mileage")
 
-                1980 <= year
+            make = request.form["make"].strip()[:50]
+            model = request.form["model"].strip()[:50]
+            if not make or not model:
+                raise ValueError("Missing make or model")
 
-                <= datetime.now().year + 2
+            vehicle_zip = request.form.get("zip_code", "").strip()
+            if vehicle_zip and not re.fullmatch(r"\d{5}", vehicle_zip):
+                raise ValueError("Invalid ZIP code")
 
-            )
+            condition = request.form.get("condition", "used").strip().lower()
+            if condition not in ("new", "used"):
+                raise ValueError("Invalid condition")
 
-
-
-            assert 0 <= price <= 10000000
-
-            assert 0 <= mileage <= 2000000
-
-
-
-            make = request.form[
-
-                "make"
-
-            ].strip()[:50]
-
-
-
-            model = request.form[
-
-                "model"
-
-            ].strip()[:50]
-
-
-
-            assert make and model
-
-
-
-            vehicle_zip = request.form.get(
-
-                "zip_code", ""
-
-            ).strip()
-
-
-
-            assert (
-
-                not vehicle_zip
-
-                or re.fullmatch(
-
-                    r"\d{5}",
-
-                    vehicle_zip
-
-                )
-
-            )
-
-
-
-            condition = request.form.get(
-
-                "condition", "used"
-
-            ).strip().lower()
-
-
-
-            assert condition in ("new", "used")
-
-
-
-        except (
-
-            ValueError,
-
-            KeyError,
-
-            AssertionError
-
-        ):
+        except (ValueError, KeyError):
 
             flash(
 
