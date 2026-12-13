@@ -635,7 +635,12 @@ def complete_social_login(provider):
                 portal,
                 provider_id,
             )
-
+            if portal == "dealer" and account_id:
+                account = conn.execute(
+                    "SELECT customer_session_version FROM users WHERE id=?", (account_id,)
+                ).fetchone()
+                if not account:
+                    account_id = None
 
     except psycopg2.IntegrityError:
         return "This social account is already linked to another business.", 409
@@ -663,6 +668,7 @@ def complete_social_login(provider):
 
     if portal == "dealer":
         session["uid"] = account_id
+        session["customer_session_version"] = account["customer_session_version"]
     else:
         session["rental_company_id"] = account_id
 

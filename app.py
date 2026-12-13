@@ -688,7 +688,10 @@ def load_user():
             session.pop("uid", None)
             session.pop("customer_session_version", None)
             g.user = None
-        elif g.user and g.user["role"] == "dealer" and not dealership_is_approved(g.user):
+        elif g.user and g.user["role"] == "dealer" and (
+            session.get("customer_session_version", 0) != g.user["customer_session_version"]
+            or not dealership_is_approved(g.user)
+        ):
             session.pop("uid", None)
             g.user = None
         elif not g.user:
@@ -1956,7 +1959,7 @@ def login():
             session["uid"] = u["id"]
             _wesell_set_staff_session(u)
 
-            if u["role"] == "buyer":
+            if u["role"] in ("buyer", "dealer"):
                 session["customer_session_version"] = u["customer_session_version"]
 
 
@@ -2076,6 +2079,21 @@ def send_customer_email(recipient, subject, body):
         return False
 
 
+@app.after_request
+def protect_recovery_response(response):
+    if request.endpoint in {"forgot_password", "reset_password"}:
+        response.headers.update({"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
+    return response
+
+
+def _cars_reset_origin():
+    # Explicit operator configuration only. Never use a request host for a reset link.
+    origin = os.environ.get("WESELL_CARS_RESET_ORIGIN", "https://www.gowesell.com")
+    if not re.fullmatch(r"https://(?:[a-z0-9][a-z0-9-]{0,61}\.)+[a-z]{2,63}", origin):
+        raise RuntimeError("Expected a dedicated HTTPS origin for password recovery")
+    return origin
+
+
 def send_password_reset_email(recipient, reset_url):
     return send_customer_email(
         recipient,
@@ -2160,7 +2178,7 @@ def forgot_password():
 
                 db().commit()
 
-                reset_url = "https://www.gowesell.com" + url_for("reset_password", token=token)
+                reset_url = _cars_reset_origin() + url_for("reset_password", token=token)
 
                 if not send_password_reset_email(user["email"], reset_url):
 
@@ -2258,7 +2276,7 @@ def reset_password(token):
 
                 return redirect(url_for("forgot_password"))
 
-            db().execute("UPDATE users SET password_hash=? WHERE id=?",
+            db().execute("UPDATE users SET password_hash=?, customer_session_version=customer_session_version+1 WHERE id=?",
 
                          (generate_password_hash(password), record["user_id"]))
 
