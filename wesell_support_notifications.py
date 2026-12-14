@@ -17,6 +17,7 @@ from wesell_customer_pages import TOPICS
 
 TABLE = "wesell_cars_support_email_notifications"
 RECIPIENT = "dealerships@gowesell.com"
+STAGING_SERVICE_ID = "srv-dcevvv6tlv9c73bu4avg"
 MAX_ATTEMPTS = 8
 LEASE = timedelta(minutes=10)
 POLL_SECONDS = 3
@@ -72,6 +73,24 @@ def _email_address(value):
     return Address(addr_spec=value.strip())
 
 
+def _notification_recipient():
+    """Use an explicit sink on the Cars staging service; never fall back there."""
+    is_staging = (
+        os.environ.get("RENDER_SERVICE_ID", "").strip() == STAGING_SERVICE_ID or
+        os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/") ==
+        "https://wesell-staging.onrender.com"
+    )
+    if is_staging:
+        configured = os.environ.get("WESELL_CARS_SUPPORT_TEST_RECIPIENT", "").strip()
+        if not configured:
+            raise RuntimeError("Controlled Cars staging support recipient is not configured")
+        recipient = _email_address(configured)
+        if recipient.addr_spec.casefold() == RECIPIENT.casefold():
+            raise RuntimeError("Cars staging support recipient must be a controlled test inbox")
+        return recipient
+    return _email_address(RECIPIENT)
+
+
 def _submitted_at(value):
     if isinstance(value, str):
         value = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -80,7 +99,7 @@ def _submitted_at(value):
     return value.astimezone(ZoneInfo("America/Los_Angeles")).strftime("%B %d, %Y %I:%M %p %Z")
 
 
-def message_for(row):
+def message_for(row, recipient=None):
     reference = row["reference"]
     if not re.fullmatch(r"S-[0-9A-F]{32}", reference):
         raise ValueError("Invalid support reference")
@@ -90,7 +109,7 @@ def message_for(row):
     _email_address(sender)
 
     message = EmailMessage()
-    message["To"] = _email_address(RECIPIENT)
+    message["To"] = recipient or _notification_recipient()
     message["Reply-To"] = _email_address(sender)
     message["Subject"] = f"WE-SELL Cars support request {reference}"
     # Stable message ID plus a unique outbox row prevents duplicate queueing and
@@ -129,7 +148,7 @@ def send_notification(row):
     if not (host and username and password and sender and 1 <= port <= 65535):
         raise RuntimeError("SMTP configuration is incomplete")
 
-    message = message_for(row)
+    message = message_for(row, _notification_recipient())
     message["From"] = _email_address(sender)
     context = ssl.create_default_context()
     if port == 465:

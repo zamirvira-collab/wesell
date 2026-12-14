@@ -284,6 +284,37 @@ class Workflows(unittest.TestCase):
         self.assertFalse(notifications.process_one(lambda:self.db))
         self.assertEqual(self.db.execute("SELECT COUNT(*) AS n FROM wesell_public_messages WHERE id=?",(reference,)).fetchone()['n'],1)
 
+    def test_staging_support_email_requires_controlled_recipient(self):
+        notifications=wesell_support_notifications
+        row={"reference":"S-0123456789ABCDEF0123456789ABCDEF","topic":"account",
+             "name":"Fixture","email":"customer@example.invalid","phone":"",
+             "account_type":"customer","business":"","message":"Synthetic message only.",
+             "created_at":"2026-12-14T12:00:00+00:00"}
+        with patch.dict(os.environ,{"RENDER_SERVICE_ID":notifications.STAGING_SERVICE_ID},clear=False):
+            os.environ.pop("WESELL_CARS_SUPPORT_TEST_RECIPIENT",None)
+            with self.assertRaisesRegex(RuntimeError,"Controlled Cars staging support recipient"):
+                notifications._notification_recipient()
+            with patch.dict(os.environ,{"WESELL_CARS_SUPPORT_TEST_RECIPIENT":"dealerships@gowesell.com"}):
+                with self.assertRaisesRegex(RuntimeError,"must be a controlled test inbox"):
+                    notifications._notification_recipient()
+            with patch.dict(os.environ,{"WESELL_CARS_SUPPORT_TEST_RECIPIENT":"cars-qa@example.org"}):
+                self.assertEqual(str(notifications.message_for(row)["To"]),"cars-qa@example.org")
+
+    def test_staging_origin_without_service_id_also_fails_closed(self):
+        notifications=wesell_support_notifications
+        with patch.dict(os.environ,{"RENDER_SERVICE_ID":"",
+                                    "RENDER_EXTERNAL_URL":"https://wesell-staging.onrender.com"},clear=False):
+            os.environ.pop("WESELL_CARS_SUPPORT_TEST_RECIPIENT",None)
+            with self.assertRaisesRegex(RuntimeError,"Controlled Cars staging support recipient"):
+                notifications._notification_recipient()
+
+    def test_non_staging_service_keeps_fixed_support_recipient(self):
+        notifications=wesell_support_notifications
+        with patch.dict(os.environ,{"RENDER_SERVICE_ID":"srv-production-cars",
+                                    "RENDER_EXTERNAL_URL":"https://www.gowesell.com",
+                                    "WESELL_CARS_SUPPORT_TEST_RECIPIENT":"cars-qa@example.org"},clear=False):
+            self.assertEqual(str(notifications._notification_recipient()),"dealerships@gowesell.com")
+
     def test_cars_support_email_failure_retries_without_losing_request(self):
         import io, logging, smtplib
         notifications=wesell_support_notifications
