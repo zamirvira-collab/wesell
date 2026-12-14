@@ -1,7 +1,9 @@
 """Offline route regression suite. Run in a fresh process with python -B test_cars_workflows.py."""
 import os
 import sqlite3
+import subprocess
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from werkzeug.security import generate_password_hash
 
@@ -251,6 +253,12 @@ class Workflows(unittest.TestCase):
 
     def test_secure_cookie(self):
         self.assertIn("Secure",self.client.get("/customer/login").headers["Set-Cookie"])
+
+    def test_website_vin_review_reset_and_stale_response(self):
+        script = Path(__file__).resolve().parent / "audit/staging/cars-vin-check.js"
+        result = subprocess.run(["node", str(script)], cwd=script.parents[2], capture_output=True,
+                                text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

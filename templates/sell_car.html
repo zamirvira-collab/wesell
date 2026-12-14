@@ -513,6 +513,18 @@
               <input id="sc-vin" name="vin"
                      pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" minlength="17" maxlength="17"
                      placeholder="17-character Vehicle Identification Number">
+              <small>When you choose to decode this VIN, it is sent directly to NHTSA vPIC.</small>
+              <button type="button" id="sc-vin-decode" class="sc-submit" style="margin-top:8px;padding:11px">Decode VIN</button>
+              <p id="sc-vin-status" role="status" aria-live="polite" class="sc-note"></p>
+              <section id="sc-vin-review" class="sc-field" hidden aria-label="Decoded vehicle details">
+                <strong>Review decoded vehicle</strong>
+                <p id="sc-vin-result"></p>
+                <div class="line">
+                  <button type="button" id="sc-vin-confirm">Confirm vehicle</button>
+                  <button type="button" id="sc-vin-edit">Edit details</button>
+                  <button type="button" id="sc-vin-again">Scan again</button>
+                </div>
+              </section>
             </div>
 
             <div class="sc-field sc-full">
@@ -620,4 +632,5 @@
 
 </div>
 
+<script defer src="{{ url_for('static', filename='cars-vin.js') }}"></script>
 {% endblock %}
