@@ -8,9 +8,11 @@ from unittest.mock import patch
 from werkzeug.security import generate_password_hash
 
 # No real configuration, startup migrations, outgoing requests or email.
-with patch.dict(os.environ, {"SECRET_KEY": "offline-fixture", "DATABASE_URL": "postgresql://invalid.invalid/test"}, clear=True), \
+with patch.dict(os.environ, {"SECRET_KEY": "offline-fixture", "DATABASE_URL": "postgresql://invalid.invalid/test",
+                            "WESELL_SUPPORT_EMAIL_WORKER": "0"}, clear=True), \
         patch("dotenv.load_dotenv"), patch("psycopg2.connect"):
     import app
+    import wesell_support_notifications
 
 app.app.testing = True
 API = "/api/v1/dealership/"
@@ -18,7 +20,7 @@ API = "/api/v1/dealership/"
 
 class Database(sqlite3.Connection):
     def execute(self, sql, params=()):
-        sql = sql.replace("FOR UPDATE OF u", "").replace("FOR UPDATE", "")
+        sql = sql.replace("FOR UPDATE OF n SKIP LOCKED", "").replace("FOR UPDATE OF u", "").replace("FOR UPDATE", "")
         sql = sql.replace("to_jsonb(v)->>'body_style'", "v.body_style").replace("to_jsonb(v)->>'body_type'", "v.body_type")
         return super().execute(sql, params)
 
@@ -39,13 +41,20 @@ class Workflows(unittest.TestCase):
             ("psycopg2.connect", self.fail), ("socket.socket.connect", self.fail),
             ("smtplib.SMTP", self.fail), ("smtplib.SMTP_SSL", self.fail),
         ]:
-            self.enterContext(patch(target, replacement))
+            patcher = patch(target, replacement)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         db.executescript("""
             CREATE TABLE wesell_dealer_team_invites(id,email,dealer_id,expires_at,revoked_at,used_at);
             CREATE TABLE wesell_dealer_invoices(id,dealer_id,number,description,amount_cents,issued_on,due_on,status,payment_url);
             INSERT INTO wesell_dealer_invoices VALUES (1,1,'OWN','Example',500,'2026-01-01','2026-02-01','open',''),
               (2,2,'OTHER','Example',900,'2026-01-01','2026-02-01','open','');
-            CREATE TABLE wesell_public_messages(id,kind,topic,name,email,message,account_type,business,phone);
+            CREATE TABLE wesell_public_messages(id,kind,topic,name,email,message,account_type,business,phone,
+              created_at TEXT DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT);
+            CREATE TABLE wesell_cars_support_email_notifications(
+              reference TEXT PRIMARY KEY,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT DEFAULT CURRENT_TIMESTAMP,next_attempt_at TEXT DEFAULT CURRENT_TIMESTAMP,
+              claimed_at TEXT,sent_at TEXT,last_error TEXT);
             CREATE TABLE leads(id,buyer_id);
             CREATE TABLE lead_events(lead_id);
             CREATE TABLE rewards(lead_id);
@@ -236,6 +245,94 @@ class Workflows(unittest.TestCase):
         self.assertEqual(receipt["version"], app.cars_agreements.VERSION)
         self.assertTrue(receipt["accepted_at"])
         self.assertEqual(self.post("/support",**fields).status_code,429)
+
+    def test_cars_support_email_success_and_deduplication(self):
+        notifications=wesell_support_notifications
+        fields=dict(account_type='customer',topic='seller',name='Honda Civic Test',
+                    email='honda-test@example.invalid',phone='5550100200',
+                    message='Please contact me about my Honda Civic.')
+        response=self.post('/support',**fields)
+        self.assertEqual(response.status_code,303)
+        receipt=self.client.get('/support')
+        self.assertIn('Support request received',receipt.text)
+        reference=self.db.execute("SELECT id FROM wesell_public_messages WHERE kind='support'").fetchone()['id']
+        self.assertRegex(reference,r'S-[0-9A-F]{32}')
+        notification=self.db.execute("SELECT status,attempts FROM wesell_cars_support_email_notifications WHERE reference=?",(reference,)).fetchone()
+        self.assertEqual(notification,{'status':'pending','attempts':0})
+        notifications.queue_notification(self.db,reference)
+        notifications.queue_notification(self.db,reference)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) AS n FROM wesell_cars_support_email_notifications WHERE reference=?",(reference,)).fetchone()['n'],1)
+
+        cfg=dict(SMTP_HOST='smtp.invalid',SMTP_PORT='587',SMTP_USER='mailer@example.invalid',
+                 SMTP_PASSWORD='offline-fixture-only',SMTP_FROM='support@example.invalid')
+        with patch.dict(os.environ,cfg),patch('wesell_support_notifications.smtplib.SMTP') as smtp:
+            smtp.return_value.__enter__.return_value.send_message.return_value={}
+            self.assertTrue(notifications.process_one(lambda:self.db))
+            send=smtp.return_value.__enter__.return_value.send_message
+            send.assert_called_once()
+            message=send.call_args.args[0]
+            self.assertEqual(str(message['To']),'dealerships@gowesell.com')
+            self.assertEqual(str(message['From']),'support@example.invalid')
+            self.assertEqual(str(message['Reply-To']),'honda-test@example.invalid')
+            self.assertIn(reference,str(message['Subject']))
+            body=message.get_content()
+            for item in (reference,'Honda Civic Test','honda-test@example.invalid','5550100200',
+                         'Sell my car','Please contact me about my Honda Civic.','Submitted:'):
+                self.assertIn(item,body)
+        sent=self.db.execute("SELECT status,attempts,last_error FROM wesell_cars_support_email_notifications WHERE reference=?",(reference,)).fetchone()
+        self.assertEqual(sent,{'status':'sent','attempts':1,'last_error':None})
+        self.assertFalse(notifications.process_one(lambda:self.db))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) AS n FROM wesell_public_messages WHERE id=?",(reference,)).fetchone()['n'],1)
+
+    def test_cars_support_email_failure_retries_without_losing_request(self):
+        import io, logging, smtplib
+        notifications=wesell_support_notifications
+        fields=dict(account_type='customer',topic='seller',name='Synthetic Seller',
+                    email='retry-test@example.invalid',phone='5550100300',
+                    message='Private fixture message for retry test.')
+        self.assertEqual(self.post('/support',**fields).status_code,303)
+        reference=self.db.execute("SELECT id FROM wesell_public_messages WHERE kind='support'").fetchone()['id']
+        log_output=io.StringIO()
+        logger=logging.getLogger('cars-support-test')
+        handler=logging.StreamHandler(log_output)
+        logger.addHandler(handler)
+        logger.setLevel(logging.WARNING)
+        try:
+            cfg=dict(SMTP_HOST='smtp.invalid',SMTP_PORT='587',SMTP_USER='mailer@example.invalid',
+                     SMTP_PASSWORD='offline-fixture-only',SMTP_FROM='support@example.invalid')
+            with patch.dict(os.environ,cfg),patch('wesell_support_notifications.smtplib.SMTP') as smtp:
+                send=smtp.return_value.__enter__.return_value.send_message
+                send.side_effect=smtplib.SMTPException('credential-like detail must not be logged')
+                self.assertTrue(notifications.process_one(lambda:self.db,logger=logger))
+                after_failure=self.db.execute("SELECT status,attempts,last_error FROM wesell_cars_support_email_notifications WHERE reference=?",(reference,)).fetchone()
+                self.assertEqual(after_failure,{'status':'pending','attempts':1,'last_error':'SMTPException'})
+                self.assertEqual(self.db.execute("SELECT COUNT(*) AS n FROM wesell_public_messages WHERE id=?",(reference,)).fetchone()['n'],1)
+                self.assertIn('Support request received',self.client.get('/support').text)
+                self.assertNotIn('credential-like detail',log_output.getvalue())
+                self.db.execute("UPDATE wesell_cars_support_email_notifications SET next_attempt_at='2000-01-01 00:00:00+00:00' WHERE reference=?",(reference,))
+                self.db.commit()
+                send.side_effect=None
+                send.return_value={}
+                self.assertTrue(notifications.process_one(lambda:self.db,logger=logger))
+                after_retry=self.db.execute("SELECT status,attempts,last_error FROM wesell_cars_support_email_notifications WHERE reference=?",(reference,)).fetchone()
+                self.assertEqual(after_retry,{'status':'sent','attempts':2,'last_error':None})
+                self.assertEqual(send.call_count,2)
+                self.assertFalse(notifications.process_one(lambda:self.db,logger=logger))
+                self.assertEqual(send.call_count,2)
+        finally:
+            logger.removeHandler(handler)
+
+    def test_travel_support_is_not_queued_to_cars(self):
+        base='https://travelers.gowesell.com'
+        self.client.get('/support',base_url=base)
+        with self.client.session_transaction(base_url=base) as session:
+            csrf=session.setdefault('csrf','travel-fixture')
+        response=self.client.post('/support',base_url=base,data={
+            'csrf':csrf,'account_type':'customer','topic':'account','name':'Travel fixture',
+            'email':'travel-test@example.invalid','message':'Travel support fixture message only.'
+        })
+        self.assertEqual(response.status_code,303)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) AS n FROM wesell_cars_support_email_notifications").fetchone()['n'],0)
 
     def test_buyer_deletion(self):
         self.db.execute("INSERT INTO users(id,role,email,password_hash,name) VALUES (2,'buyer','fixture@example.org','disabled','Buyer')")

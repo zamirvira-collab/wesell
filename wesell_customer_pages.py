@@ -65,7 +65,7 @@ def private_page(template, **context):
     return response
 
 
-def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
+def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf, connect=None):
     # WESELL_SUPPORT_CHAT_V1
     from wesell_support_chat import register_chat
 
@@ -157,7 +157,18 @@ def register(app, owner, db, owner_required, owner_csrf, verify_owner_csrf):
                       values["account_type"], values["business"], values["phone"]))
                 if request.form.get("seller_request") == "1":
                     cars_agreements.record(conn, "seller", reference)
+                if kind == "support" and dealership_help:
+                    from wesell_support_notifications import (
+                        mark_schema_ready, queue_notification, start_worker,
+                    )
+                    queue_notification(conn, reference)
                 conn.commit()
+                if kind == "support" and dealership_help and connect is not None:
+                    mark_schema_ready()
+                    try:
+                        start_worker(app, connect)
+                    except Exception as exc:
+                        app.logger.error("Cars support notification worker could not start (%s).", type(exc).__name__)
                 session["wesell_last_public_message"] = now
                 session["wesell_public_message_receipt"] = {"kind": kind, "reference": reference}
                 return redirect(contact_url, code=303)

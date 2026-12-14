@@ -6969,7 +6969,8 @@ from we_sell_admin_portal import owner_required as _ws_contact_owner, csrf as _w
 from we_sell_admin_portal import verify_csrf as _ws_contact_verify
 from wesell_customer_pages import register as _ws_contact_register, init_schema as _ws_contact_init
 
-_ws_contact_register(app, owner_portal, db, _ws_contact_owner, _ws_contact_csrf, _ws_contact_verify)
+_ws_contact_register(app, owner_portal, db, _ws_contact_owner, _ws_contact_csrf, _ws_contact_verify,
+                     connect=connect_main_db)
 app.register_blueprint(owner_portal)
 
 
