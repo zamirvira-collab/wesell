@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Popular Searches | WE-SELL Cars{% endblock %}
+{% block content %}
+<style>
+.ws-trends {max-width:1120px; margin:36px auto 70px; padding:0 20px; color:#102b46;}
+.ws-trends h1 {font-size:clamp(30px,4vw,44px); letter-spacing:-.035em; margin:0 0 8px;}
+.ws-trends p {color:#546879; line-height:1.55;}
+.ws-trends-form {display:flex; gap:12px; align-items:end; flex-wrap:wrap; padding:20px; border:1px solid #e0e9ed; border-radius:16px; background:#f6faf9; margin:24px 0;}
+.ws-trends-form label {display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700;}
+.ws-trends-form input,.ws-trends-form select {height:46px; min-width:140px; box-sizing:border-box; padding:8px 12px; border:1px solid #bacbd2; border-radius:8px; font:inherit; background:#fff; color:#102b46;}
+.ws-trends-form button {border:0; border-radius:8px; padding:12px 22px; min-height:46px; background:#08665f; color:#fff; font-weight:700; cursor:pointer;}
+.ws-trends-tabs {display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 24px;}
+.ws-trends-tabs a {padding:9px 13px; border:1px solid #dce5ec; border-radius:24px; font-size:14px; font-weight:650; text-decoration:none; color:#102b46;}
+.ws-trends-tabs a[aria-current] {color:#fff; background:#08665f; border-color:#08665f;}
+.ws-trends-list {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; margin:22px 0;}
+.ws-trend {display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px; border:1px solid #dce5ec; border-radius:12px; text-decoration:none; color:#102b46; background:#fff;}
+.ws-trend:hover {border-color:#08665f; box-shadow:0 5px 16px #102b4610;}
+.ws-trend strong {display:block; font-size:17px; margin-bottom:5px;}
+.ws-trend small {color:#546879;}
+.ws-trend-arrow {font-size:23px; color:#08665f;}
+.ws-trends-empty {padding:30px 20px; text-align:center; border:1px dashed #b9cdd1; border-radius:14px; background:#f9fcfb;}
+.ws-trends a:focus-visible,.ws-trends button:focus-visible,.ws-trends input:focus-visible,.ws-trends select:focus-visible {outline:2px solid #08665f; outline-offset:3px;}
+</style>
+<section class="ws-trends">
+  <h1>Popular Searches</h1>
+  <p>See what other shoppers are searching for near your ZIP code.</p>
+  <form class="ws-trends-form" method="get" action="{{ url_for('wesell_popular_searches') }}">
+    <input type="hidden" name="category" value="{{ category }}">
+    <label>ZIP code<input id="ws-popular-zip" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required placeholder="Enter ZIP code" value="{{ local_zip }}"></label>
+    <label>Within<select name="distance">
+    {% for miles in ['10','25','50','100'] %}<option value="{{ miles }}"{% if miles == radius %} selected{% endif %}>{{ miles }} miles</option>{% endfor %}
+    </select></label>
+    <button type="submit">Show local searches</button>
+  </form>
+  <nav aria-label="Search trend categories" class="ws-trends-tabs">
+    {% for key, label in categories %}
+    <a href="{{ url_for('wesell_popular_searches', category=key, zip=local_zip, distance=radius) }}"{% if category == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if local_zip %}<p>Within {{ radius }} miles of {{ local_zip }} · Last 7 calendar days (UTC)</p>{% endif %}
+  {% if trends %}
+    <div class="ws-trends-list">
+    {% for trend in trends %}
+      <a class="ws-trend" href="{{ trend.url }}">
+        <span><strong>{{ trend.label }}</strong><small>{{ trend.condition|capitalize }} cars · {{ trend.hits }} recorded searches</small></span>
+        <span class="ws-trend-arrow" aria-hidden="true">›</span>
+      </a>
+    {% endfor %}
+    </div>
+  {% else %}
+    <div class="ws-trends-empty" role="status">{{ message or 'Enter your ZIP code to discover popular searches nearby.' }}</div>
+  {% endif %}
+  <p><small>Based on aggregated WE-SELL Cars search filters, not individual shoppers or listings viewed. Price ranges are grouped into budget bands. Only trends with at least five recorded searches are shown.</small></p>
+</section>
+<script>
+(() => {
+  const form = document.querySelector(".ws-trends-form");
+  const field = document.getElementById("ws-popular-zip");
+  if (!form || !field) return;
+  const query = new URLSearchParams(location.search);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("wesell_search_location") || "{}") || {};
+    if (!query.has("zip") && !field.value && /^[0-9]{5}$/.test(saved.zip || "")) {
+      field.value = saved.zip;
+      if (["10","25","50","100"].includes(saved.distance)) form.elements.distance.value = saved.distance;
+      form.requestSubmit();
+    }
+    if (/^[0-9]{5}$/.test(field.value)) {
+      sessionStorage.setItem("wesell_search_location", JSON.stringify({zip:field.value,distance:form.elements.distance.value}));
+    }
+  } catch (_) {}
+})();
+</script>
+{% endblock %}

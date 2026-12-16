@@ -1017,6 +1017,7 @@ img[data-wesell-header-logo="true"][src] {
 </script>
 
 <a href="{{ url_for('sell_car') }}" class="ws-nav-item">Sell your car</a>
+{% include "_ws_popular_searches_nav.html" %}
 <a href="/ai-tools" class="ws-nav-item">AI tools</a>
 {% endif %}
 <a href="{{ url_for('wesell_support') }}" class="ws-nav-item"><svg class="ws-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M18 19c0 2-3 3-6 3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg> Support</a>
