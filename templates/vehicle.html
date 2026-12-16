@@ -241,4 +241,30 @@
     window.addEventListener("pageshow", remember);
 })();
 </script>
+
+{% if me and me.role == "buyer"
+   and session.get("ws_popularity_buyer") == me.id
+   and request.headers.get("Sec-GPC") != "1" %}
+<script>
+(() => {
+    let sent = false;
+    function record() {
+        if (sent || document.visibilityState !== "visible"
+            || navigator.globalPrivacyControl === true) return;
+        sent = true;
+
+        fetch({{ url_for('wesell_record_vehicle_interest', vid=v.id)|tojson }}, {
+            method: "POST",
+            credentials: "same-origin",
+            body: new URLSearchParams({
+                csrf: {{ csrf|tojson }}
+            }),
+            keepalive: true
+        }).catch(() => {});
+    }
+    record();
+    document.addEventListener("visibilitychange", record);
+})();
+</script>
+{% endif %}
 {% endblock %}

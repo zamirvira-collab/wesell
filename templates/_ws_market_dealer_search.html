@@ -264,7 +264,61 @@
     View All Vehicles
 </a>
 </section>
-  <section class="help-links">
+
+<section class="ws-popular-section"
+         style="margin:36px 0">
+  <h2>Popular with Shoppers</h2>
+
+  {% if popular_cars %}
+  <div class="ws-inventory-grid">
+    {% for car in popular_cars %}
+    <a class="ws-inventory-card"
+       href="{{ url_for('vehicle', vid=car.id) }}">
+      {% if car.image_url %}
+      <img loading="lazy" src="{{ car.image_url }}"
+           alt="{{ car.year }} {{ car.make }} {{ car.model }}"
+           style="width:100%;aspect-ratio:4/3;object-fit:contain">
+      {% endif %}
+      <div style="padding:14px">
+        <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
+        <p style="font-size:22px;font-weight:700;margin:8px 0">
+          {% if car.price %}
+          ${{ '{:,}'.format(car.price) }}
+          {% else %}Contact dealer{% endif %}
+        </p>
+        {% if car.mileage is not none %}
+        <div>{{ '{:,}'.format(car.mileage) }} mi</div>
+        {% endif %}
+        <div>{{ car.dealer_name }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Popular vehicles will appear as shoppers explore listings.</p>
+  {% endif %}
+
+  {% if me and me.role == "buyer" %}
+  <form method="post"
+        action="{{ url_for('wesell_popularity_preference') }}"
+        style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if session.get("ws_popularity_buyer") == me.id %}
+    <button name="action" value="disable" type="submit">
+      Stop contributing to popularity rankings
+    </button>
+    {% elif request.headers.get("Sec-GPC") != "1" %}
+    <button name="action" value="enable" type="submit">
+      Help other shoppers discover popular cars
+    </button>
+    <p>Your future views can contribute during this session.
+       Your identity is not displayed.</p>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+
+<section class="help-links">
     <a href="{{ url_for('dealer_directory') }}">Find a dealership</a>
     <a href="/ai-tools">Compare cars and costs</a>
     <a class="for-used" href="{{ url_for('wesell_used_car_guide') }}">Used car buying guide</a>
