@@ -1,0 +1,118 @@
+<style>
+.ws-vd {color:inherit; display:grid;gap:16px}
+.ws-vd .panel{border:1px solid #c9d9dc;border-radius:16px;margin:0;padding:20px}
+.ws-vd h2{margin:0 0 14px;font-size:1.35rem}
+.ws-vd h3{margin:12px 0 8px}
+.ws-vd .ws-jump{display:flex;flex-wrap:wrap;gap:8px}
+.ws-vd .ws-jump a,.ws-vd .ws-pill{border:1px solid #a9c6c9;padding:7px 12px;border-radius:8px;font-size:.88rem;display:inline-block}
+.ws-vd dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:0}
+.ws-vd dl div{border-bottom:1px solid #c9d9dc;padding:6px 0 10px;min-width:0}
+.ws-vd dt{font-size:.82rem;opacity:.8}.ws-vd dd{font-weight:650;margin:4px 0 0}
+.ws-vd .ws-tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.ws-vd .ws-tags li{border:1px solid #a9c6c9;border-radius:8px;padding:8px 12px}
+.ws-vd .ws-value{font-size:2rem;font-weight:800;color:#0c7772}
+.ws-vd .ws-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.ws-vd .ws-calc label{display:grid;gap:4px;font-size:.9rem}
+.ws-vd .ws-calc input,.ws-vd .ws-calc select{width:100%;min-width:0;box-sizing:border-box}
+.ws-vd .ws-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ws-vd .ws-related a{border:1px solid #c9d9dc;border-radius:12px;overflow:hidden;display:block;text-decoration:none;color:inherit}
+.ws-vd .ws-related img{width:100%;height:110px;object-fit:cover;display:block}
+.ws-vd .ws-related span{display:block;padding:4px 10px}
+.ws-vd .ws-related strong{display:block;padding:8px 10px 0}
+.ws-vd .ws-price-table{width:100%;text-align:left;border-collapse:collapse}
+.ws-vd .ws-price-table td,.ws-vd .ws-price-table th{padding:8px;border-bottom:1px solid #c9d9dc}
+.ws-vd section{scroll-margin-top:100px}
+.ws-vd .ws-desc{white-space:pre-wrap;overflow-wrap:anywhere}
+.ws-vd [hidden]{display:none!important}
+</style>
+<div class="ws-vd">
+<nav class="ws-jump" aria-label="Listing sections">
+  <a href="#ws-specifications">Specifications</a>
+  <a href="#ws-history">History</a>
+  <a href="#ws-pricing">Price insights</a>
+  {% if v.price > 0 %}<a href="#ws-payment">Payment</a>{% endif %}
+  <a href="#ws-dealer">Dealership</a>
+</nav>
+<section class="panel" id="ws-specifications">
+<h2>Get to know this vehicle</h2>
+{% for group, fields in listing_details.specs.items() %}
+<h3>{{ group }}</h3>
+<dl>{% for label, value in fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{% endfor %}
+{% if listing_details.equipment %}
+<h3>Equipment &amp; safety features</h3>
+<ul class="ws-tags">{% for label in listing_details.equipment %}<li>{{ label }}</li>{% endfor %}</ul>
+<p class="muted tiny">Equipment reported by the dealership.</p>
+{% endif %}
+{% if listing_details.nhtsa_stars %}
+<h3>Safety rating</h3>
+<p><strong>{{ listing_details.nhtsa_stars }}/5</strong> · NHTSA model rating</p>
+{% if listing_details.nhtsa_description %}<p>{{ listing_details.nhtsa_description }}</p>{% endif %}
+{% endif %}
+<p class="muted tiny">Specifications not supplied by the dealership are omitted. Confirm equipment before purchase.</p>
+</section>
+<section class="panel" id="ws-history">
+<h2>Vehicle history</h2>
+{% if listing_details.flags %}
+<ul class="ws-tags">{% for flag in listing_details.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+<p class="muted">Dealer-reported information; not an independent verification.</p>
+{% else %}<p class="muted">History details have not been provided.</p>{% endif %}
+{% if listing_details.history_url %}<a href="{{ listing_details.history_url }}" rel="noopener noreferrer" target="_blank">Open dealer-provided history report ↗</a>
+{% else %}<a href="#ws-inquiry">Ask about title, accidents and ownership</a>{% endif %}
+</section>
+<section class="panel" id="ws-pricing">
+<h2>WE-SELL price insights</h2>
+<div class="ws-value">${{ '{:,}'.format(v.price) }}</div>
+{% if listing_details.comparison %}{% set comp = listing_details.comparison %}
+<p><strong>{% if comp.difference < 0 %}${{ '{:,}'.format(-comp.difference) }} below{% elif comp.difference > 0 %}${{ '{:,}'.format(comp.difference) }} above{% else %}Matches{% endif %} the comparable median asking price</strong></p>
+<p>Median: ${{ '{:,}'.format(comp.median) }} · {{ comp.count }} distinct comparable listings</p>
+<p class="muted tiny">Same year, make, model, trim and condition; mileage within 20,000 miles. Sample of up to 200 active WE-SELL listings, not a local market appraisal or sale price.</p>
+{% else %}<p class="muted">Not enough comparable listings for a reliable WE-SELL price comparison.</p>{% endif %}
+{% if listing_details.days is not none %}<p><strong>{{ listing_details.days }} days</strong> since this listing was created on WE-SELL.</p>{% endif %}
+{% if listing_details.history %}
+<details><summary>Recorded price history ({{ listing_details.history|length }} observations)</summary>
+<table class="ws-price-table"><thead><tr><th>Date (UTC)</th><th>Listed price</th></tr></thead><tbody>
+{% for event in listing_details.history %}<tr><td>{{ event.recorded_at.strftime('%b %d, %Y') }}</td><td>${{ '{:,}'.format(event.price) }}</td></tr>{% endfor %}
+</tbody></table><p class="muted tiny">Up to 20 observations since WE-SELL began tracking prices. Earlier price changes are not known.</p></details>
+{% else %}<p class="muted tiny">Recorded price history is not yet available.</p>{% endif %}
+</section>
+{% if v.price > 0 %}
+<section class="panel" id="ws-payment" data-price="{{ v.price }}">
+<h2>Estimate your payment</h2>
+<div class="ws-value" id="ws-monthly" aria-live="polite">—</div>
+<p class="muted tiny">Illustrative estimate only. Enter your own assumed APR; this is not a credit offer.</p>
+<div class="ws-calc">
+<label>Down payment ($)<input id="ws-down" type="number" min="0" max="10000000" step="0.01" value="0"></label>
+<label>Trade-in equity ($)<input id="ws-equity" type="number" min="-1000000" max="10000000" step="0.01" value="0"></label>
+<label>Estimated taxes &amp; fees ($)<input id="ws-fees" type="number" min="0" max="1000000" step="0.01" value="0"></label>
+<label>Assumed APR (%)<input id="ws-apr" type="number" min="0" max="100" step="0.01" value="8"></label>
+<label>Loan term<select id="ws-term">{% for months in [24,36,48,60,72,84] %}<option value="{{ months }}"{% if months == 60 %} selected{% endif %}>{{ months }} months</option>{% endfor %}</select></label>
+</div>
+<dl style="margin-top:16px"><div><dt>Amount financed</dt><dd id="ws-principal">—</dd></div><div><dt>Total interest</dt><dd id="ws-interest">—</dd></div><div><dt>Total loan payments</dt><dd id="ws-total">—</dd></div></dl>
+<p class="muted tiny">Taxes, registration and dealer fees are excluded unless entered above. Negative trade-in equity adds to the balance. Actual payments and eligibility depend on lender and dealer terms.</p>
+{% if me and me.role=='buyer' %}<button class="btn" type="button" id="ws-use-estimate">Add estimate to inquiry</button><p id="ws-estimate-status" role="status"></p>
+{% elif not me %}<a href="{{ url_for('login') }}">Sign in to share an estimate with your inquiry</a>{% endif %}
+</section>
+{% endif %}
+<section class="panel" id="ws-dealer">
+<h2>Meet the dealership</h2>
+{% if listing_details.dealer.has_logo %}<img src="{{ url_for('wesell_showroom_logo', dealer_id=v.dealer_id) }}" alt="" style="width:80px;height:80px;object-fit:contain;float:right">{% endif %}
+<h3>{{ v.dealer_name }}</h3>
+{% if listing_details.rating and listing_details.rating.total %}
+<p><strong>{{ '%.1f'|format(listing_details.rating.average) }}/5</strong> · {{ listing_details.rating.total }} verified purchase reviews <a href="{{ url_for('wesell_public_dealer_reviews',dealer_id=v.dealer_id) }}">Read reviews</a></p>
+{% else %}<p class="muted">No verified WE-SELL reviews yet.</p>{% endif %}
+<p>{{ listing_details.dealer.address or '' }} {{ v.city }} {{ listing_details.dealer.zip_code or '' }}</p>
+{% if listing_details.dealer.sales_phone %}<p>Sales: {{ listing_details.dealer.sales_phone }}</p>{% endif %}
+{% if listing_details.dealer.hours %}<p style="white-space:pre-line">{{ listing_details.dealer.hours }}</p>{% endif %}
+<div class="ws-jump"><a href="{{ url_for('dealer_inventory',dealer_id=v.dealer_id) }}">Browse dealer inventory</a>{% if listing_details.dealer.website %}<a href="{{ listing_details.dealer.website }}" target="_blank" rel="noopener noreferrer">Dealer website ↗</a>{% endif %}</div>
+{% if listing_details.dealer.description %}<details><summary>About this dealership</summary><p class="ws-desc">{{ listing_details.dealer.description }}</p></details>{% endif %}
+{% if v.description %}<h3>Dealer's vehicle description</h3><p class="ws-desc">{{ v.description }}</p>{% endif %}
+</section>
+{% if listing_details.related %}
+<section class="panel"><h2>More from {{ v.dealer_name }}</h2>
+<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" data-related-price="{{ car.price }}">
+{% if car.image_url %}<img src="{{ car.image_url }}" alt="{{ car.make }} {{ car.model }}" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+<strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>${{ '{:,}'.format(car.price) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span></a>{% endfor %}</div>
+<p class="muted tiny">Payment estimates use the same illustrative inputs as above.</p>
+</section>{% endif %}
+</div>

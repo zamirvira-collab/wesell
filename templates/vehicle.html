@@ -208,7 +208,11 @@
 {% else %}
 <div class="detailimage"></div>
 {% endif %}
-<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div></div><div><div class="panel sticky"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a><h3>Interested in this car?</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0">
+{% if ws_photos %}<span class="muted">{{ ws_photos|length }} vehicle photos</span>{% endif %}
+<button class="btn" id="ws-share" type="button">Share listing</button>
+</div>
+{% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div><div class="panel sticky" id="ws-inquiry"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
       <!-- WESELL_DEALER_LEAD_EMAIL_V1 -->
       <div style="margin:1rem 0;padding:14px 16px;border:1px solid #dce5f0;border-left:4px solid #dba800;border-radius:8px;background:#f5f8fc;color:#13263f;line-height:1.5">
         <strong>How the dealership can reach you</strong>
@@ -241,4 +245,5 @@
     window.addEventListener("pageshow", remember);
 })();
 </script>
+<script src="{{ url_for('static', filename='wesell_vehicle_details.js') }}" defer></script>
 {% endblock %}
