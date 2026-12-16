@@ -15,7 +15,160 @@
       .ws-travel-home .ws-travel-actions a:focus-visible{outline:3px solid white;outline-offset:4px}
       .ws-travel-home .ws-travel-actions span{color:#e1e8ee;border:1px solid #7890a3;border-radius:999px;padding:12px 18px;font-weight:650}
       @media(max-width:600px){.ws-travel-home .ws-travel-photo{aspect-ratio:4/3;border-radius:16px}.ws-travel-home .ws-travel-intro{border-radius:0 0 16px 16px}.ws-travel-home .ws-travel-actions{gap:8px}}
-    </style>
+
+/* WESELL_COMPACT_SEARCH_V1 */
+.ws-travel-home .ws-travel-photo {
+  height: clamp(220px, 24vw, 380px);
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+.ws-travel-home .ws-travel-intro {
+  padding: 18px;
+}
+.ws-travel-home .ws-travel-actions {
+  margin-top: 10px;
+}
+#rental-search {
+  max-width: 1320px;
+  margin: 18px auto 30px;
+  padding: 24px;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px #142c4010;
+  display: flex;
+  flex-direction: column;
+}
+#rental-search h1 {
+  font-size: 26px;
+  margin: 0 0 20px;
+}
+#rental-search > p:first-of-type {
+  display: none;
+}
+#rental-search > p {
+  order: 3;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+#rentalSearchForm {
+  display: grid;
+  grid-template-columns:
+    minmax(220px,2fr)
+    repeat(4,minmax(110px,1fr))
+    minmax(145px,1.15fr);
+  grid-template-areas:
+    "pickup pd pt rd rt submit"
+    "drop drop drop drop drop drop"
+    "same same type type type type"
+    "duration duration duration duration duration duration"
+    "error error error error error error";
+  gap: 12px;
+  align-items: start;
+}
+#rentalSearchForm .rental-location-grid,
+#rentalSearchForm .rental-datetime-grid,
+#rentalSearchForm .rental-bottom-grid {
+  display: contents !important;
+}
+.rental-location-grid > .rental-field:nth-child(1) {
+  grid-area: pickup;
+}
+.rental-location-grid > .rental-field:nth-child(2) {
+  grid-area: drop;
+}
+#rentalSearchForm:has(#sameLocation:checked)
+.rental-location-grid > .rental-field:nth-child(2) {
+  display: none;
+}
+.rental-datetime-grid > .rental-field:nth-child(1) {
+  grid-area: pd;
+}
+.rental-datetime-grid > .rental-field:nth-child(2) {
+  grid-area: pt;
+}
+.rental-datetime-grid > .rental-field:nth-child(3) {
+  grid-area: rd;
+}
+.rental-datetime-grid > .rental-field:nth-child(4) {
+  grid-area: rt;
+}
+#rentalSearchForm .rental-same-location {
+  grid-area: same;
+  margin: 0;
+  align-self: center;
+}
+.rental-bottom-grid > .rental-field {
+  grid-area: type;
+  max-width: 260px;
+  width: 100%;
+  justify-self: end;
+}
+#rentalSearchForm .rental-search-button {
+  grid-area: submit;
+  margin-top: 22px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #f38a37;
+  color: #142c40;
+}
+#rentalSearchForm .rental-field {
+  min-width: 0;
+}
+#rentalSearchForm .rental-field label {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+#rentalSearchForm input:not([type=checkbox]),
+#rentalSearchForm select {
+  min-height: 48px;
+  height: 48px;
+  font-size: 14px;
+}
+#rentalSearchForm .rental-location-privacy {
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 5px 0;
+}
+#rentalSearchForm .rental-location-help {
+  font-size: 12px;
+  margin-top: 5px;
+}
+#rentalDuration {
+  grid-area: duration;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+}
+#rentalError {
+  grid-area: error;
+}
+@media(max-width:1100px) {
+  #rentalSearchForm {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-areas:
+      "pickup pickup"
+      "drop drop"
+      "same same"
+      "pd pt"
+      "rd rt"
+      "type type"
+      "submit submit"
+      "duration duration"
+      "error error";
+  }
+  #rentalSearchForm .rental-search-button {
+    margin: 0;
+  }
+  .rental-bottom-grid > .rental-field {
+    max-width: none;
+  }
+  #rental-search {
+    padding: 18px;
+  }
+}
+</style>
     <section class="ws-travel-home" aria-label="WE-SELL Travelers">
       <img class="ws-travel-photo" src="{{ url_for('static', filename='wesell-market/travelers-coastal-sunset.webp') }}" alt="Scenic California-inspired coastal highway and arch bridge at sunset" width="1672" height="941" fetchpriority="high" decoding="async">
       <div class="ws-travel-intro">
