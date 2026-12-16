@@ -204,6 +204,79 @@
   #wsQuickSearch {gap:7px}
   #wsQuickSearch input,#wsQuickSearch select {padding:0 5px;font-size:12px}
 }
+
+/* WESELL_FULL_BRIDGE_V1 */
+html:has(.ws-travel-home) {
+    overflow-x: clip;
+}
+.ws-travel-home {
+    position: relative;
+    display: block;
+    width: 100vw;
+    max-width: none;
+    margin: 0 0 24px calc(50% - 50vw);
+}
+.ws-travel-home .ws-travel-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 0;
+}
+.ws-travel-home .ws-travel-intro {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(
+        rgba(9,25,49,.35), transparent 40%
+    );
+    border-radius: 0;
+    padding: 4vw 20px 3vw;
+    pointer-events: none;
+}
+.ws-travel-home .ws-travel-intro h2 {
+    color: white;
+    font-size: clamp(30px,3.6vw,66px);
+    text-shadow: 0 2px 12px #0008;
+}
+.ws-travel-home .ws-travel-intro p {
+    color: white;
+    font-size: clamp(16px,1.8vw,28px);
+    text-shadow: 0 2px 10px #0008;
+}
+.ws-travel-home .ws-travel-actions {
+    margin-top: auto;
+}
+.ws-travel-home #hotels {
+    background: #102538e8;
+    color: white;
+    border-color: white;
+    pointer-events: auto;
+}
+.ws-travel-home .ws-hero-quick {
+    top: 57%;
+    width: min(1100px,82%);
+    z-index: 3;
+}
+@media(max-width:850px) {
+    .ws-travel-home .ws-hero-quick {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        width: auto;
+        margin: 12px;
+    }
+    .ws-travel-home .ws-travel-intro {
+        position: static;
+        background: #142c40;
+        pointer-events: auto;
+    }
+}
 </style>
     <section class="ws-travel-home" aria-label="WE-SELL Travelers">
       <img class="ws-travel-photo" src="{{ url_for('static', filename='wesell-market/travelers-coastal-sunset.webp') }}" alt="Scenic California-inspired coastal highway and arch bridge at sunset" width="1672" height="941" fetchpriority="high" decoding="async">
