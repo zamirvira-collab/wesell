@@ -59,13 +59,266 @@
     {% endif %}
   </section>
   {% endfor %}
-  {% if featured_car %}
-  <a class="shop-feature" href="{{ url_for('vehicle',vid=featured_car.id) }}">
-    {% if featured_car.image_url %}<img loading="lazy" src="{{ featured_car.image_url }}" alt="">{% endif %}
-    <span>Featured listing<br><strong>{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}</strong><br>{{ featured_car.dealer_name }}{% if featured_car.price %} · ${{ '{:,}'.format(featured_car.price) }}{% endif %}</span>
-  </a>
+
+<style>
+.ws-inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+.ws-inventory-card {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #13263f;
+    text-decoration: none;
+}
+.ws-inventory-card img,
+.ws-inventory-placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    background: #eef3f7;
+}
+.ws-inventory-info {
+    padding: 14px;
+    overflow-wrap: anywhere;
+}
+.ws-inventory-info strong {
+    display: block;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+.ws-inventory-price {
+    font-size: 22px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+.ws-inventory-meta {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #526579;
+}
+.ws-view-all {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    background: #11665f;
+    color: white !important;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+@media(max-width:850px) {
+    .ws-inventory-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 12px;
+    }
+}
+@media(max-width:350px) {
+    .ws-inventory-grid {grid-template-columns: 1fr;}
+}
+</style>
+
+<section>
+
+<h2>Recently Viewed</h2>
+
+<div id="ws-recent-grid" class="ws-inventory-grid"></div>
+
+<p id="ws-recent-status" role="status">
+    Vehicles you view will appear here.
+</p>
+
+<button type="button"
+        id="ws-recent-clear"
+        hidden>
+    Clear browsing history
+</button>
+
+<script>
+(() => {
+    const key = "wesell.recent.v1." + {{ (('account-' ~ (me.role|default('user')) ~ '-' ~ me.id) if me is defined and me and me.id is defined else 'guest') | tojson }};
+    const grid = document.getElementById("ws-recent-grid");
+    const status = document.getElementById("ws-recent-status");
+    const clear = document.getElementById("ws-recent-clear");
+
+    const money = new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD",
+        maximumFractionDigits: 0
+    });
+
+    function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    let generation = 0;
+
+    async function refresh() {
+        const current = ++generation;
+        grid.replaceChildren();
+
+        let ids = [];
+        try {
+            ids = JSON.parse(localStorage.getItem(key) || "[]");
+        } catch (_) {}
+
+        if (!Array.isArray(ids) || !ids.length) {
+            status.textContent = "Vehicles you view will appear here.";
+            status.hidden = false;
+            clear.hidden = true;
+            return;
+        }
+
+        clear.hidden = false;
+        status.hidden = false;
+        status.textContent = "Loading recently viewed vehicles...";
+
+        try {
+            const response = await fetch(
+                "/api/recently-viewed?ids=" +
+                encodeURIComponent(ids.slice(0,12).join(",")),
+                {cache: "no-store"}
+            );
+
+            if (!response.ok) throw new Error("Lookup failed");
+            const cars = await response.json();
+
+            if (current !== generation) return;
+
+            cars.forEach(car => {
+                const card = element("a","ws-inventory-card");
+                card.href = car.url;
+
+                if (car.image_url) {
+                    const image = element("img");
+                    image.src = car.image_url;
+                    image.loading = "lazy";
+                    image.referrerPolicy = "no-referrer";
+                    image.alt = `${car.year} ${car.make} ${car.model}`;
+                    card.append(image);
+                } else {
+                    card.append(element(
+                        "div","ws-inventory-placeholder"
+                    ));
+                }
+
+                const info = element("div","ws-inventory-info");
+
+                info.append(element("strong","",
+                    `${car.year} ${car.make} ${car.model}`
+                ));
+
+                info.append(element("div","ws-inventory-price",
+                    Number(car.price) > 0
+                        ? money.format(Number(car.price))
+                        : "Contact dealer"
+                ));
+
+                if (car.mileage !== null) {
+                    info.append(element("div","ws-inventory-meta",
+                        Number(car.mileage).toLocaleString("en-US") + " mi"
+                    ));
+                }
+
+                info.append(element(
+                    "div","ws-inventory-meta",car.dealer_name
+                ));
+
+                card.append(info);
+                grid.append(card);
+            });
+
+            status.hidden = cars.length > 0;
+            status.textContent =
+                "Your recently viewed vehicles are no longer available.";
+
+        } catch (_) {
+            if (current !== generation) return;
+            status.hidden = false;
+            status.textContent =
+                "Recently viewed vehicles are temporarily unavailable.";
+        }
+    }
+
+    clear.addEventListener("click", () => {
+        try { localStorage.removeItem(key); } catch (_) {}
+        refresh();
+    });
+
+    refresh();
+    window.addEventListener("pageshow", refresh);
+})();
+</script>
+
+<a class="ws-view-all" data-ws-nearby
+   href="{{ url_for('wesell_market_dealership_results') }}">
+    View All Vehicles
+</a>
+</section>
+
+<section class="ws-popular-section"
+         style="margin:36px 0">
+  <h2>Popular with Shoppers</h2>
+
+  {% if popular_cars %}
+  <div class="ws-inventory-grid">
+    {% for car in popular_cars %}
+    <a class="ws-inventory-card"
+       href="{{ url_for('vehicle', vid=car.id) }}">
+      {% if car.image_url %}
+      <img loading="lazy" src="{{ car.image_url }}"
+           alt="{{ car.year }} {{ car.make }} {{ car.model }}"
+           style="width:100%;aspect-ratio:4/3;object-fit:contain">
+      {% endif %}
+      <div style="padding:14px">
+        <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
+        <p style="font-size:22px;font-weight:700;margin:8px 0">
+          {% if car.price %}
+          ${{ '{:,}'.format(car.price) }}
+          {% else %}Contact dealer{% endif %}
+        </p>
+        {% if car.mileage is not none %}
+        <div>{{ '{:,}'.format(car.mileage) }} mi</div>
+        {% endif %}
+        <div>{{ car.dealer_name }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Popular vehicles will appear as shoppers explore listings.</p>
   {% endif %}
-  <section class="help-links">
+
+  {% if me and me.role == "buyer" %}
+  <form method="post"
+        action="{{ url_for('wesell_popularity_preference') }}"
+        style="margin-top:16px">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if session.get("ws_popularity_buyer") == me.id %}
+    <button name="action" value="disable" type="submit">
+      Stop contributing to popularity rankings
+    </button>
+    {% elif request.headers.get("Sec-GPC") != "1" %}
+    <button name="action" value="enable" type="submit">
+      Help other shoppers discover popular cars
+    </button>
+    <p>Your future views can contribute during this session.
+       Your identity is not displayed.</p>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+
+<section class="help-links">
     <a href="{{ url_for('dealer_directory') }}">Find a dealership</a>
     <a href="/ai-tools">Compare cars and costs</a>
     <a class="for-used" href="{{ url_for('wesell_used_car_guide') }}">Used car buying guide</a>
