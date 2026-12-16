@@ -1,0 +1,79 @@
+<style>
+.ws-popular-menu { position:relative; flex-shrink:0; }
+.ws-popular-menu > summary {
+  display:flex; align-items:center; gap:6px; color:#10233e; font-size:14px;
+  font-weight:700; cursor:pointer; list-style:none; white-space:nowrap;
+}
+.ws-popular-menu > summary::-webkit-details-marker { display:none; }
+.ws-popular-menu > summary:hover, .ws-popular-menu[open] > summary { color:#08665f; }
+.ws-popular-menu > summary::after {
+  content:""; display:inline-block; width:7px; height:7px;
+  border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor;
+  transform:rotate(45deg); margin:0 2px 4px;
+}
+.ws-popular-menu[open] > summary::after { transform:rotate(225deg); margin-top:5px; }
+.ws-popular-panel {
+  position:absolute; top:calc(100% + 16px); left:0; width:260px;
+  background:white; border:1px solid #dce5ec; border-radius:14px;
+  padding:8px; box-shadow:0 12px 32px #102b4626; z-index:1000;
+  box-sizing:border-box; text-align:left;
+}
+.ws-popular-panel a {
+  display:block; color:#10233e !important; text-decoration:none; font-size:14px;
+  line-height:1.35; padding:12px; border-radius:8px; font-weight:600;
+}
+.ws-popular-panel a:hover, .ws-popular-panel a:focus-visible {
+  color:#08665f !important; background:#edf7f5;
+}
+.ws-popular-panel a:first-child { color:#08665f !important; }
+@media(max-width:1200px) { .ws-popular-menu > summary {font-size:13px;} }
+@media(max-width:850px) {
+  .ws-popular-menu { max-width:100%; }
+  .ws-popular-panel { position:static; width:min(260px, 100%); margin-top:8px; box-shadow:none; }
+}
+</style>
+<details class="ws-popular-menu" id="ws-popular-menu">
+  <summary>Popular Searches</summary>
+  <div class="ws-popular-panel">
+    {% for key, label in [('all','Trending cars near you'),('make','Most searched makes'),('model','Most searched models'),('body','Popular vehicle types'),('price','Popular price ranges')] %}
+      <a href="{{ url_for('wesell_popular_searches', category=key) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</details>
+<script>
+(() => {
+  const menu = document.getElementById("ws-popular-menu");
+  if (!menu) return;
+  const validZip = value => /^[0-9]{5}$/.test(value || "");
+  const radii = ["10","25","50","100"];
+  const updateLinks = () => {
+    const query = new URLSearchParams(location.search);
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem("wesell_search_location") || "{}") || {}; } catch (_) {}
+    const field = document.querySelector('form#car-finder [name="zip"], form[action*="/dealerships/results"] [name="zip"], #ws-popular-zip');
+    const fieldValue = field ? field.value.trim() : "";
+    const zip = validZip(fieldValue) ? fieldValue :
+      (field && fieldValue ? "" : (query.has("zip") ? query.get("zip") : saved.zip));
+    const distance = query.get("distance") || saved.distance;
+    menu.querySelectorAll("a").forEach(link => {
+      const url = new URL(link.href);
+      url.searchParams.delete("zip");
+      url.searchParams.delete("distance");
+      if (validZip(zip)) {
+        url.searchParams.set("zip",zip);
+        url.searchParams.set("distance", radii.includes(distance) ? distance : "25");
+      }
+      link.href = url.href;
+    });
+  };
+  menu.addEventListener("toggle", () => { if (menu.open) updateLinks(); });
+  menu.addEventListener("click", updateLinks);
+  document.addEventListener("click", event => { if (!menu.contains(event.target)) menu.open = false; });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+})();
+</script>
