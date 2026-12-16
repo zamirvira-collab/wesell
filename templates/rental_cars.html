@@ -926,6 +926,7 @@
 
       <div
         class="rental-card"
+      {% if is_travelers() %}data-ws-capacity="{{ vehicle.passenger_capacity or 0 }}"{% endif %}
         data-category="{{ vehicle.category|lower }}"
         data-city="{{ vehicle.pickup_city or '' }}"
         data-rate-cents="{{ vehicle.daily_rate_cents }}"

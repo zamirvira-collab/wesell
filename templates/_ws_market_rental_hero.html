@@ -168,9 +168,70 @@
     padding: 18px;
   }
 }
+/* WESELL_FLOATING_SEARCH_V1 */
+.ws-travel-home {position:relative}
+.ws-travel-home .ws-hero-quick {
+  position:absolute; z-index:3; top:clamp(110px,12vw,190px);
+  left:50%; transform:translate(-50%,-50%);
+  width:min(1050px,calc(100% - 48px)); box-sizing:border-box;
+  padding:20px; background:#fff; border-radius:20px;
+  box-shadow:0 12px 35px #102c4660; color:#142c40;
+}
+.ws-hero-quick-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ws-hero-quick-head strong {font-size:18px;color:#142c40}
+.ws-hero-quick-head a {color:#244e70;font-size:13px;font-weight:650;text-decoration:underline}
+#wsQuickSearch {display:grid;grid-template-columns:minmax(175px,1.65fr) repeat(2,minmax(135px,1fr)) minmax(105px,.8fr) auto;gap:10px;align-items:end;margin:0}
+#wsQuickSearch label {display:grid;gap:5px;min-width:0;font-size:12px;font-weight:700;color:#142c40;margin:0}
+#wsQuickSearch input,#wsQuickSearch select {
+  width:100%;min-width:0;box-sizing:border-box;height:48px;margin:0;
+  border:1px solid #c6d0da;border-radius:10px;padding:0 10px;background:#fff;
+  color:#142c40;font:inherit;font-size:14px;font-weight:500;
+}
+#wsQuickSearch button {height:48px;min-width:110px;border:0;border-radius:10px;padding:0 18px;background:#f38a37;color:#142c40;font-size:15px;font-weight:800;cursor:pointer}
+#wsQuickSearch button:hover {background:#ffac65}
+#wsQuickSearch :is(input,select,button):focus-visible {outline:3px solid #1c6ca2;outline-offset:2px}
+#rentalGrid .ws-capacity-excluded {display:none!important}
+#wsCapacityMessage {font-size:14px;color:#142c40;margin:10px 0}
+.ws-travel-home .ws-travel-actions > a {display:none}
+@media(max-width:850px) {
+  .ws-travel-home .ws-travel-photo {height:440px;aspect-ratio:auto}
+  .ws-travel-home .ws-hero-quick {top:220px;width:calc(100% - 24px);padding:15px}
+  #wsQuickSearch {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wsQuickSearch label:first-child {grid-column:1/-1}
+  #wsQuickSearch button {width:100%;min-width:0}
+}
+@media(max-width:350px) {
+  #wsQuickSearch {gap:7px}
+  #wsQuickSearch input,#wsQuickSearch select {padding:0 5px;font-size:12px}
+}
 </style>
     <section class="ws-travel-home" aria-label="WE-SELL Travelers">
       <img class="ws-travel-photo" src="{{ url_for('static', filename='wesell-market/travelers-coastal-sunset.webp') }}" alt="Scenic California-inspired coastal highway and arch bridge at sunset" width="1672" height="941" fetchpriority="high" decoding="async">
+      <div class="ws-hero-quick">
+        <div class="ws-hero-quick-head">
+          <strong>Rental Cars</strong>
+          <a href="#rental-search">More options</a>
+        </div>
+        <form id="wsQuickSearch" aria-label="Quick rental car search">
+          <label>Location
+            <input id="wsQuickLocation" type="text" placeholder="Enter city or state" autocomplete="off" list="rentalCitySuggestions" required>
+          </label>
+          <label>Pickup
+            <input id="wsQuickPickup" type="date" required>
+          </label>
+          <label>Return
+            <input id="wsQuickReturn" type="date" required>
+          </label>
+          <label>Travelers
+            <select id="wsQuickTravelers">
+              {% for n in range(1, 13) %}
+              <option value="{{ n }}">{{ n }} traveler{{ 's' if n != 1 else '' }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button type="submit">Search</button>
+        </form>
+      </div>
       <div class="ws-travel-intro">
         <h2>Your journey starts here.</h2>
         <p>Discover more. Travel smarter.</p>
@@ -180,6 +241,80 @@
         </div>
       </div>
     </section>
+<script>
+(function(){
+  function initQuickSearch(){
+    const get = id => document.getElementById(id);
+    const quick = get('wsQuickSearch'), original = get('rentalSearchForm');
+    const grid = get('rentalGrid'), loc = get('pickupLocation');
+    const pickup = get('pickupDate'), ret = get('returnDate');
+    if(!quick || !original || !grid || !loc || !pickup || !ret) return;
+    const qloc=get('wsQuickLocation'), qpick=get('wsQuickPickup');
+    const qret=get('wsQuickReturn'), travelers=get('wsQuickTravelers');
+    const message=document.createElement('p');
+    message.id='wsCapacityMessage';
+    message.setAttribute('role','status');
+    message.hidden=true;
+    grid.before(message);
+    function sync(){
+      qloc.value=loc.value;
+      qpick.value=pickup.value;
+      qpick.min=pickup.min;
+      qret.value=ret.value;
+      qret.min=ret.min || pickup.value;
+    }
+    sync();
+    for(const field of [loc,pickup,ret]){
+      field.addEventListener('input',sync);
+      field.addEventListener('change',sync);
+    }
+    qpick.addEventListener('change',()=>{
+      qret.min=qpick.value;
+      if(qret.value && qret.value<qpick.value) qret.value=qpick.value;
+    });
+    function applyCapacity(){
+      const count=Number(travelers.value)||1;
+      let baseVisible=0, matching=0;
+      for(const card of grid.querySelectorAll('.rental-card')){
+        const capacity=Number(card.dataset.wsCapacity)||0;
+        const visible=card.style.display!=='none' && !card.hidden;
+        const excluded=count>1 && capacity<count;
+        if(card.classList.contains('ws-capacity-excluded')!==excluded)
+          card.classList.toggle('ws-capacity-excluded',excluded);
+        if(visible){baseVisible++;if(!excluded)matching++;}
+      }
+      message.hidden=count<=1 || baseVisible===0;
+      if(!message.hidden) message.textContent=matching
+        ? 'Showing vehicles with listed capacity for '+count+' travelers.'
+        : 'No matching vehicles have a listed capacity for '+count+' travelers. Try a smaller group size or contact a rental partner.';
+    }
+    travelers.addEventListener('change',applyCapacity);
+    new MutationObserver(applyCapacity).observe(grid,{subtree:true,childList:true,attributes:true,attributeFilter:['style','hidden']});
+    function setField(field,value){
+      field.value=value;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    quick.addEventListener('submit',function(event){
+      event.preventDefault();
+      const city=qloc.value.trim(), start=qpick.value, end=qret.value;
+      if(!city || !start || !end || end<start) return;
+      setField(loc,city);
+      if(get('sameLocation')?.checked && get('dropoffLocation'))
+        setField(get('dropoffLocation'),city);
+      setField(pickup,start);
+      setField(ret,end);
+      applyCapacity();
+      original.scrollIntoView({block:'start',behavior:'smooth'});
+      original.requestSubmit();
+    });
+    applyCapacity();
+  }
+  if(document.readyState==='complete') initQuickSearch();
+  else window.addEventListener('load',initQuickSearch,{once:true});
+})();
+</script>
+
     {% else %}{{ nav('rent') }}{% endif %}
 </div>
 <script defer src="{{ url_for('static', filename='wesell-market/market.js') }}"></script>
