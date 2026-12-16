@@ -46,3 +46,30 @@ def featured_context(connect):
         featured_cars=featured, featured_car=featured[0] if featured else None, featured_zip=zip_code,
         featured_message="No featured listings in that ZIP code." if zip_code and not featured else "",
     )
+
+
+def recently_viewed_rows(connection, raw_ids):
+    ids = []
+    for value in raw_ids.split(",")[:12]:
+        if value.isascii() and value.isdecimal() and len(value) <= 10:
+            item = int(value)
+            if item > 0 and item not in ids:
+                ids.append(item)
+
+    if not ids:
+        return []
+
+    marks = ",".join("?" for _ in ids)
+    rows = connection.execute("""
+        SELECT v.id, v.year, v.make, v.model,
+               v.price, v.mileage, v.image_url,
+               d.name AS dealer_name
+        FROM vehicles v
+        JOIN dealers d ON d.id=v.dealer_id
+        WHERE v.active=1 AND d.approved=1
+          AND v.condition IN ('used','new')
+          AND v.id IN (""" + marks + ")", tuple(ids)
+    ).fetchall()
+
+    indexed = {int(row["id"]): dict(row) for row in rows}
+    return [indexed[item] for item in ids if item in indexed]

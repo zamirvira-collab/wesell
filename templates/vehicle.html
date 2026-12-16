@@ -219,4 +219,26 @@
           and any phone number on my account in the dealership’s lead email.
         </label>
       </div><input type="hidden" name="csrf" value="{{csrf}}"><label>Preferred gas station for your reward</label><select name="gas_station">{% for station in ['Shell','Chevron','76','ARCO','ExxonMobil','Other'] %}<option>{{station}}</option>{% endfor %}</select><label>Message (optional)</label><textarea name="note" rows="3" placeholder="Preferred day or time, questions about the car..."></textarea>{% with action_kind="inquiry" %}{% include "cars_accept.html" %}{% endwith %}
-<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{url_for('register')}}">Create Account to Inquire →</a><p class="muted tiny">Already have an account? <a href="{{url_for('login')}}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div></div></section>{% endblock %}
+<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{url_for('register')}}">Create Account to Inquire →</a><p class="muted tiny">Already have an account? <a href="{{url_for('login')}}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div></div></section>
+<script>
+(() => {
+    const key = "wesell.recent.v1." + {{ (('account-' ~ (me.role|default('user')) ~ '-' ~ me.id) if me is defined and me and me.id is defined else 'guest') | tojson }};
+    const id = {{ v.id | tojson }};
+
+    function remember() {
+        try {
+            const previous = JSON.parse(
+                localStorage.getItem(key) || "[]"
+            );
+            const ids = [id, ...previous.filter(x => x !== id)];
+            localStorage.setItem(
+                key, JSON.stringify(ids.slice(0,12))
+            );
+        } catch (_) {}
+    }
+
+    remember();
+    window.addEventListener("pageshow", remember);
+})();
+</script>
+{% endblock %}

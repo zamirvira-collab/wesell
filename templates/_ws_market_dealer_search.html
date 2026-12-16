@@ -126,44 +126,138 @@
 </style>
 
 <section>
-<h2>Available Vehicles</h2>
 
-<div class="ws-inventory-grid">
-{% for car in featured_cars %}
-<a class="ws-inventory-card"
-   href="{{ url_for('vehicle',vid=car.id) }}">
-    {% if car.image_url %}
-    <img loading="lazy"
-         src="{{ car.image_url }}"
-         referrerpolicy="no-referrer"
-         alt="{{ car.year }} {{ car.make }} {{ car.model }}">
-    {% else %}
-    <div class="ws-inventory-placeholder"></div>
-    {% endif %}
+<h2>Recently Viewed</h2>
 
-    <div class="ws-inventory-info">
-        <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
-        <div class="ws-inventory-price">
-        {% if car.price %}
-            ${{ '{:,}'.format(car.price) }}
-        {% else %}
-            Contact dealer
-        {% endif %}
-        </div>
-        <div class="ws-inventory-meta">
-            {% if car.mileage is not none %}
-            {{ '{:,}'.format(car.mileage) }} mi
-            {% endif %}
-        </div>
-        <div class="ws-inventory-meta">
-            {{ car.dealer_name }}
-        </div>
-    </div>
-</a>
-{% else %}
-<p>{{ featured_message or "No vehicles available at this time." }}</p>
-{% endfor %}
-</div>
+<div id="ws-recent-grid" class="ws-inventory-grid"></div>
+
+<p id="ws-recent-status" role="status">
+    Vehicles you view will appear here.
+</p>
+
+<button type="button"
+        id="ws-recent-clear"
+        hidden>
+    Clear browsing history
+</button>
+
+<script>
+(() => {
+    const key = "wesell.recent.v1." + {{ (('account-' ~ (me.role|default('user')) ~ '-' ~ me.id) if me is defined and me and me.id is defined else 'guest') | tojson }};
+    const grid = document.getElementById("ws-recent-grid");
+    const status = document.getElementById("ws-recent-status");
+    const clear = document.getElementById("ws-recent-clear");
+
+    const money = new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD",
+        maximumFractionDigits: 0
+    });
+
+    function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    let generation = 0;
+
+    async function refresh() {
+        const current = ++generation;
+        grid.replaceChildren();
+
+        let ids = [];
+        try {
+            ids = JSON.parse(localStorage.getItem(key) || "[]");
+        } catch (_) {}
+
+        if (!Array.isArray(ids) || !ids.length) {
+            status.textContent = "Vehicles you view will appear here.";
+            status.hidden = false;
+            clear.hidden = true;
+            return;
+        }
+
+        clear.hidden = false;
+        status.hidden = false;
+        status.textContent = "Loading recently viewed vehicles...";
+
+        try {
+            const response = await fetch(
+                "/api/recently-viewed?ids=" +
+                encodeURIComponent(ids.slice(0,12).join(",")),
+                {cache: "no-store"}
+            );
+
+            if (!response.ok) throw new Error("Lookup failed");
+            const cars = await response.json();
+
+            if (current !== generation) return;
+
+            cars.forEach(car => {
+                const card = element("a","ws-inventory-card");
+                card.href = car.url;
+
+                if (car.image_url) {
+                    const image = element("img");
+                    image.src = car.image_url;
+                    image.loading = "lazy";
+                    image.referrerPolicy = "no-referrer";
+                    image.alt = `${car.year} ${car.make} ${car.model}`;
+                    card.append(image);
+                } else {
+                    card.append(element(
+                        "div","ws-inventory-placeholder"
+                    ));
+                }
+
+                const info = element("div","ws-inventory-info");
+
+                info.append(element("strong","",
+                    `${car.year} ${car.make} ${car.model}`
+                ));
+
+                info.append(element("div","ws-inventory-price",
+                    Number(car.price) > 0
+                        ? money.format(Number(car.price))
+                        : "Contact dealer"
+                ));
+
+                if (car.mileage !== null) {
+                    info.append(element("div","ws-inventory-meta",
+                        Number(car.mileage).toLocaleString("en-US") + " mi"
+                    ));
+                }
+
+                info.append(element(
+                    "div","ws-inventory-meta",car.dealer_name
+                ));
+
+                card.append(info);
+                grid.append(card);
+            });
+
+            status.hidden = cars.length > 0;
+            status.textContent =
+                "Your recently viewed vehicles are no longer available.";
+
+        } catch (_) {
+            if (current !== generation) return;
+            status.hidden = false;
+            status.textContent =
+                "Recently viewed vehicles are temporarily unavailable.";
+        }
+    }
+
+    clear.addEventListener("click", () => {
+        try { localStorage.removeItem(key); } catch (_) {}
+        refresh();
+    });
+
+    refresh();
+    window.addEventListener("pageshow", refresh);
+})();
+</script>
 
 <a class="ws-view-all" data-ws-nearby
    href="{{ url_for('wesell_market_dealership_results') }}">

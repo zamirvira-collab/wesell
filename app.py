@@ -1086,6 +1086,24 @@ def wesell_used_car_guide():
     return render_template("_ws_market_used_car_guide.html")
 
 
+
+@app.get("/api/recently-viewed")
+def wesell_recently_viewed():
+    from flask import jsonify
+    from wesell_market_explore import recently_viewed_rows
+
+    rows = recently_viewed_rows(
+        db(), request.args.get("ids", "")[:512]
+    )
+
+    for row in rows:
+        row["url"] = url_for("vehicle", vid=row["id"])
+
+    response = jsonify(rows)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 @app.get("/ai-tools")
 def wesell_ai_tools():
     return render_template("wesell/ai_tools.html")
