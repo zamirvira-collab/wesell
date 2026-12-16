@@ -928,7 +928,94 @@ img[data-wesell-header-logo="true"][src] {
 <a href="{{ url_for('rental_portal.login') }}" class="ws-nav-item">Rental Partners</a>
 <a href="https://www.gowesell.com/" class="ws-nav-item">WE-SELL Cars ↗</a>
 {% else %}
-<a href="{{ url_for('wesell_market_dealership_results') }}" class="ws-nav-item">Shop cars</a>
+<a href="{{ url_for('wesell_market_dealership_results') }}" class="ws-nav-item" data-ws-nearby>Shop cars</a>
+<script>
+(() => {
+    function initNearbyShopping() {
+        const storageKey = "wesell_search_location";
+        const resultPath = "/dealerships/results";
+        const query = new URLSearchParams(location.search);
+        const validZip = value => /^\d{5}$/.test(value || "");
+
+        let saved = {};
+        try {
+            saved = JSON.parse(
+                sessionStorage.getItem(storageKey) || "{}"
+            ) || {};
+        } catch (_) {}
+
+        function save(zip, distance) {
+            saved = validZip(zip)
+                ? {zip, distance: distance || "50"}
+                : {};
+            try {
+                sessionStorage.setItem(
+                    storageKey, JSON.stringify(saved)
+                );
+            } catch (_) {}
+        }
+
+        if (query.has("zip")) {
+            save(query.get("zip"), query.get("distance"));
+        }
+
+        const forms = document.querySelectorAll(
+            'form#car-finder, form[action*="/dealerships/results"]'
+        );
+
+        function updateLinks() {
+            document.querySelectorAll("[data-ws-nearby]")
+                .forEach(link => {
+                    const target = new URL(
+                        resultPath, location.origin
+                    );
+
+                    if (validZip(saved.zip)) {
+                        target.searchParams.set("zip", saved.zip);
+                        target.searchParams.set(
+                            "distance", saved.distance || "50"
+                        );
+                    }
+
+                    link.href = target.href;
+                });
+        }
+
+        forms.forEach(form => {
+            const zip = form.querySelector('[name="zip"]');
+            const distance = form.querySelector('[name="distance"]');
+
+            if (!zip) return;
+
+            function remember() {
+                save(
+                    zip.value.trim(),
+                    distance ? distance.value : "50"
+                );
+                updateLinks();
+            }
+
+            zip.addEventListener("input", remember);
+            if (distance) {
+                distance.addEventListener("change", remember);
+            }
+
+            form.addEventListener("submit", remember);
+        });
+
+        updateLinks();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded", initNearbyShopping
+        );
+    } else {
+        initNearbyShopping();
+    }
+})();
+</script>
+
 <a href="{{ url_for('sell_car') }}" class="ws-nav-item">Sell your car</a>
 <a href="/ai-tools" class="ws-nav-item">AI tools</a>
 {% endif %}
