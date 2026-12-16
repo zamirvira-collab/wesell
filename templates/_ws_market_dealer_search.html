@@ -59,12 +59,117 @@
     {% endif %}
   </section>
   {% endfor %}
-  {% if featured_car %}
-  <a class="shop-feature" href="{{ url_for('vehicle',vid=featured_car.id) }}">
-    {% if featured_car.image_url %}<img loading="lazy" src="{{ featured_car.image_url }}" alt="">{% endif %}
-    <span>Featured listing<br><strong>{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}</strong><br>{{ featured_car.dealer_name }}{% if featured_car.price %} · ${{ '{:,}'.format(featured_car.price) }}{% endif %}</span>
-  </a>
-  {% endif %}
+
+<style>
+.ws-inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+.ws-inventory-card {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #13263f;
+    text-decoration: none;
+}
+.ws-inventory-card img,
+.ws-inventory-placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    background: #eef3f7;
+}
+.ws-inventory-info {
+    padding: 14px;
+    overflow-wrap: anywhere;
+}
+.ws-inventory-info strong {
+    display: block;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+.ws-inventory-price {
+    font-size: 22px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+.ws-inventory-meta {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #526579;
+}
+.ws-view-all {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    background: #11665f;
+    color: white !important;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+@media(max-width:850px) {
+    .ws-inventory-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 12px;
+    }
+}
+@media(max-width:350px) {
+    .ws-inventory-grid {grid-template-columns: 1fr;}
+}
+</style>
+
+<section>
+<h2>Available Vehicles</h2>
+
+<div class="ws-inventory-grid">
+{% for car in featured_cars %}
+<a class="ws-inventory-card"
+   href="{{ url_for('vehicle',vid=car.id) }}">
+    {% if car.image_url %}
+    <img loading="lazy"
+         src="{{ car.image_url }}"
+         referrerpolicy="no-referrer"
+         alt="{{ car.year }} {{ car.make }} {{ car.model }}">
+    {% else %}
+    <div class="ws-inventory-placeholder"></div>
+    {% endif %}
+
+    <div class="ws-inventory-info">
+        <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
+        <div class="ws-inventory-price">
+        {% if car.price %}
+            ${{ '{:,}'.format(car.price) }}
+        {% else %}
+            Contact dealer
+        {% endif %}
+        </div>
+        <div class="ws-inventory-meta">
+            {% if car.mileage is not none %}
+            {{ '{:,}'.format(car.mileage) }} mi
+            {% endif %}
+        </div>
+        <div class="ws-inventory-meta">
+            {{ car.dealer_name }}
+        </div>
+    </div>
+</a>
+{% else %}
+<p>{{ featured_message or "No vehicles available at this time." }}</p>
+{% endfor %}
+</div>
+
+<a class="ws-view-all"
+   href="{{ url_for('wesell_market_dealership_results') }}">
+    View All Vehicles
+</a>
+</section>
   <section class="help-links">
     <a href="{{ url_for('dealer_directory') }}">Find a dealership</a>
     <a href="/ai-tools">Compare cars and costs</a>

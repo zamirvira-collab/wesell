@@ -10,7 +10,7 @@ def featured_context(connect):
     raw_zip = request.args.get("feature_zip", "").strip()
     zip_code = raw_zip if re.fullmatch(r"[0-9]{5}", raw_zip) else ""
     if raw_zip and not zip_code:
-        return dict(featured_car=None, featured_zip="", featured_message="Enter a five-digit ZIP code.")
+        return dict(featured_cars=[], featured_car=None, featured_zip="", featured_message="Enter a five-digit ZIP code.")
 
     query = """
         SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
@@ -24,13 +24,13 @@ def featured_context(connect):
     query += """
         ORDER BY CASE WHEN NULLIF(TRIM(v.image_url), '') IS NULL THEN 1 ELSE 0 END,
                  v.created_at DESC, v.id DESC
-        LIMIT 1
+        LIMIT 12
     """
 
     connection = None
     try:
         connection = connect()
-        featured = connection.execute(query, (zip_code,) if zip_code else ()).fetchone()
+        featured = connection.execute(query, (zip_code,) if zip_code else ()).fetchall()
     except DatabaseError:
         if connection is not None:
             try:
@@ -39,10 +39,10 @@ def featured_context(connect):
                 pass
         current_app.logger.exception("Homepage featured inventory lookup failed")
         return dict(
-            featured_car=None, featured_zip=zip_code,
+            featured_cars=[], featured_car=None, featured_zip=zip_code,
             featured_message="Featured inventory is temporarily unavailable.",
         )
     return dict(
-        featured_car=featured, featured_zip=zip_code,
+        featured_cars=featured, featured_car=featured[0] if featured else None, featured_zip=zip_code,
         featured_message="No featured listings in that ZIP code." if zip_code and not featured else "",
     )
