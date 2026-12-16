@@ -3,19 +3,30 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <div class="wm-market wm-wrap wm-rent-head">
   {% if is_travelers() %}
-  <style>
-  .ws-trip{background:linear-gradient(90deg,#082746 0%,#082746ef 32%,#08274622 90%),url('/static/wesell-market/rent.webp') center 53%/cover;border-radius:22px;color:white;padding:clamp(20px,4vw,54px);margin-bottom:16px}
-  .ws-trip strong{color:#ffda73;letter-spacing:.09em;font:800 14px system-ui}
-  .ws-trip h2{font-size:clamp(28px,4vw,54px);line-height:1.1;color:white;margin:12px 0 22px;max-width:17ch}
-  .ws-trip a,.ws-trip span{display:inline-block;border-radius:30px;padding:12px 18px;font-weight:700;margin:4px 6px 4px 0}
-  .ws-trip a{background:#ffce49;color:#102c46}.ws-trip span{background:#102c46;color:#fff}
-  </style>
-  <section class="ws-trip" aria-label="WE-SELL Travelers">
-    <strong>WE-SELL TRAVELERS</strong>
-    <h2>Where are you headed?</h2>
-    <a href="#rental-search">Find a rental car ↓</a>
-    <span id="hotels">Hotels · Coming soon</span>
-  </section>
-  {% else %}{{ nav('rent') }}{% endif %}
+    <style>
+      .ws-travel-home{margin:0 0 24px;display:grid;gap:10px}
+      .ws-travel-home .ws-travel-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 50%;border-radius:22px}
+      .ws-travel-home .ws-travel-intro{background:#142c40;color:#fff;text-align:center;border-radius:0 0 22px 22px;padding:clamp(22px,3vw,40px) 18px}
+      .ws-travel-home .ws-travel-intro h2{margin:0 0 9px;color:#fff;font-size:clamp(26px,3.3vw,44px);font-weight:800;line-height:1.15;letter-spacing:-.025em}
+      .ws-travel-home .ws-travel-intro p{margin:0;color:#e4edf4;font-size:clamp(16px,1.7vw,20px);line-height:1.5}
+      .ws-travel-home .ws-travel-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+      .ws-travel-home .ws-travel-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:999px;background:#f38a37;color:#142c40;font-weight:800;text-decoration:none;box-sizing:border-box}
+      .ws-travel-home .ws-travel-actions a:hover{background:#ffae67}
+      .ws-travel-home .ws-travel-actions a:focus-visible{outline:3px solid white;outline-offset:4px}
+      .ws-travel-home .ws-travel-actions span{color:#e1e8ee;border:1px solid #7890a3;border-radius:999px;padding:12px 18px;font-weight:650}
+      @media(max-width:600px){.ws-travel-home .ws-travel-photo{aspect-ratio:4/3;border-radius:16px}.ws-travel-home .ws-travel-intro{border-radius:0 0 16px 16px}.ws-travel-home .ws-travel-actions{gap:8px}}
+    </style>
+    <section class="ws-travel-home" aria-label="WE-SELL Travelers">
+      <img class="ws-travel-photo" src="{{ url_for('static', filename='wesell-market/travelers-coastal-sunset.webp') }}" alt="Scenic California-inspired coastal highway and arch bridge at sunset" width="1672" height="941" fetchpriority="high" decoding="async">
+      <div class="ws-travel-intro">
+        <h2>Your journey starts here.</h2>
+        <p>Discover more. Travel smarter.</p>
+        <div class="ws-travel-actions">
+          <a href="#rental-search">Find a rental car <span aria-hidden="true" style="border:0;padding:0;margin-left:8px;color:inherit">↓</span></a>
+          <span id="hotels">Hotels · Coming soon</span>
+        </div>
+      </div>
+    </section>
+    {% else %}{{ nav('rent') }}{% endif %}
 </div>
 <script defer src="{{ url_for('static', filename='wesell-market/market.js') }}"></script>
