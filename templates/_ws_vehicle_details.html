@@ -108,11 +108,5 @@
 {% if listing_details.dealer.description %}<details><summary>About this dealership</summary><p class="ws-desc">{{ listing_details.dealer.description }}</p></details>{% endif %}
 {% if v.description %}<h3>Dealer's vehicle description</h3><p class="ws-desc">{{ v.description }}</p>{% endif %}
 </section>
-{% if listing_details.related %}
-<section class="panel"><h2>More from {{ v.dealer_name }}</h2>
-<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" data-related-price="{{ car.price }}">
-{% if car.image_url %}<img src="{{ car.image_url }}" alt="{{ car.make }} {{ car.model }}" loading="lazy" referrerpolicy="no-referrer">{% endif %}
-<strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>${{ '{:,}'.format(car.price) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span></a>{% endfor %}</div>
-<p class="muted tiny">Payment estimates use the same illustrative inputs as above.</p>
-</section>{% endif %}
+
 </div>

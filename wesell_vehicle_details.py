@@ -110,11 +110,21 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
         WHERE l.dealer_id=? AND l.status='sold_verified'
     """,(v["dealer_id"],)).fetchone()
     related = conn.execute("""
-        SELECT id,year,make,model,trim,price,mileage,image_url FROM vehicles
-        WHERE dealer_id=? AND active=1 AND id<>? AND price>0
-        ORDER BY CASE WHEN LOWER(make)=LOWER(?) AND LOWER(model)=LOWER(?) THEN 0 ELSE 1 END,
-            ABS(CAST(price AS BIGINT)-?),id DESC LIMIT 8
-    """,(v["dealer_id"],v["id"],v["make"],v["model"],v["price"])).fetchall()
+        SELECT v.id,v.year,v.make,v.model,v.trim,
+               v.price,v.mileage,v.image_url,
+               d.name AS dealer_name
+        FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
+        WHERE v.active=1 AND d.approved=1
+          AND v.condition IN ('new','used')
+          AND v.id<>? AND v.price>0
+        ORDER BY
+          CASE WHEN v.dealer_id=? THEN 0 ELSE 1 END,
+          CASE WHEN LOWER(v.make)=LOWER(?)
+            AND LOWER(v.model)=LOWER(?) THEN 0 ELSE 1 END,
+          ABS(CAST(v.price AS BIGINT)-?),v.id DESC
+        LIMIT 8
+    """,(v["id"],v["dealer_id"],v["make"],
+          v["model"],v["price"])).fetchall()
     vin = (v.get("vin") or "").strip().upper()
     history, comparison = [], None
     if VIN.fullmatch(vin):
