@@ -1,0 +1,26 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Payment verification{% endblock %}
+{% block account %}<a href="{{ url_for('owner_portal.employee_management') }}">Employee Management</a>{% endblock %}
+{% block content %}
+<h1>Payment verification</h1>
+<p>Review finance submissions against your payment processor or bank records. Confirm only full, cleared payments.</p>
+{% if not ready %}<p class="notice">Employee payment verification is disabled until security verification is complete.</p>{% endif %}
+<nav class="flex">{% for item in ('pending','approved','rejected') %}<a class="btn" href="{{ url_for('owner_portal.staff_payment_reviews',status=item) }}">{{ item|capitalize }}</a>{% endfor %}</nav>
+{% for review in reviews %}
+<section class="panel">
+<h2>{{ review.dealer_name }} · Invoice {{ review.number }}</h2>
+<p>Amount: ${{ '%.2f'|format(review.amount_cents/100) }} · Invoice {{ review.invoice_status|capitalize }}</p>
+<p>Submitted by {{ review.employee_name }} · {{ review.submitted_at }}</p>
+<p>Transaction reference: <strong>{{ review.reference }}</strong></p>
+{% if review.status=='pending' and ready %}
+<form method="post" class="fields">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="review_id" value="{{ review.id }}">
+<label>Review explanation<textarea name="review_note" maxlength="500" required></textarea></label>
+<label class="flex"><input style="width:auto" type="checkbox" name="verified" value="yes"> I independently verified that the entire payment cleared for this invoice.</label>
+<div class="flex"><button name="action" value="approve">Confirm paid</button><button class="secondary" name="action" value="reject">Reject submission</button></div>
+</form>
+{% else %}<p>{{ review.status|capitalize }}{% if review.review_note %} · {{ review.review_note }}{% endif %}</p>{% endif %}
+</section>
+{% else %}<section class="panel">No {{ status }} requests.</section>{% endfor %}
+<div class="flex">{% if page>1 %}<a href="{{ url_for('owner_portal.staff_payment_reviews',status=status,page=page-1) }}">Previous</a>{% endif %} Page {{ page }} {% if more %}<a href="{{ url_for('owner_portal.staff_payment_reviews',status=status,page=page+1) }}">Next</a>{% endif %}</div>
+{% endblock %}

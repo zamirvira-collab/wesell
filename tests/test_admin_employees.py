@@ -34,6 +34,7 @@ class FixtureDB:
             CREATE TABLE wesell_staff_accounts(employee_id INTEGER PRIMARY KEY,enabled INTEGER,password_hash TEXT,
                 activation_hash TEXT,activation_expires TEXT,session_hash TEXT,session_expires TEXT,
                 failed_attempts INTEGER,locked_until TEXT);
+            CREATE TABLE wesell_staff_mfa(employee_id INTEGER PRIMARY KEY);
             CREATE TABLE wesell_admin_security (id INTEGER PRIMARY KEY, session_version INTEGER);
             INSERT INTO wesell_admin_security VALUES (1,1);
         """)

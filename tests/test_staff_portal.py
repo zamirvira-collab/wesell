@@ -5,10 +5,12 @@ import unittest
 from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
+from datetime import timedelta
+from cryptography.fernet import Fernet
 from unittest.mock import patch
 
 from flask import Flask, Blueprint, abort, g, session, request
-from wesell_staff_portal import register_staff_routes, permission, invoice_fields
+from wesell_staff_portal import register_staff_routes, permission, invoice_fields, totp, now
 from wesell_admin_divisions import route_allowed
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -27,6 +29,8 @@ class StaffPortalTests(unittest.TestCase):
             CREATE TABLE wesell_staff_accounts(employee_id INTEGER PRIMARY KEY,password_hash TEXT,
                 activation_hash TEXT UNIQUE,activation_expires TEXT,session_hash TEXT UNIQUE,session_expires TEXT,
                 failed_attempts INTEGER DEFAULT 0,locked_until TEXT,enabled INTEGER DEFAULT 0);
+            CREATE TABLE wesell_staff_mfa(employee_id INTEGER PRIMARY KEY,encrypted_secret TEXT,last_counter INTEGER DEFAULT -1,
+                enrollment_hash TEXT UNIQUE,enrollment_expires TEXT,enrollment_attempts INTEGER DEFAULT 0);
             CREATE TABLE wesell_staff_dealers(employee_id INTEGER,dealer_id INTEGER,PRIMARY KEY(employee_id,dealer_id));
             CREATE TABLE wesell_staff_activity(id INTEGER PRIMARY KEY,employee_id INTEGER,dealer_id INTEGER,
                 action TEXT,detail TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -35,10 +39,15 @@ class StaffPortalTests(unittest.TestCase):
             INSERT INTO dealers VALUES(20,'Private Motors','San Diego',0,NULL,NULL,NULL);
             CREATE TABLE wesell_dealer_invoices(id INTEGER PRIMARY KEY,dealer_id INTEGER,number TEXT,description TEXT,
                 amount_cents INTEGER,issued_on TEXT,due_on TEXT,status TEXT DEFAULT 'open',UNIQUE(dealer_id,number));
+            CREATE TABLE wesell_staff_payment_reviews(id INTEGER PRIMARY KEY,invoice_id INTEGER,employee_id INTEGER,
+                amount_cents INTEGER,reference TEXT,status TEXT DEFAULT 'pending',submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                reviewed_at TEXT,review_note TEXT);
+            CREATE UNIQUE INDEX review_invoice ON wesell_staff_payment_reviews(invoice_id) WHERE status IN ('pending','approved');
+            CREATE UNIQUE INDEX review_reference ON wesell_staff_payment_reviews(reference) WHERE status IN ('pending','approved');
             CREATE TABLE wesell_dealer_agreements(dealer_id INTEGER,title TEXT,term_months INTEGER,status TEXT,sent_at TEXT,owner_trashed_at TEXT);
             CREATE TABLE wesell_dealer_documents(dealer_id INTEGER,status TEXT);
         """)
-        self.flag=patch.dict(os.environ,{"WESELL_STAFF_PORTAL_ENABLED":"1"})
+        self.flag=patch.dict(os.environ,{"WESELL_STAFF_PORTAL_ENABLED":"1","WESELL_STAFF_MFA_KEY":Fernet.generate_key().decode()})
         self.flag.start()
         app=Flask(__name__,template_folder=str(ROOT/"templates"),static_folder=str(ROOT/"static"))
         app.secret_key="test-only"
@@ -76,7 +85,7 @@ class StaffPortalTests(unittest.TestCase):
             raise
 
     def execute(self,sql,params=()):
-        return self.conn.execute(sql.replace(" FOR UPDATE OF r,a","").replace(" FOR UPDATE",""),params)
+        return self.conn.execute(sql.replace(" FOR UPDATE OF p,i","").replace(" FOR UPDATE OF r,a,m","").replace(" FOR UPDATE OF r,a","").replace(" FOR UPDATE",""),params)
 
     def tearDown(self):
         self.flag.stop()
@@ -98,11 +107,26 @@ class StaffPortalTests(unittest.TestCase):
         activate="/we-sell-admin/staff/activate"
         password="Test only long password!"
         self.assertEqual(self.client.post(activate,data={"code":code,"password":password,"csrf":"staff-test"}).status_code,303)
+        response=self.client.get(activate)
+        secret=re.search(rb'<div class="code">([^<]+)</div>',response.data).group(1).decode()
+        self.assertNotIn(secret,self.conn.execute("SELECT encrypted_secret FROM wesell_staff_mfa").fetchone()[0])
+        self.assertEqual(self.client.get("/we-sell-admin/staff/").status_code,302)
+        with self.client.session_transaction() as s:
+            s["ws_staff_csrf"]="staff-test"
+            self.assertNotIn("ws_staff_session",s)
+        current=now()
+        counter=int(current.timestamp())//30
+        self.assertEqual(self.client.post(activate,data={"otp":totp(secret,counter),"csrf":"staff-test"}).status_code,303)
         with self.client.session_transaction() as s:
             s["ws_staff_csrf"]="staff-test"
         self.assertIn(b"invalid or expired",self.client.post(activate,data={"code":code,"password":password,"csrf":"staff-test"}).data)
         email="sales" if identifier==1 else "finance"
-        self.assertEqual(self.client.post("/we-sell-admin/staff/login",data={"email":email+"@example.test","password":password,"csrf":"staff-test"}).status_code,303)
+        login="/we-sell-admin/staff/login"
+        form={"email":email+"@example.test","password":password,"csrf":"staff-test"}
+        self.assertEqual(self.client.post(login,data=form).status_code,200)
+        self.assertEqual(self.client.post(login,data={**form,"otp":totp(secret,counter)}).status_code,200)
+        with patch("wesell_staff_portal.now",return_value=current+timedelta(seconds=30)):
+            self.assertEqual(self.client.post(login,data={**form,"otp":totp(secret,counter+1)}).status_code,303)
         with self.client.session_transaction() as s:
             self.assertNotIn("we_sell_owner",s)
             s["ws_staff_csrf"]="staff-test"
@@ -146,6 +170,22 @@ class StaffPortalTests(unittest.TestCase):
         invoice=self.conn.execute("SELECT amount_cents,status FROM wesell_dealer_invoices").fetchone()
         self.assertEqual(tuple(invoice),(10050,"open"))
         self.assertEqual(self.client.get("/we-sell-admin/staff/work/sales").status_code,403)
+        payment={"action":"payment_review","dealer_id":"10","invoice_id":"1","reference":"TX-TEST-123","csrf":"staff-test"}
+        self.assertEqual(self.client.post(path,data={**payment,"dealer_id":"20"}).status_code,404)
+        self.assertEqual(self.client.post(path,data=payment).status_code,303)
+        self.assertEqual(self.client.post(path,data=payment).status_code,409)
+        self.assertEqual(self.conn.execute("SELECT status FROM wesell_dealer_invoices").fetchone()[0],"open")
+        verify="/we-sell-admin/staff/payment-reviews"
+        self.assertEqual(self.client.get(verify).status_code,403)
+        form={"review_id":"1","action":"approve","review_note":"Verified external processor","csrf":"owner-test"}
+        self.assertEqual(self.client.post(verify,data={**form,"verified":"yes"}).status_code,403)
+        with self.app.test_client() as owner:
+            with owner.session_transaction() as s:s["we_sell_owner"]=True
+            self.assertIn(b"TX-TEST-123",owner.get(verify).data)
+            self.assertEqual(owner.post(verify,data=form).status_code,400)
+            self.assertEqual(owner.post(verify,data={**form,"verified":"yes"}).status_code,303)
+            self.assertEqual(owner.post(verify,data={**form,"verified":"yes"}).status_code,409)
+        self.assertEqual(self.conn.execute("SELECT status FROM wesell_dealer_invoices").fetchone()[0],"paid")
         with self.app.test_client() as owner:
             with owner.session_transaction() as s:s["we_sell_owner"]=True
             self.assertEqual(owner.post("/we-sell-admin/staff-access/2",data={"action":"revoke","csrf":"owner-test"}).status_code,200)
@@ -157,7 +197,22 @@ class StaffPortalTests(unittest.TestCase):
         self.assertTrue(route_allowed("/we-sell-admin/staff/", "cars",{},{}))
         with patch.dict(os.environ,{"WESELL_STAFF_PORTAL_ENABLED":"0"}):
             self.assertEqual(self.client.get("/we-sell-admin/staff/login").status_code,404)
+        with patch.dict(os.environ,{"WESELL_STAFF_MFA_KEY":""}):
+            self.assertEqual(self.client.get("/we-sell-admin/staff/login").status_code,404)
         self.assertIsNone(permission("administration","finance"))
+
+    def test_mfa_revoke_clears_secret_and_login(self):
+        self.provision(1)
+        with self.app.test_client() as owner:
+            with owner.session_transaction() as sess:
+                sess["we_sell_owner"]=True
+            self.assertEqual(owner.post("/we-sell-admin/staff-access/1",data={"action":"revoke","csrf":"owner-test"}).status_code,200)
+        self.assertIsNone(self.conn.execute("SELECT encrypted_secret FROM wesell_staff_mfa WHERE employee_id=1").fetchone())
+        self.assertEqual(self.client.get("/we-sell-admin/staff/").status_code,302)
+
+    def test_totp_rfc_vector(self):
+        # RFC 6238 SHA-1 test secret, 59 seconds, 6 digit truncation.
+        self.assertEqual(totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",1),"287082")
 
     def test_invalid_invoice(self):
         with self.assertRaises(ValueError):

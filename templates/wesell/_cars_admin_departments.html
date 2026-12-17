@@ -61,6 +61,7 @@
             <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 12h5v5h-5a2.5 2.5 0 0 1 0-5z"/></svg></span>Finance</h2>
             <div class="dept-links">
                 {{ item('Dealership billing', url_for('owner_portal.wesell_owner_dealer_billing')) }}
+                {{ item('Payment verification', url_for('owner_portal.staff_payment_reviews')) }}
                 {{ item('Open invoices', url_for('owner_portal.reports', key='invoices', status='open'), finance.open_count|default(0)) }}
                 {{ item('Overdue invoices', url_for('owner_portal.reports', key='invoices', status='overdue'), finance.overdue_count|default(0), true) }}
                 {{ item('Paid invoices', url_for('owner_portal.reports', key='invoices', status='paid')) }}
