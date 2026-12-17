@@ -45,6 +45,10 @@
     <section class="pricing-panel">
       <h2>Individual vehicle exceptions</h2>
       <p>Select vehicles to switch fee calculations off, restore normal pricing, or enter different actual charges. Disabling returns the original feed price without an included-fees claim.</p>
+      <div class="ws-pricing-selection" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0">
+        <label style="font-weight:700"><input type="checkbox" id="ws-select-all-fees" disabled> <span id="ws-select-all-label">Select all</span></label>
+        <span id="ws-selected-fee-count" role="status">0 selected</span>
+      </div>
       <div class="pricing-scroll">
         <table><thead><tr><th scope="col">Select</th><th scope="col">Vehicle</th><th scope="col">Feed price</th><th scope="col">Public price</th><th scope="col">Status</th><th scope="col">Fees</th></tr></thead>
         <tbody>{% for car in vehicles %}{% set quote=quotes[car.id] %}
@@ -82,4 +86,32 @@
     </section>
   </form>
 </main>
+<script>
+(function () {
+  const all = document.getElementById('ws-select-all-fees');
+  if (!all) return;
+  const boxes = Array.from(all.form.querySelectorAll('input[name="vehicle_id"]'));
+  const count = document.getElementById('ws-selected-fee-count');
+  const limit = Math.min(200, boxes.length);
+  if (boxes.length > limit) {
+    document.getElementById('ws-select-all-label').textContent = 'Select up to 200';
+  }
+  function sync() {
+    const selected = boxes.filter(box => box.checked).length;
+    all.checked = limit > 0 && selected === limit;
+    all.indeterminate = selected > 0 && selected < limit;
+    all.disabled = !limit;
+    boxes.forEach(box => { box.disabled = !box.checked && selected >= limit; });
+    count.textContent = selected + ' of ' + boxes.length + ' selected';
+  }
+  all.addEventListener('change', function () {
+    const checked = all.checked;
+    boxes.forEach((box, index) => { box.checked = checked && index < limit; });
+    sync();
+  });
+  boxes.forEach(box => box.addEventListener('change', sync));
+  sync();
+  window.addEventListener('pageshow', sync);
+})();
+</script>
 {% endblock %}
