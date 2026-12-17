@@ -1,0 +1,24 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Onboarding &amp; Offboarding{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>Onboarding &amp; Offboarding</h1><p>Employment lifecycle case register · Cars division</p></div><a class="hr-button" href="{{ url_for('owner_portal.employee_management') }}">Employee directory</a></div>
+<div class="hr-summary">
+<div class="hr-stat">Active onboarding<b>{{ totals.onboarding }}</b></div>
+<div class="hr-stat">Active offboarding<b>{{ totals.offboarding }}</b></div>
+<div class="hr-stat">Tasks past entered deadline<b>{{ totals.overdue }}</b></div>
+<div class="hr-stat">Completed cases<b>{{ totals.completed }}</b></div>
+</div>
+<section class="hr-panel">
+<h2>Lifecycle cases</h2>
+<form method="get" class="hr-form" style="margin:0 0 18px"><div class="hr-fields"><label>Case type<select name="kind"><option value="">All case types</option>{% for key,label in kinds.items() %}<option value="{{ key }}"{% if kind==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label>Status<select name="state"><option value="all"{% if state=='all' %} selected{% endif %}>All statuses</option>{% for key,label in states.items() %}<option value="{{ key }}"{% if state==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label></div><button>Apply filters</button></form>
+{% include 'wesell/_hr_lifecycle_rows.html' %}
+<div class="hr-page">{% if page>1 %}<a href="{{ url_for('owner_portal.employee_lifecycle_queue',state=state,kind=kind,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.employee_lifecycle_queue',state=state,kind=kind,page=page+1) }}">Next</a>{% endif %}</div>
+<p class="hr-notice">Start cases from an employee's HR profile. Dates are entered by the administrator after review; the register does not calculate statutory deadlines.</p>
+</section>
+<section class="hr-panel"><h2>Official employment resources</h2><div style="display:flex;gap:20px;flex-wrap:wrap">
+<a href="https://www.uscis.gov/i-9-central/completing-form-i-9" target="_blank" rel="noopener noreferrer">USCIS employment verification ↗</a>
+<a href="https://www.dir.ca.gov/dlse/FAQs-NoticeToEmployee.html" target="_blank" rel="noopener noreferrer">California wage notices ↗</a>
+<a href="https://dir.ca.gov/wpnodb.html" target="_blank" rel="noopener noreferrer">California workplace notices ↗</a>
+<a href="https://dir.ca.gov/dlse/faq_paydays.htm" target="_blank" rel="noopener noreferrer">California final wages ↗</a>
+</div><p class="hr-notice">Review employee-specific requirements with qualified HR or legal support. The checklist is an operational record, not a legal compliance certification.</p></section>
+{% endblock %}

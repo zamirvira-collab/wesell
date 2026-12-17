@@ -179,6 +179,7 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
     from wesell_hr import register_routes as register_hr_routes, summary as hr_totals, today as hr_today
     register_hr_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
     from wesell_hr_documents import signing_enabled
+    from wesell_hr_lifecycle import lifecycle_totals
     @portal.route("/employees", methods=["GET","POST"])
     @owner_required
     def employee_management():
@@ -203,12 +204,13 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
             rows = list_employees(conn,division,query,role,state,page)
             summary = roster_summary(conn,division)
             hr_summary = hr_totals(conn, division, hr_today()) if division == "cars" else None
+            lifecycle_summary = lifecycle_totals(conn, hr_today()) if division == "cars" else None
             history = conn.execute("""
                 SELECT action,detail,actor,created_at FROM wesell_employee_roster_history
                 WHERE division=? ORDER BY id DESC LIMIT 50
             """, (division,)).fetchall()
         response = make_response(render_template("wesell/employee_management.html",
-            rows=rows[:PAGE_SIZE],more=len(rows)>PAGE_SIZE,summary=summary,history=history,hr_summary=hr_summary,
+            rows=rows[:PAGE_SIZE],more=len(rows)>PAGE_SIZE,summary=summary,history=history,hr_summary=hr_summary,lifecycle_summary=lifecycle_summary,
             roles=ROLES,scope=ROLE_SCOPE,query=query,role=role,state=state,page=page,csrf=owner_csrf(),hr_signing=signing_enabled()))
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Referrer-Policy"]="no-referrer"

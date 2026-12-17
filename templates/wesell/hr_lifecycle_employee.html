@@ -1,0 +1,12 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Employee lifecycle{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>Onboarding &amp; Offboarding</h1><p>{{ roster.name }} · {{ roles[roster.role] }}{% if roster.archived_at %} · Archived roster entry{% endif %}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id) }}">Employee HR file</a><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_lifecycle_queue') }}">All lifecycle cases</a></div></div>
+{% if active %}<section class="hr-panel"><h2>Active case</h2><p>One active case per employee. Complete or cancel the existing case before opening another.</p><a class="hr-button" style="margin-top:12px" href="{{ url_for('owner_portal.employee_lifecycle_case',identifier=roster.id,case_id=active.id) }}">Continue active case</a></section>
+{% else %}<section class="hr-panel"><h2>Start a lifecycle case</h2>
+<form method="post" class="hr-form"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="hr-fields"><label>Case type<select name="kind" required><option value="">Select case type</option>{% if not roster.archived_at %}<option value="onboarding">Onboarding</option>{% endif %}<option value="offboarding">Offboarding</option></select></label><label>Planned effective date<input type="date" name="effective_on" value="{{ today }}" required></label></div>
+<p class="hr-notice">Creates an internal checklist. It does not hire or terminate the employee, send notices, create an account or change employee access.</p><button>Create case</button></form></section>{% endif %}
+<section class="hr-panel"><h2>Case history</h2>
+{% include 'wesell/_hr_lifecycle_rows.html' %}
+<div class="hr-page">{% if page>1 %}<a href="{{ url_for('owner_portal.employee_lifecycle',identifier=roster.id,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.employee_lifecycle',identifier=roster.id,page=page+1) }}">Next</a>{% endif %}</div></section>
+{% endblock %}

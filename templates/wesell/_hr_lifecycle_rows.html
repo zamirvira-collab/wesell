@@ -1,0 +1,9 @@
+<div class="hr-table"><table><thead><tr>{% if not roster is defined %}<th>Employee</th>{% endif %}<th>Case</th><th>Planned date</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for c in rows %}<tr>
+{% if not roster is defined %}<td><strong>{{ c.name }}</strong><small>{{ roles[c.role] }}{% if c.archived_at %} · Archived roster{% endif %}</small></td>{% endif %}
+<td><strong>{{ kinds[c.kind] }}</strong><small>Case {{ c.id }}</small></td><td>{{ c.effective_on }}</td>
+<td><progress value="{{ c.resolved }}" max="{{ c.total or 1 }}" style="width:95px;accent-color:#27634c" aria-label="{{ c.resolved }} of {{ c.total }} tasks resolved">{{ c.resolved }}/{{ c.total }}</progress><small>{{ c.resolved }} of {{ c.total }} resolved</small>{% if c.status=='open' and c.overdue %}<small style="color:#96343b;font-weight:bold">{{ c.overdue }} past deadline</small>{% endif %}</td>
+<td><span class="hr-tag{% if c.status=='completed' %} green{% elif c.status=='open' %} amber{% endif %}">{{ states[c.status] }}</span></td>
+<td><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_lifecycle_case',identifier=c.employee_id,case_id=c.id) }}">Open case</a></td></tr>
+{% else %}<tr><td colspan="6">No matching lifecycle cases.</td></tr>{% endfor %}
+</tbody></table></div>

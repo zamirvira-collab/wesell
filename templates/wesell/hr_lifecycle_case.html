@@ -1,0 +1,51 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}{{ kinds[case.kind] }} case{% endblock %}
+{% block content %}
+<style>
+.lifecycle-links{display:flex;gap:8px;flex-wrap:wrap}
+.lifecycle-task{padding:16px 0;border-top:1px solid var(--line)}
+.lifecycle-task-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.lifecycle-task h3{font-size:16px;margin:3px 0 0}.lifecycle-task p{font-size:13px;max-width:900px}
+.lifecycle-task .area{color:var(--muted);font-size:12px;font-weight:700}
+.lifecycle-task .meta{text-align:right}.lifecycle-task .meta small{display:block;color:var(--muted);margin-top:5px}
+.lifecycle-task .task-edit{margin-top:8px}.task-edit summary{cursor:pointer;color:#245b82;font-weight:700;font-size:13px}
+.lifecycle-task .task-edit .hr-form{background:#f5f8fa;border:1px solid var(--line);border-radius:7px;padding:14px;margin-top:9px}
+.lifecycle-confirm{display:flex;align-items:flex-start;gap:9px;font-weight:500;line-height:1.45}
+.lifecycle-confirm input{width:auto;flex:none;margin-top:3px}
+.lifecycle-progress{height:11px;width:100%;accent-color:#27634c;display:block;border:0;margin:8px 0 12px}
+@media(max-width:540px){.lifecycle-task .meta{text-align:left}.lifecycle-task-head{gap:7px}}
+</style>
+<div class="hr-heading"><div><h1>{{ kinds[case.kind] }} case</h1><p>{{ roster.name }} · Case {{ case.id }} · <span class="hr-tag{% if case.status=='completed' %} green{% elif case.status=='open' %} amber{% endif %}">{{ states[case.status] }}</span></p></div><div class="lifecycle-links"><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_lifecycle',identifier=roster.id) }}">Employee cases</a><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_lifecycle_queue') }}">All cases</a></div></div>
+<div class="hr-summary">
+<div class="hr-stat">Tasks resolved<b>{{ resolved }} / {{ tasks|length }}</b><progress class="lifecycle-progress" value="{{ resolved }}" max="{{ tasks|length or 1 }}" aria-label="Checklist progress">{{ resolved }} of {{ tasks|length }}</progress></div>
+<div class="hr-stat">Planned effective date<b style="font-size:22px">{{ case.effective_on }}</b><small>Planning reference only</small></div>
+<div class="hr-stat">{% if case.status=='open' %}Tasks past entered deadline<b>{{ overdue }}</b>{% else %}Case closed<b style="font-size:17px">{{ case.closed_at }}</b>{% endif %}</div>
+</div>
+<section class="hr-panel"><h2>Employee records &amp; access</h2>
+<div class="lifecycle-links"><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id) }}">HR profile</a><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_documents',identifier=roster.id) }}">Employment documents</a><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.staff_access',identifier=roster.id) }}">Manage login access</a></div>
+{% if case.kind=='offboarding' %}<p class="hr-notice" style="margin-top:10px">WE-SELL employee sign-in: <strong>{{ 'No active or pending login detected' if login_disabled else 'Active credentials or activation detected' }}</strong>. Handle external accounts separately. Provide an alternative way to obtain employee records after access ends.</p>{% endif %}
+</section>
+<section class="hr-panel"><div class="hr-heading" style="margin-bottom:14px"><div><h2 style="margin:0">Checklist</h2><p class="hr-notice">Mark work completed only after verifying it. Enter case-specific deadlines after review. Handle sensitive records outside this portal.</p></div>{% if case.status=='open' %}<span class="hr-tag">Version {{ case.template_version }}</span>{% endif %}</div>
+{% for t in tasks %}
+<article class="lifecycle-task">
+<div class="lifecycle-task-head"><div><span class="area">{{ t.work_area }}</span><h3>{{ t.title }}</h3></div><div class="meta"><span class="hr-tag{% if t.status=='completed' %} green{% elif t.status=='pending' and case.status=='open' and t.due_on and t.due_on|string<today %} red{% elif t.status=='pending' %} amber{% endif %}">{{ outcomes[t.status] }}</span><small>{{ 'Due ' ~ t.due_on if t.due_on else 'No deadline entered' }}</small>{% if t.resolved_at %}<small>Resolved {{ t.resolved_at }}</small>{% endif %}</div></div>
+<p>{{ t.guidance }}</p>
+{% if t.status=='not_applicable' %}<p class="hr-notice">Reviewed reason: {{ t.na_reason }}.</p>{% endif %}
+{% if case.status=='open' %}
+<details class="task-edit"><summary>Update task</summary><form method="post" class="hr-form">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="task"><input type="hidden" name="task_key" value="{{ t.task_key }}">
+<div class="hr-fields"><label>Task status<select name="status">{% for key,label in outcomes.items() %}{% if key!='not_applicable' or t.na_reason %}<option value="{{ key }}"{% if t.status==key %} selected{% endif %}>{{ label }}{% if key=='not_applicable' %} — {{ t.na_reason }}{% endif %}</option>{% endif %}{% endfor %}</select></label><label>Follow-up deadline<input type="date" name="due_on" value="{{ t.due_on or '' }}"></label></div>
+<label class="lifecycle-confirm"><input type="checkbox" name="confirm" value="yes">I verified the new completion or not-applicable outcome (required when resolving a task).</label><button>Save task</button></form></details>{% endif %}
+</article>
+{% endfor %}
+</section>
+{% if case.status=='open' %}
+<div class="hr-grid">
+<section class="hr-panel"><h2>Case completion</h2><p class="hr-notice">Closing this case only records completion of the checklist; it does not change employment status, payroll or access. All tasks must be resolved first.</p>
+<form class="hr-form" method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="complete"><label class="lifecycle-confirm"><input type="checkbox" name="confirm" value="yes" required>I have reviewed the checklist and recorded the actual outcomes.</label><button{% if resolved != tasks|length %} disabled style="opacity:.55;cursor:not-allowed"{% endif %}>Complete case</button></form></section>
+<section class="hr-panel"><h2>Case administration</h2><form class="hr-form" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="change_date"><label>Planned effective date<input name="effective_on" type="date" value="{{ case.effective_on }}" required></label><button class="hr-secondary">Update date</button></form>
+<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:bold;color:#96343b">Cancel case</summary><form method="post" class="hr-form" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel"><label>Reason<select name="reason" required><option value="">Choose reason</option>{% for k,v in reasons.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label><label class="lifecycle-confirm"><input type="checkbox" name="confirm" value="yes" required>Cancel this checklist without changing employment or access.</label><button class="hr-secondary">Cancel case</button></form></details></section></div>
+{% elif case.status=='completed' and not active and (case.kind=='offboarding' or not roster.archived_at) %}<section class="hr-panel"><h2>Correct completed case</h2><form method="post" class="hr-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reopen"><label class="lifecycle-confirm"><input type="checkbox" name="confirm" value="yes" required>I need to correct this case. Previous activity will remain in the record.</label><button class="hr-secondary">Reopen case</button></form></section>{% endif %}
+<section class="hr-panel"><h2>Case activity</h2><div class="hr-events">{% for e in events %}<div class="hr-event">{{ e.detail }}<small>Corporate administrator · {{ e.created_at }}</small></div>{% else %}<p>No activity recorded.</p>{% endfor %}</div>
+<div class="hr-page">{% if page>1 %}<a href="{{ url_for('owner_portal.employee_lifecycle_case',identifier=roster.id,case_id=case.id,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.employee_lifecycle_case',identifier=roster.id,case_id=case.id,page=page+1) }}">Next</a>{% endif %}</div></section>
+{% endblock %}
