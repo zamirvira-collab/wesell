@@ -10,10 +10,10 @@
       {% if key == 'inventory' and dealer is defined and dealer and dealer.approved and g.user and g.user['dealer_id'] %}
         <a href="{{ url_for('dealer_inventory', dealer_id=g.user['dealer_id']) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View Public Inventory →</a>
       {% endif %}
+      {% if key == 'inventory' and not g.get('wesell_staff') %}
+        <a href="{{ url_for('wesell_dealer_pricing') }}">Pricing &amp; Fees</a>
+      {% endif %}
     {% endfor %}
-    {% if not g.get('wesell_staff') %}
-      <a href="{{ url_for('wesell_dealer_pricing') }}">Pricing &amp; Fees</a>
-    {% endif %}
   </nav>
   {% if not g.get('wesell_staff') %}
   <nav aria-label="Dealership account">
