@@ -144,6 +144,7 @@ class ShowroomContactTests(unittest.TestCase):
                 self.assertNotIn("contact@example.com", html)
                 self.assertNotIn("private@example.com", html)
                 self.assertNotIn("No verified purchase reviews yet", html)
+                self.assertIn('href="/wesell_public_dealer_reviews?dealer_id=42">View reviews</a>', hero)
                 self.assertEqual('alt="Example Motors logo"' in hero, has_logo)
 
     def test_empty_public_details_hidden_and_real_reviews_preserved(self):
