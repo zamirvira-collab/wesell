@@ -160,6 +160,50 @@
         text-align: center;
     }
 }
+
+.ws-dealer-cars {
+    max-width: 1200px;
+    margin: 24px auto;
+}
+.ws-dealer-cars-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+}
+.ws-dealer-car {
+    display: block;
+    border: 1px solid #c9d9dc;
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+}
+.ws-dealer-car img {
+    width: 100%;
+    aspect-ratio: 16/10;
+    object-fit: cover;
+    display: block;
+}
+.ws-dealer-car-info {
+    padding: 12px;
+}
+.ws-dealer-car-info span,
+.ws-dealer-car-info strong,
+.ws-dealer-car-info b {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-bottom: 5px;
+}
+.ws-dealer-car-info b {
+    color: #0c7772;
+    font-size: 1.3rem;
+}
+@media (max-width:800px) {
+    .ws-dealer-cars-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+    }
+}
 </style>
 
 
@@ -295,7 +339,35 @@ Request an Appointment →
 {% if car.image_url %}<img src="{{ car.image_url }}" alt="{{ car.make }} {{ car.model }}" loading="lazy" referrerpolicy="no-referrer">{% endif %}
 <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>${{ '{:,}'.format(car.price) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span><span>{{ car.dealer_name }}</span></a>{% endfor %}</div>
 <p class="muted tiny">Payment estimates use the same illustrative inputs as above.</p>
-</section>{% endif %}</aside>{% endif %}</div></div></section>
+</section>{% endif %}</aside>{% endif %}</div></div>
+{% if listing_details and listing_details.dealer_related %}
+<section id="ws-same-dealer-cars" class="panel ws-dealer-cars">
+    <h2>More Vehicles from {{ v.dealer_name }}</h2>
+    <div class="ws-dealer-cars-grid">
+    {% for car in listing_details.dealer_related %}
+        <a class="ws-dealer-car"
+           href="{{ url_for('vehicle',vid=car.id) }}"
+           data-related-price="{{ car.price }}">
+            <img src="{{ car.image_url }}"
+                 alt="{{ car.make }} {{ car.model }}"
+                 loading="lazy" referrerpolicy="no-referrer">
+            <div class="ws-dealer-car-info">
+                <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
+                <span>{{ car.trim or '' }}</span>
+                <b>${{ '{:,}'.format(car.price) }}</b>
+                <span>{{ '{:,}'.format(car.mileage) }} mi</span>
+                <span class="ws-related-estimate"></span>
+                <span>{{ car.dealer_name }}</span>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+    <p class="muted tiny">
+        Payment estimates are illustrative.
+    </p>
+</section>
+{% endif %}
+</section>
 <script>
 (() => {
     const key = "wesell.recent.v1." + {{ (('account-' ~ (me.role|default('user')) ~ '-' ~ me.id) if me is defined and me and me.id is defined else 'guest') | tojson }};
@@ -359,7 +431,7 @@ Request an Appointment →
 
     function arrange() {
         if (mobile.matches) {
-            detail.after(inquiry);
+            (document.getElementById("ws-same-dealer-cars") || detail).after(inquiry);
             inquiry.classList.add("panel");
             inquiry.style.marginTop = "20px";
         } else {
