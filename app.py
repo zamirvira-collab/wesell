@@ -3599,20 +3599,10 @@ def _wesell_setting_text(field, maximum):
 
 
 def _wesell_showroom_website():
-    from urllib.parse import urlsplit
+    from wesell_showroom_contacts import normalize_website
 
-    value = _wesell_setting_text("website", 500)
-    if not value:
-        return ""
-    try:
-        url = urlsplit(value)
-        valid = url.scheme in {"http", "https"} and url.hostname and not url.username and not url.password
-        valid = valid and (url.port is None or url.port > 0)
-    except ValueError:
-        valid = False
-    if not valid or any(char.isspace() or char == "\\" for char in value):
-        raise ValueError("Enter a valid dealership website beginning with https:// or http://.")
-    return value
+    return normalize_website(_wesell_setting_text("website", 500))
+
 
 
 def _wesell_normalize_logo(upload):
@@ -4450,8 +4440,9 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <div class="form-grid">
               <div class="field field-wide"><label for="ws-profile-website">Dealership website</label>
-                <input id="ws-profile-website" name="website" type="url" maxlength="500" placeholder="https://your-dealership.com"
-                       value="{{ settings.website or '' }}">
+                <input id="ws-profile-website" name="website" type="text" inputmode="url" autocomplete="url" maxlength="500" placeholder="www.your-dealership.com"
+                       value="{{ settings.website or '' }}" aria-describedby="ws-profile-website-hint">
+                <small class="muted" id="ws-profile-website-hint">You can enter your domain with or without https://.</small>
               </div>
               <div class="field field-wide"><label for="ws-profile-description">About your dealership</label>
                 <textarea id="ws-profile-description" name="description" maxlength="1200" rows="4">{{ settings.description or '' }}</textarea>
