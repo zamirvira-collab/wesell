@@ -655,16 +655,16 @@
                             {% endif %}
                         </div>
 
-                    {% if wesell_dealership_rating_summary is defined %}
-                      {% set ws_summary = wesell_dealership_rating_summary(dealer.id) %}
-                      {% if ws_summary.total %}
-                        <div class="dealer-rating" aria-label="Dealership customer rating">
-                          <strong>{{ '%.1f'|format(ws_summary.average) }} out of 5</strong> ·
-                          <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">{{ ws_summary.total }}
-                          verified purchase {{ 'review' if ws_summary.total == 1 else 'reviews' }}</a>
-                        </div>
+                    {% set ws_summary = wesell_dealership_rating_summary(dealer.id) if wesell_dealership_rating_summary is defined else none %}
+                    <div class="dealer-rating" aria-label="Dealership reviews">
+                      {% if ws_summary and ws_summary.total %}
+                        <strong>{{ '%.1f'|format(ws_summary.average) }} out of 5</strong> ·
+                        <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">{{ ws_summary.total }}
+                        verified purchase {{ 'review' if ws_summary.total == 1 else 'reviews' }}</a>
+                      {% else %}
+                        <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">View reviews</a>
                       {% endif %}
-                    {% endif %}
+                    </div>
                 </div>
 
                 <div class="dealer-summary">
