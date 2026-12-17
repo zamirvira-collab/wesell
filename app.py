@@ -1789,7 +1789,7 @@ app.jinja_env.globals.update(ws_pricing=ws_pricing_for, ws_money=ws_price_money)
 def ws_vehicle_location_point(vid):
     from flask import jsonify
     row = db().execute("""
-        SELECT v.zip_code AS vehicle_zip, d.zip_code AS dealer_zip
+        SELECT v.zip_code AS vehicle_zip, d.zip_code AS dealer_zip, d.city AS location_city
         FROM vehicles v JOIN dealers d ON v.dealer_id=d.id
         WHERE v.id=? AND v.active=1 AND d.approved=1
     """, (vid,)).fetchone()
@@ -1799,7 +1799,7 @@ def ws_vehicle_location_point(vid):
         if code:
             point = zip_coordinates(code)
             if point:
-                return jsonify(point=list(point))
+                return jsonify(point=list(point), city=row["location_city"] or "")
     return jsonify(point=None), 404
 
 

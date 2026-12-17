@@ -1,0 +1,11 @@
+<div class="ws-card-location-control">
+  <button type="button" id="ws-use-card-location" data-explicit-zip="{{ selected_zip|default('', true) }}">Use my location</button>
+  <span id="ws-card-location-status" role="status">See how far away each vehicle is.</span>
+</div>
+<style>
+.ws-card-location-control {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0;color:#34566f;font-size:14px;}
+.ws-card-location-control #ws-use-card-location {background:none;border:0;color:#17618c;padding:6px 0;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer;box-shadow:none;}
+.ws-card-location-control #ws-use-card-location:focus-visible {outline:2px solid #17618c;outline-offset:3px;}
+.ws-card-distance-featured:empty {display:none;}
+</style>
+<script src="{{ url_for('static', filename='wesell-card-distance.js') }}?v=1" defer></script>

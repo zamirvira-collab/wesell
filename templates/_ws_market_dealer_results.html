@@ -79,11 +79,7 @@
         <button type="submit" form="wm-shop-filters">Sort Results</button>
       </div>
 
-      {% if vehicles and not selected_zip %}
-        <p class="wm-shop-distance">Enter your ZIP code to see how far away each vehicle is.</p>
-      {% elif vehicles and selected_distance == 'nationwide' %}
-        <p class="wm-shop-distance">Choose a search radius to see estimated distances.</p>
-      {% endif %}
+      {% if vehicles %}{% include "_ws_card_distance.html" %}{% endif %}
       <div class="wm-grid wm-shop-cards">
         {% for car in vehicles %}
           <article class="wm-listing">
@@ -94,19 +90,10 @@
             <div class="wm-listing-info">
               <div class="wm-shop-listing-title"><h2>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h2></div>
               <p>{{ '{:,}'.format(car.mileage) }} mi</p>
-              {% if car.city or car.id in vehicle_distances %}
               <p class="wm-shop-distance">
                 {% if car.city %}{{ car.city }}{% endif %}
-                {% if car.id in vehicle_distances %}
-                  {% if car.city %} · {% endif %}
-                  {% if vehicle_distances[car.id] < 1 %}
-                    Est. under 1 mi away
-                  {% else %}
-                    Est. {{ '%.1f'|format(vehicle_distances[car.id]) }} mi away
-                  {% endif %}
-                {% endif %}
+                <span data-ws-distance-id="{{ car.id }}" data-ws-distance-key="{{ (car.zip_code or '') ~ '|' ~ (car.dealer_zip_code or '') }}" data-ws-has-city="{{ '1' if car.city else '0' }}">{% if car.id in vehicle_distances %}{% if car.city %} · {% endif %}Est. {% if vehicle_distances[car.id] < 1 %}under 1{% else %}{{ '%.1f'|format(vehicle_distances[car.id]) }}{% endif %} mi away{% endif %}</span>
               </p>
-              {% endif %}
               <p>{{ car.dealer_name }}</p>
               {% set fee_quote = car.public_quote %}
               <strong class="wm-shop-price">{{ ws_money(fee_quote.total_cents) }}</strong>

@@ -128,6 +128,7 @@
 <section>
 
 <h2>Recently Viewed</h2>
+{% include "_ws_card_distance.html" %}
 
 <div id="ws-recent-grid" class="ws-inventory-grid"></div>
 
@@ -235,6 +236,11 @@
                     "div","ws-inventory-meta",car.dealer_name
                 ));
 
+                const distance = element("div","ws-inventory-meta",car.city || "");
+                distance.dataset.wsDistanceId = String(car.id);
+                distance.dataset.wsShowCity = "1";
+                distance.dataset.wsCity = car.city || "";
+                info.append(distance);
                 card.append(info);
                 grid.append(card);
             });
