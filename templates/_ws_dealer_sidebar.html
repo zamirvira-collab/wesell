@@ -1,3 +1,4 @@
+{% set nav_tab = wesell_dealer_nav_tab|default("") or tab|default("") %}
 <aside class="rail ws-compact-dealer-rail" aria-label="Dealership navigation">
   <div class="brand">
     <img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="64" height="44">
@@ -6,30 +7,30 @@
   <nav aria-label="Dealership workspace">
     <div class="ws-rail-label" aria-hidden="true">Workspace</div>
     {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tool - Dealer Studio')] %}
-      <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
-      {% if key == 'inventory' and dealer is defined and dealer and dealer.approved and g.user and g.user['dealer_id'] %}
+      <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if nav_tab == key or (nav_tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% if key == 'inventory' and ((dealer is defined and dealer and dealer.approved) or wesell_dealer_nav_approved|default(false)) and g.user and g.user['dealer_id'] %}
         <a href="{{ url_for('dealer_inventory', dealer_id=g.user['dealer_id']) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View Public Inventory →</a>
       {% endif %}
       {% if key == 'inventory' and not g.get('wesell_staff') %}
-        <a href="{{ url_for('wesell_dealer_pricing') }}">Pricing &amp; Fees</a>
+        <a href="{{ url_for('wesell_dealer_pricing') }}"{% if nav_tab == 'pricing' %} aria-current="page"{% endif %}>Pricing &amp; Fees</a>
       {% endif %}
     {% endfor %}
   </nav>
   {% if not g.get('wesell_staff') %}
   <nav aria-label="Dealership account">
     <div class="ws-rail-label" aria-hidden="true">Dealership</div>
-    <a href="{{ url_for('dealer_profile') }}"{% if tab == 'settings' %} aria-current="page"{% endif %}>Dealership Settings</a>
-    <a href="{{ url_for('wesell_dealer_team') }}"{% if tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
-    <a href="{{ url_for('wesell_dealer_billing') }}"{% if tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
-    <a href="{{ url_for('wesell_dealer_agreements') }}">Agreements</a>
-    <a href="{{ url_for('dealer_dashboard', view='manage') }}"{% if tab == 'manage' %} aria-current="page"{% endif %}>More dealer tools</a>
+    <a href="{{ url_for('dealer_profile') }}"{% if nav_tab == 'settings' %} aria-current="page"{% endif %}>Dealership Settings</a>
+    <a href="{{ url_for('wesell_dealer_team') }}"{% if nav_tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
+    <a href="{{ url_for('wesell_dealer_billing') }}"{% if nav_tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
+    <a href="{{ url_for('wesell_dealer_agreements') }}"{% if nav_tab == 'agreements' %} aria-current="page"{% endif %}>Agreements</a>
+    <a href="{{ url_for('dealer_dashboard', view='manage') }}"{% if nav_tab == 'manage' %} aria-current="page"{% endif %}>More dealer tools</a>
   </nav>
   {% endif %}
   <nav aria-label="Support and policies">
     <div class="ws-rail-label" aria-hidden="true">Support &amp; policies</div>
-    <a href="{{ url_for('wesell_dealer_policies') }}">Dealership Policies</a>
-    <a href="{{ url_for('wesell_dealers_privacy') }}">WE-SELL Dealers Privacy Policy</a>
+    <a href="{{ url_for('wesell_dealer_policies') }}"{% if nav_tab == 'policies' %} aria-current="page"{% endif %}>Dealership Policies</a>
+    <a href="{{ url_for('wesell_dealers_privacy') }}"{% if nav_tab == 'privacy' %} aria-current="page"{% endif %}>WE-SELL Dealers Privacy Policy</a>
     <a data-wesell-dealership-support href="mailto:dealerships@gowesell.com">Dealership Support<small>dealerships@gowesell.com</small></a>
-    <a href="{{ url_for('wesell_dealer_delete_account') }}">Account deletion</a>
+    <a href="{{ url_for('wesell_dealer_delete_account') }}"{% if nav_tab == 'deletion' %} aria-current="page"{% endif %}>Account deletion</a>
   </nav>
 </aside>
