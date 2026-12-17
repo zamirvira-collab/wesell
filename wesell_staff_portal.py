@@ -22,6 +22,8 @@ LABELS = {"sales": ("Sales", "handshake"), "payments": ("Payment status", "walle
           "compliance": ("Compliance", "clipboard"), "finance": ("Finance", "wallet"),
           "agreements": ("Agreements", "handshake"), "dealerships": ("Dealerships", "building")}
 PAGE = 40
+# Explicit portable work factor: older macOS Python builds may lack scrypt.
+STAFF_PASSWORD_METHOD = "pbkdf2:sha256:1000000"
 
 
 def enabled():
@@ -220,7 +222,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
                         AND a.activation_hash=? AND a.activation_expires>? FOR UPDATE OF r,a""",(digest(code),stamp(now()))).fetchone()
                     if valid_roster(row):
                         conn.execute("""UPDATE wesell_staff_accounts SET password_hash=?,enabled=1,
-                            activation_hash=NULL,activation_expires=NULL WHERE employee_id=?""",(generate_password_hash(password),row["id"]))
+                            activation_hash=NULL,activation_expires=NULL WHERE employee_id=?""",(generate_password_hash(password, method=STAFF_PASSWORD_METHOD),row["id"]))
                         audit(conn,row["id"],"activated","Employee completed account activation.")
                         session.clear()
                         return redirect(url_for("owner_portal.staff_login"),code=303)

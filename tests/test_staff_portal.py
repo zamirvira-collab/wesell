@@ -107,6 +107,13 @@ class StaffPortalTests(unittest.TestCase):
             self.assertNotIn("we_sell_owner",s)
             s["ws_staff_csrf"]="staff-test"
 
+    def test_password_hash_works_without_scrypt(self):
+        with patch("hashlib.scrypt", side_effect=AttributeError("scrypt unavailable"), create=True):
+            self.provision(1)
+        stored=self.conn.execute("SELECT password_hash FROM wesell_staff_accounts WHERE employee_id=1").fetchone()[0]
+        self.assertTrue(stored.startswith("pbkdf2:sha256:1000000$"))
+        self.assertNotIn("Test only long password!",stored)
+
     def test_sales_scope_and_read_only(self):
         self.provision(1)
         home=self.client.get("/we-sell-admin/staff/")
