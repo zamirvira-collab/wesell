@@ -101,6 +101,17 @@ class DealerSidebarTests(unittest.TestCase):
             html = render_template("base.html", **nav_context())
             self.assertNotIn('aria-label="Dealership navigation"', html)
 
+    def test_showroom_return_button_only_for_dealer_preview(self):
+        with self.app.test_request_context("/public/42"):
+            g.user = {"role": "dealer", "dealer_id": 42}
+            html = render_template("base.html", **nav_context())
+            self.assertIn('class="ws-dealer-compact-return ws-dealer-showroom-return"', html)
+            self.assertIn('href="/dealer_dashboard?view=inventory"', html)
+            self.assertIn("Back to Dealer Inventory", html)
+            g.user = {"role": "buyer", "dealer_id": None}
+            public_html = render_template("base.html", **nav_context())
+            self.assertNotIn('class="ws-dealer-compact-return ws-dealer-showroom-return"', public_html)
+
     def test_standalone_forms_and_workspace_compile(self):
         with self.app.app_context():
             for name in ("dealer.html", "dealer_pricing.html", "dealer_profile.html",
