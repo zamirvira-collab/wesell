@@ -116,7 +116,8 @@ def validate(form):
 def quote(source_price, record=None, dealer_id=None, vin=""):
     cents = int(source_price or 0) * 100
     pending = {"verified": False, "source_cents": cents if cents > 0 else None,
-               "total_cents": cents if cents > 0 else None, "base_cents": None, "fees": []}
+               "total_cents": cents if cents > 0 else None, "base_cents": None, "fees": [],
+               "fee_cents": {key: None for key, _ in FEE_FIELDS}, "mode": None}
     if not record or cents <= 0 or record["source_price"] != source_price or record["dealer_id"] != dealer_id or record["source_vin"] != (vin or ""):
         return pending
     amounts = [(record["other_label"] if key == "other_cents" else label, int(record[key]))
@@ -127,7 +128,9 @@ def quote(source_price, record=None, dealer_id=None, vin=""):
         return pending
     total = cents + fee_total if mode == "add" else cents
     return {"verified": True, "source_cents": cents, "total_cents": total,
-            "base_cents": total - fee_total, "fees": amounts}
+            "base_cents": total - fee_total, "fees": amounts, "mode": mode,
+            "fee_cents": {key: int(record[key]) for key, _ in FEE_FIELDS},
+            "other_label": record["other_label"]}
 
 
 def smog_applicability(row, current_year=None):
@@ -162,6 +165,9 @@ def automatic_quote(row, policy):
     result = quote(price, record, dealer_id, vin)
     if partial and result["verified"]:
         result.update(verified=False, partial=True)
+        for key in ("smog_cents", "certificate_cents"):
+            if policy[key]:
+                result["fee_cents"][key] = None
         if record["mode"] == "included":
             result.update(base_cents=None, fees=[])
     result["pricing_source"] = "automatic"

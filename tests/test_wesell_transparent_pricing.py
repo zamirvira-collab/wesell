@@ -150,6 +150,29 @@ class PricingTests(unittest.TestCase):
         with self.assertRaises(ValueError): set_exclusions(Conn([]),3,7,["20:9950"],True)
 
 
+    def test_fee_columns_actual_amounts(self):
+        result=effective_quote(self.auto_row(), policy=self.auto_policy(filing_cents=1200))
+        fees=result["fee_cents"]
+        self.assertEqual(fees["doc_cents"],8500)
+        self.assertEqual(fees["smog_cents"]+fees["certificate_cents"],5825)
+        self.assertEqual(fees["filing_cents"],1200)
+        self.assertEqual(result["total_cents"],995000+sum(fees.values()))
+        included=effective_quote(self.auto_row(),policy=self.auto_policy(mode="included"))
+        self.assertEqual(included["mode"],"included")
+        self.assertEqual(included["total_cents"],995000)
+        self.assertEqual(included["fee_cents"]["doc_cents"],8500)
+
+    def test_fee_columns_unknown_exempt_and_off(self):
+        unknown=effective_quote(self.auto_row(fuel_type=""),policy=self.auto_policy())
+        self.assertIsNone(unknown["fee_cents"]["smog_cents"])
+        self.assertIsNone(unknown["fee_cents"]["certificate_cents"])
+        self.assertEqual(unknown["fee_cents"]["doc_cents"],8500)
+        ev=effective_quote(self.auto_row(fuel_type="Electric"),policy=self.auto_policy())
+        self.assertEqual(ev["fee_cents"]["smog_cents"],0)
+        self.assertEqual(ev["fee_cents"]["certificate_cents"],0)
+        off=effective_quote(self.auto_row(),policy=self.auto_policy(),excluded=True)
+        self.assertTrue(all(value is None for value in off["fee_cents"].values()))
+
 
 if __name__ == "__main__":
     unittest.main()
