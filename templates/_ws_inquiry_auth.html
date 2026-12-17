@@ -6,7 +6,7 @@
   {% if car_photo %}<img src="{{ car_photo }}" alt="{{ inquiry_car.year }} {{ inquiry_car.make }} {{ inquiry_car.model }}">{% endif %}
   <div>
     <strong>{{ inquiry_car.year }} {{ inquiry_car.make }} {{ inquiry_car.model }} {{ inquiry_car.trim or '' }}</strong>
-    <b class="ws-ia-price">{% if inquiry_car.price %}${{ '{:,}'.format(inquiry_car.price) }}{% else %}Contact dealer for price{% endif %}</b>
+    <b class="ws-ia-price">{% if inquiry_car.price %}{{ ws_money(ws_pricing(inquiry_car.id).total_cents) }}{% else %}Contact dealer for price{% endif %}</b>
     <small>{{ inquiry_car.dealer_name }} · {{ inquiry_car.city }}</small>
   </div>
 </div>

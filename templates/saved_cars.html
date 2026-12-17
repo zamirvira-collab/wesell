@@ -194,7 +194,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const price = document.createElement('div');
             price.className = 'saved-price';
-            price.textContent = car.price || '';
+            price.textContent = 'See current price';
+            price.dataset.pricingId = String(car.id);
 
             const link = document.createElement('a');
             link.className = 'saved-view';
@@ -225,6 +226,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         empty.hidden = grid.children.length > 0;
+        const nodes = Array.from(grid.querySelectorAll('[data-pricing-id]'));
+        const ids = nodes.map(node => node.dataset.pricingId).filter(id => /^[0-9]{1,10}$/.test(id)).slice(0, 200);
+        if (ids.length) fetch('/api/vehicle-pricing?ids=' + encodeURIComponent(ids.join(',')), {cache:'no-store'})
+            .then(response => response.ok ? response.json() : {})
+            .then(prices => nodes.forEach(node => {
+                const current = prices[node.dataset.pricingId];
+                if (current) node.textContent = current.price;
+            })).catch(() => {});
+
     }
 
     renderSavedCars();

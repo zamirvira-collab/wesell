@@ -1,0 +1,37 @@
+<style>
+.ws-price-disclosure{margin:6px 0 2px;min-height:31px}
+.ws-price-disclosure .ws-fee-link{font:inherit;font-size:13px;font-weight:700;color:#37556f!important;background:#edf3f8!important;border:0!important;border-radius:6px;padding:5px 9px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.ws-price-disclosure .ws-fee-confirmed{background:#e4f4e9!important;color:#17653c!important}
+.ws-fee-pending{display:block;font-size:11px;color:#586875;margin:3px 0}
+.ws-price-dialog{box-sizing:border-box;width:min(500px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:0;border-top:5px solid #f5b940;border-radius:18px;padding:24px;color:#132b43;background:white;box-shadow:0 24px 80px #071b3555;text-align:left}
+.ws-price-dialog::backdrop{background:#061b348c}
+.ws-price-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.ws-price-dialog-head small{font-size:12px;color:#8c5800;font-weight:800;letter-spacing:.05em}
+.ws-price-dialog-head h2{font-size:25px;margin:4px 0}
+.ws-price-dialog .ws-fee-close{border:0;background:#eef2f5;color:#132b43;border-radius:50%;font-size:25px;line-height:1;width:42px;height:42px;cursor:pointer;padding:0}
+.ws-fee-vehicle{font-size:15px;color:#506174;margin:10px 0 18px}
+.ws-fee-lines{margin:0;padding:0}
+.ws-fee-lines div,.ws-fee-total{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 0}
+.ws-fee-lines dt,.ws-fee-total span{font-size:14px}
+.ws-fee-lines dd{margin:0;font-weight:650;white-space:nowrap}
+.ws-fee-total{border-top:1px solid #dce4eb;border-bottom:1px solid #dce4eb;margin:12px 0;padding:14px 0}
+.ws-fee-total strong{font-size:26px;white-space:nowrap;color:#132b43}
+.ws-fee-info{font-size:13px;line-height:1.65;color:#43556a;background:#f3f6f8;border-radius:10px;padding:12px}
+.ws-price-dialog .ws-fee-done{border:0;border-radius:9px;color:#132b43;background:#f5b940;font-weight:800;width:100%;min-height:44px;cursor:pointer;margin-top:8px}
+.wm-shop-cards .ws-price-disclosure{min-height:52px}
+</style>
+<script>
+document.addEventListener('click', function(event){
+  const toggle = event.target.closest('[data-ws-open-fees]');
+  if (toggle) {
+    const dialog = toggle.parentElement.querySelector('dialog');
+    if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector('[data-ws-close-fees]').focus();
+      dialog.addEventListener('close', () => toggle.focus(), {once:true});
+    }
+  }
+  const close = event.target.closest('[data-ws-close-fees]');
+  if (close) close.closest('dialog').close();
+});
+</script>

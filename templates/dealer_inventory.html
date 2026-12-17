@@ -1007,8 +1007,11 @@
                             </h3>
 
                             <div class="vehicle-price">
-                                ${{ "{:,.0f}".format(v.price) }}
+                                {{ ws_money(ws_pricing(v.id).total_cents) }}
                             </div>
+                            {% set fee_quote = ws_pricing(v.id) %}
+                            {% set fee_vehicle = v %}
+                            {% include "_ws_pricing_popup.html" %}
 
                             <div class="vehicle-specs">
 

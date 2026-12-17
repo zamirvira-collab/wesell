@@ -108,7 +108,10 @@
               </p>
               {% endif %}
               <p>{{ car.dealer_name }}</p>
-              <strong class="wm-shop-price">${{ '{:,}'.format(car.price) }}</strong>
+              {% set fee_quote = car.public_quote %}
+              <strong class="wm-shop-price">{{ ws_money(fee_quote.total_cents) }}</strong>
+              {% set fee_vehicle = car %}
+              {% include "_ws_pricing_popup.html" %}
               <a class="wm-shop-detail" style="background:#f5b940;color:#132b43!important" href="{{ url_for('vehicle', vid=car.id, availability=1, _anchor='ws-inquiry') }}">Check Availability <span aria-hidden="true">→</span></a>
             </div>
             {% if can_save %}

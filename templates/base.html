@@ -852,6 +852,7 @@ img[data-wesell-header-logo="true"][src] {
 }
 </style>
 {% if not is_travelers() %}<link rel="stylesheet" href="{{ url_for('static',filename='wesell-market/cars.css') }}">{% endif %}
+{% include "_ws_pricing_style.html" %}
 </head>
 
 <body class="{{ 'ws-travel' if is_travelers() else 'ws-cars' }}">

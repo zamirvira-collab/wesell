@@ -63,7 +63,7 @@
 </section>
 <section class="panel" id="ws-pricing">
 <h2>WE-SELL price insights</h2>
-<div class="ws-value">${{ '{:,}'.format(v.price) }}</div>
+<div class="ws-value">${{ '{:,}'.format(v.price) }}</div><p class="muted tiny">Source asking price for market comparison; see the listing price above for the current dealer-confirmed total.</p>
 {% if listing_details.comparison %}{% set comp = listing_details.comparison %}
 <p><strong>{% if comp.difference < 0 %}${{ '{:,}'.format(-comp.difference) }} below{% elif comp.difference > 0 %}${{ '{:,}'.format(comp.difference) }} above{% else %}Matches{% endif %} the comparable median asking price</strong></p>
 <p>Median: ${{ '{:,}'.format(comp.median) }} · {{ comp.count }} distinct comparable listings</p>
@@ -78,7 +78,7 @@
 {% else %}<p class="muted tiny">Recorded price history is not yet available.</p>{% endif %}
 </section>
 {% if v.price > 0 %}
-<section class="panel" id="ws-payment" data-price="{{ v.price }}">
+<section class="panel" id="ws-payment" data-price="{{ (ws_pricing(v.id).total_cents or 0) / 100 }}">
 <h2>Estimate your payment</h2>
 <div class="ws-value" id="ws-monthly" aria-live="polite">—</div>
 <p class="muted tiny">Illustrative estimate only. Enter your own assumed APR; this is not a credit offer.</p>
@@ -90,7 +90,7 @@
 <label>Loan term<select id="ws-term">{% for months in [24,36,48,60,72,84] %}<option value="{{ months }}"{% if months == 60 %} selected{% endif %}>{{ months }} months</option>{% endfor %}</select></label>
 </div>
 <dl style="margin-top:16px"><div><dt>Amount financed</dt><dd id="ws-principal">—</dd></div><div><dt>Total interest</dt><dd id="ws-interest">—</dd></div><div><dt>Total loan payments</dt><dd id="ws-total">—</dd></div></dl>
-<p class="muted tiny">Taxes, registration and dealer fees are excluded unless entered above. Negative trade-in equity adds to the balance. Actual payments and eligibility depend on lender and dealer terms.</p>
+<p class="muted tiny">Taxes and registration are excluded unless entered above. Do not enter dealer fees already included in the advertised price; unconfirmed charges may be additional. Negative trade-in equity adds to the balance. Actual payments and eligibility depend on lender and dealer terms.</p>
 {% if me and me.role=='buyer' %}<button class="btn" type="button" id="ws-use-estimate">Add estimate to inquiry</button><p id="ws-estimate-status" role="status"></p>
 {% elif not me %}<a href="{{ url_for('login') }}">Sign in to share an estimate with your inquiry</a>{% endif %}
 </section>

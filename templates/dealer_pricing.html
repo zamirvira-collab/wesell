@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Pricing &amp; Fees{% endblock %}
+{% block content %}
+<style>
+.ws-pricing-admin{max-width:1050px;margin:30px auto;padding:0 18px 40px;color:#132b43}
+.ws-pricing-admin .pricing-panel{padding:20px;border:1px solid #d6e0e8;border-radius:14px;margin:16px 0;background:white}
+.ws-pricing-admin .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.ws-pricing-admin .pricing-grid label{display:block;font-weight:650;font-size:14px}
+.ws-pricing-admin input:not([type=checkbox]),.ws-pricing-admin select{display:block;width:100%;min-height:44px;margin-top:5px;box-sizing:border-box}
+.ws-pricing-admin table{width:100%;border-collapse:collapse;min-width:600px}
+.ws-pricing-admin th,.ws-pricing-admin td{padding:9px;text-align:left;border-bottom:1px solid #dce4eb}
+.ws-pricing-admin input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.ws-pricing-admin .pricing-scroll{overflow:auto;max-height:490px}
+.ws-pricing-admin .pricing-save{background:#f5b940;color:#132b43;border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
+</style>
+<main class="ws-pricing-admin">
+  <a href="{{ url_for('dealer_profile') }}">← Dealership Settings</a>
+  <h1>Pricing &amp; Fees</h1>
+  <p>{{ dealer.name }} · Select vehicles that share the same actual mandatory charges. Updating fees does not change the DealerCenter source price.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <section class="pricing-panel">
+      <h2>1. Select vehicles</h2>
+      <p>Verify the source price and smog eligibility of every vehicle you select.</p>
+      <div class="pricing-scroll">
+        <table><thead><tr><th scope="col">Select</th><th scope="col">Vehicle</th><th scope="col">Feed price</th><th scope="col">Public price</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for car in vehicles %}{% set quote=quotes[car.id] %}
+        <tr>
+          <td><input type="checkbox" name="vehicle_id" value="{{ car.id }}:{{ car.price }}" aria-label="Select {{ car.year }} {{ car.make }} {{ car.model }}"></td>
+          <td>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</td>
+          <td>{{ ws_money(quote.source_cents) }}</td><td>{{ ws_money(quote.total_cents) }}</td>
+          <td>{{ 'Confirmed' if quote.verified else 'Needs review' }}</td>
+        </tr>{% else %}<tr><td colspan="5">No active inventory.</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="pricing-panel">
+      <h2>2. Enter actual mandatory charges</h2>
+      <p>California dealers only. Enter 0 for fees that are not charged. Do not add a smog fee to an exempt vehicle, and enter only eligible actual filing costs.</p>
+      <label>How is the feed price reported?
+        <select name="mode" required>
+          <option value="">Choose one</option>
+          <option value="add">Base price — add the confirmed fees</option>
+          <option value="included">Total price — fees are already included</option>
+        </select>
+      </label>
+      <p><label><input type="checkbox" name="bpa" value="1"> Dealership has an eligible DMV private-industry-partner agreement (up to $85 document fee).</label></p>
+      <div class="pricing-grid">
+        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" placeholder="0.00" required></label>{% endfor %}
+        <label>Description of other required charges<input maxlength="120" name="other_label" placeholder="Only if applicable"></label>
+      </div>
+      <p><label><input type="checkbox" name="confirmed" value="1" required> I confirm these are all mandatory dealer charges actually payable by any customer for every selected vehicle, that the feed-price treatment is correct, and that fees are eligible under California law. I will review changes before advertising a revised price.</label></p>
+      <p>Government taxes and registration costs paid directly by the customer are not part of this dealer-fee breakdown.</p>
+      <button type="submit" name="action" value="save" class="pricing-save">Confirm &amp; publish pricing</button>
+      <button type="submit" name="action" value="clear" formnovalidate>Clear selected pricing confirmations</button>
+    </section>
+  </form>
+</main>
+{% endblock %}

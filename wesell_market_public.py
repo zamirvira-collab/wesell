@@ -16,11 +16,14 @@ def dealership_context(rows, conn, can_save):
         for car in rows if car.get("body_style") or car.get("body_type")
     }, key=str.casefold)
 
+    from wesell_transparent_pricing import quotes_for
+    quotes = quotes_for(conn, rows)
+    rows = [dict(car, public_quote=quotes[car["id"]]) for car in rows]
     rows = [
         car for car in rows
         if (not model or model.casefold() in str(car["model"]).casefold())
         and (year is None or car["year"] == year)
-        and (max_price is None or car["price"] <= max_price)
+        and (max_price is None or (car["public_quote"]["total_cents"] is not None and car["public_quote"]["total_cents"] <= max_price * 100))
         and (max_mileage is None or car["mileage"] <= max_mileage)
         and (not body_style or str(car.get("body_style") or car.get("body_type") or "").casefold() == body_style)
     ]
@@ -30,7 +33,10 @@ def dealership_context(rows, conn, can_save):
     }
     if sort in sort_options:
         column, descending = sort_options[sort]
-        rows.sort(key=lambda car: car[column], reverse=descending)
+        if column == "price":
+            rows.sort(key=lambda car: car["public_quote"]["total_cents"] or 0, reverse=descending)
+        else:
+            rows.sort(key=lambda car: car[column], reverse=descending)
 
     buyer = g.get("user")
     can_save = bool(can_save and buyer and buyer["role"] == "buyer")

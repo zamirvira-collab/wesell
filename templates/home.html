@@ -1997,7 +1997,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 class="ws-save-car-btn"
                 data-id="{{ v.id }}"
                 data-title="{{ v.year }} {{ v.make }} {{ v.model }} {{ v.trim }}"
-                data-price="${{ '{:,}'.format(v.price) }}"
+                data-price="{{ ws_money(ws_pricing(v.id).total_cents) }}"
                 data-image="{{ v.image_url }}"
                 aria-label="Save this car"
                 aria-pressed="false"
@@ -2022,7 +2022,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="cardbottom">
 
           <strong>
-            ${{ '{:,}'.format(v.price) }}
+            {{ ws_money(ws_pricing(v.id).total_cents) }}
           </strong>
 
           <a class="btn gold"

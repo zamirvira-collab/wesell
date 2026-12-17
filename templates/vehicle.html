@@ -321,7 +321,7 @@ Request an Appointment →
 </div>
 {% endif %}
 <template id="ws-mobile-inquiry-anchor"></template>
-{% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-vehicle-summary"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<div id="ws-inquiry"><h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
+{% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-vehicle-summary"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">{{ ws_money(ws_pricing(v.id).total_cents) }}</div>{% set fee_quote = ws_pricing(v.id) %}{% set fee_vehicle = v %}{% include "_ws_pricing_popup.html" %}<p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<div id="ws-inquiry"><h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
       <!-- WESELL_DEALER_LEAD_EMAIL_V1 -->
       <div style="margin:1rem 0;padding:14px 16px;border:1px solid #dce5f0;border-left:4px solid #dba800;border-radius:8px;background:#f5f8fc;color:#13263f;line-height:1.5">
         <strong>How the dealership can reach you</strong>
@@ -335,9 +335,9 @@ Request an Appointment →
 <button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{ url_for('customer_register', inquiry_vehicle=v.id) }}" data-ws-inquiry-open>Check Availability →</a><p class="muted tiny">Already have an account? <a href="{{ url_for('customer_login', inquiry_vehicle=v.id) }}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div>
 {% if listing_details and listing_details.related %}<aside class="ws-vd ws-ad-rail" aria-label="Vehicle advertisements">{% if listing_details.related %}
 <section class="panel"><h2>Vehicle Advertisements</h2><p class="muted tiny">Explore more available cars</p>
-<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" target="_blank" rel="noopener" data-related-price="{{ car.price }}">
+<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" target="_blank" rel="noopener" data-related-price="{{ (ws_pricing(car.id).total_cents or 0) / 100 }}">
 {% if car.image_url %}<img src="{{ car.image_url }}" alt="{{ car.make }} {{ car.model }}" loading="lazy" referrerpolicy="no-referrer">{% endif %}
-<strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>${{ '{:,}'.format(car.price) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span><span>{{ car.dealer_name }}</span></a>{% endfor %}</div>
+<strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>{{ ws_money(ws_pricing(car.id).total_cents) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span><span>{{ car.dealer_name }}</span></a>{% endfor %}</div>
 <p class="muted tiny">Payment estimates use the same illustrative inputs as above.</p>
 </section>{% endif %}</aside>{% endif %}</div></div>
 {% if listing_details and listing_details.dealer_related %}
@@ -347,14 +347,14 @@ Request an Appointment →
     {% for car in listing_details.dealer_related %}
         <a class="ws-dealer-car"
            href="{{ url_for('vehicle',vid=car.id) }}" target="_blank" rel="noopener"
-           data-related-price="{{ car.price }}">
+           data-related-price="{{ (ws_pricing(car.id).total_cents or 0) / 100 }}">
             <img src="{{ car.image_url }}"
                  alt="{{ car.make }} {{ car.model }}"
                  loading="lazy" referrerpolicy="no-referrer">
             <div class="ws-dealer-car-info">
                 <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong>
                 <span>{{ car.trim or '' }}</span>
-                <b>${{ '{:,}'.format(car.price) }}</b>
+                <b>{{ ws_money(ws_pricing(car.id).total_cents) }}</b>
                 <span>{{ '{:,}'.format(car.mileage) }} mi</span>
                 <span class="ws-related-estimate"></span>
                 <span>{{ car.dealer_name }}</span>

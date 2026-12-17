@@ -75,7 +75,7 @@
 <details class="ws-price-spectrum">
   <summary>
     <span class="ws-spectrum-heading"><span>Price comparison</span><span class="ws-spectrum-brand">WE-SELL</span></span>
-    <span class="ws-spectrum-price">{% if v.price > 0 %}${{ '{:,}'.format(v.price) }}{% else %}Ask dealership{% endif %}</span>
+    <small>Source asking price for comparison</small><span class="ws-spectrum-price">{% if v.price > 0 %}${{ '{:,}'.format(v.price) }}{% else %}Ask dealership{% endif %}</span>
     {% if selected >= 0 %}
       <span class="ws-spectrum-status">{% if selected == 2 %}Near comparable median (within 3%){% else %}{{ bands[selected] }} than comparable asking prices{% endif %}</span>
       <span class="ws-spectrum-delta">{% if cmp.difference < 0 %}${{ '{:,}'.format(-cmp.difference) }} below{% elif cmp.difference > 0 %}${{ '{:,}'.format(cmp.difference) }} above{% else %}Matches{% endif %} the median · {{ '%+.1f'|format(delta) }}%</span>

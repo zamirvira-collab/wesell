@@ -39,7 +39,7 @@
           {% else %}<div class="wm-no-photo">Photo unavailable</div>{% endif %}
           <div class="wm-listing-info"><h3>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h3>
           <p>{{ car.dealer_name }}{% if car.city %} · {{ car.city }}{% endif %}</p>
-          <div><span>{{ '{:,}'.format(car.mileage) }} miles</span><strong>${{ '{:,}'.format(car.price) }}</strong></div></div>
+          <div><span>{{ '{:,}'.format(car.mileage) }} miles</span><strong>{{ ws_money(ws_pricing(car.id).total_cents) }}</strong></div></div>
         </a>
         {% if can_save %}
         <form class="wm-save" action="{{ url_for('wesell_account_vehicle_save', vid=car.id) }}" method="post">
