@@ -1,0 +1,16 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Payment holds{% endblock %}
+{% block account %}<a href="{{ url_for('owner_portal.staff_payment_reviews') }}">Payment verification</a>{% endblock %}
+{% block content %}
+<h1>Payment holds</h1><p>Approve only when the contractual due date, free period and required notices have been independently verified. A hold pauses public listings without disabling dealer billing.</p>
+{% if not ready %}<p class="notice">Employee portal is disabled.</p>{% endif %}
+<nav class="flex"><a class="btn" href="{{ url_for('owner_portal.staff_hold_requests',view='pending') }}">Pending requests</a><a class="btn" href="{{ url_for('owner_portal.staff_hold_requests',view='active') }}">Active holds</a></nav>
+{% for review in reviews %}
+<section class="panel"><h2>{{ review.dealer_name }} · {{ review.number }}</h2><p>Due {{ review.due_on }} · {{ review.invoice_status }} · Submitted by {{ review.employee_name }}</p><p>{{ review.reason }}</p>
+{% if ready %}<form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="hold_id" value="{{ review.id }}">
+<label>Review explanation<textarea name="review_note" required maxlength="500"></textarea></label>
+{% if view=='active' %}<label class="flex"><input style="width:auto" type="checkbox" name="verified" value="yes"> I authorize an exceptional manual release and documented the reason.</label><button name="action" value="release">Release hold</button>{% else %}<label class="flex"><input style="width:auto" type="checkbox" name="verified" value="yes"> I confirmed this invoice is due, the promotional period has ended, and any required notice was given.</label>
+<div class="flex"><button name="action" value="approve">Place payment hold</button><button class="secondary" name="action" value="reject">Reject request</button></div>{% endif %}</form>{% endif %}</section>
+{% else %}<section class="panel">No {{ view }} holds.</section>{% endfor %}
+<div class="flex">{% if page>1 %}<a href="{{ url_for('owner_portal.staff_hold_requests',page=page-1,view=view) }}">Previous</a>{% endif %} Page {{ page }} {% if more %}<a href="{{ url_for('owner_portal.staff_hold_requests',page=page+1,view=view) }}">Next</a>{% endif %}</div>
+{% endblock %}

@@ -68,7 +68,7 @@ def search_entries(conn, args, condition):
         found = conn.execute("""
             SELECT MIN(TRIM(v.make)) AS label
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.active=1 AND d.approved=1 AND LOWER(TRIM(v.make))=LOWER(?)
+            WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL AND LOWER(TRIM(v.make))=LOWER(?)
         """, (make,)).fetchone()
         label = clean_label(found["label"] if found else "")
         if label:
@@ -79,7 +79,7 @@ def search_entries(conn, args, condition):
             SELECT LOWER(TRIM(v.make)) AS make_key, MIN(TRIM(v.make)) AS make_label,
                    MIN(TRIM(v.model)) AS model_label
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.active=1 AND d.approved=1 AND LOWER(TRIM(v.model))=LOWER(?)
+            WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL AND LOWER(TRIM(v.model))=LOWER(?)
         """
         params = [model]
         if make:
@@ -98,7 +98,7 @@ def search_entries(conn, args, condition):
         found = conn.execute("""
             SELECT MIN(COALESCE(NULLIF(to_jsonb(v)->>'body_style',''), to_jsonb(v)->>'body_type')) AS label
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.active=1 AND d.approved=1
+            WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
               AND LOWER(COALESCE(NULLIF(to_jsonb(v)->>'body_style',''), to_jsonb(v)->>'body_type'))=LOWER(?)
         """, (body,)).fetchone()
         label = clean_label(found["label"] if found else "")

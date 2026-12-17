@@ -46,7 +46,7 @@ def directory_context(connection, args, zip_coordinates, distance_miles, *, use_
         FROM dealers d
         LEFT JOIN wesell_dealer_settings s ON s.dealer_id=d.id
         LEFT JOIN vehicles v ON v.dealer_id=d.id AND v.active=1
-        WHERE d.approved=1
+        WHERE d.approved=1 AND d.payment_hold_invoice_id IS NULL
           AND strpos(LOWER(d.name), LOWER(?)) >= 1
           AND strpos(LOWER(COALESCE(d.city, '')), LOWER(?)) >= 1
         GROUP BY d.id, d.name, d.city, d.zip_code, (s.logo_png IS NOT NULL)

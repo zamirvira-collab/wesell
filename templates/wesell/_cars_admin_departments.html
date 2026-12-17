@@ -62,6 +62,7 @@
             <div class="dept-links">
                 {{ item('Dealership billing', url_for('owner_portal.wesell_owner_dealer_billing')) }}
                 {{ item('Payment verification', url_for('owner_portal.staff_payment_reviews')) }}
+                {{ item('Payment holds', url_for('owner_portal.staff_hold_requests')) }}
                 {{ item('Open invoices', url_for('owner_portal.reports', key='invoices', status='open'), finance.open_count|default(0)) }}
                 {{ item('Overdue invoices', url_for('owner_portal.reports', key='invoices', status='overdue'), finance.overdue_count|default(0), true) }}
                 {{ item('Paid invoices', url_for('owner_portal.reports', key='invoices', status='paid')) }}

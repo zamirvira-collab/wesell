@@ -18,10 +18,10 @@ class DealerDirectoryTests(unittest.TestCase):
         self.conn.row_factory = sqlite3.Row
         self.conn.create_function("strpos", 2, lambda value, query: value.find(query) + 1)
         self.conn.executescript("""
-            CREATE TABLE dealers(id INTEGER PRIMARY KEY, name TEXT, city TEXT, zip_code TEXT, approved INTEGER);
+            CREATE TABLE dealers(id INTEGER PRIMARY KEY, name TEXT, city TEXT, zip_code TEXT, approved INTEGER,payment_hold_invoice_id INTEGER);
             CREATE TABLE wesell_dealer_settings(dealer_id INTEGER PRIMARY KEY, logo_png BLOB);
             CREATE TABLE vehicles(id INTEGER PRIMARY KEY, dealer_id INTEGER, active INTEGER, price INTEGER);
-            INSERT INTO dealers VALUES
+            INSERT INTO dealers(id,name,city,zip_code,approved) VALUES
                 (1,'Pro-Auto Signature','San Diego','92104',1),
                 (2,'NS Motors','San Diego','',1),
                 (3,'North Motors','Oceanside','92054',1),
@@ -54,6 +54,12 @@ class DealerDirectoryTests(unittest.TestCase):
         self.assertTrue(pro["has_logo"])
         self.assertEqual(dealers[1]["vehicle_count"], 0)
         self.assertIsNone(dealers[1]["lowest_price"])
+
+    def test_payment_hold_hides_dealer_without_changing_approval(self):
+        self.conn.execute("UPDATE dealers SET payment_hold_invoice_id=99 WHERE id=1")
+        self.assertNotIn(1,[d["id"] for d in self.context()["dealers"]])
+        self.conn.execute("UPDATE dealers SET payment_hold_invoice_id=NULL WHERE id=1")
+        self.assertIn(1,[d["id"] for d in self.context()["dealers"]])
 
     def test_city_name_and_literal_matching(self):
         self.assertEqual([d["id"] for d in self.context({"location":" san DIEGO "})["dealers"]], [2,1])

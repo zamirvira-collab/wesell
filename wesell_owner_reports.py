@@ -26,7 +26,7 @@ REPORTS = {
     """),
     "sales": ("Sales inventory", ("ID", "Year", "Make", "Model", "Dealership", "Price", "Visibility"), """
         SELECT v.id, v.year, v.make, v.model, d.name, v.price,
-            CASE WHEN v.active=1 AND d.approved=1 THEN 'Active' ELSE 'Hidden' END AS visibility
+            CASE WHEN v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL THEN 'Active' ELSE 'Hidden' END AS visibility
         FROM vehicles v JOIN dealers d ON d.id=v.dealer_id ORDER BY v.id DESC
     """),
     "inquiries": ("Inquiries and appointments", ("Dealership", "Inquiries", "Confirmed"), """

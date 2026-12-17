@@ -100,7 +100,7 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
         SELECT d.name,d.city,d.address,d.zip_code,d.sales_phone,s.website,s.description,s.hours,
             (s.logo_png IS NOT NULL) AS has_logo
         FROM dealers d LEFT JOIN wesell_dealer_settings s ON s.dealer_id=d.id
-        WHERE d.id=? AND d.approved=1
+        WHERE d.id=? AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
     """,(v["dealer_id"],)).fetchone()
     dealer = dict(dealer) if dealer else {}
     dealer["website"] = safe_link(dealer.get("website"))
@@ -121,7 +121,7 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
                        v.trim,''
                    )) AS body_text
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.active=1 AND d.approved=1
+            WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
               AND v.price>0
               AND v.condition IN ('new','used')
         ),
@@ -206,7 +206,7 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
             comparable = conn.execute("""
                 SELECT DISTINCT ON (UPPER(TRIM(v.vin))) UPPER(TRIM(v.vin)) AS vin,v.price,v.dealer_id
                 FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-                WHERE v.active=1 AND d.approved=1 AND v.id<>? AND UPPER(TRIM(v.vin))<>?
+                WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL AND v.id<>? AND UPPER(TRIM(v.vin))<>?
                     AND UPPER(TRIM(v.vin)) ~ '^[A-HJ-NPR-Z0-9]{17}$' AND v.price>0
                     AND v.year=? AND LOWER(TRIM(v.make))=LOWER(TRIM(?))
                     AND LOWER(TRIM(v.model))=LOWER(TRIM(?))

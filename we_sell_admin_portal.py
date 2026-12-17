@@ -570,7 +570,7 @@ def dashboard():
     sections = {
         "dealers": ("Dealerships", "", []),
         "customers": ("Customers", "SELECT id, name, email, phone, created_at FROM users WHERE role='buyer' ORDER BY id DESC", ["ID", "Name", "Email", "Phone", "Registered"]),
-        "sales": ("Sales inventory", "SELECT v.id, v.year, v.make, v.model, d.name AS dealer, v.price, CASE WHEN v.active=1 AND d.approved=1 THEN 'Active' ELSE 'Hidden' END AS status FROM vehicles v JOIN dealers d ON d.id=v.dealer_id ORDER BY v.id DESC", ["ID", "Year", "Make", "Model", "Dealer", "Price ($)", "Status"]),
+        "sales": ("Sales inventory", "SELECT v.id, v.year, v.make, v.model, d.name AS dealer, v.price, CASE WHEN v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL THEN 'Active' ELSE 'Hidden' END AS status FROM vehicles v JOIN dealers d ON d.id=v.dealer_id ORDER BY v.id DESC", ["ID", "Year", "Make", "Model", "Dealer", "Price ($)", "Status"]),
         "fleet": ("Rental inventory", "SELECT v.id, v.year, v.make, v.model, c.company_name, ROUND(v.daily_rate_cents/100.0,2) AS daily_rate, v.status, (SELECT COUNT(*) FROM rental_completed_trips t WHERE t.vehicle_id=v.id) AS times_rented FROM rental_vehicles v JOIN rental_companies c ON c.id=v.company_id ORDER BY v.id DESC", ["ID", "Year", "Make", "Model", "Company", "Daily rate ($)", "Status", "Times rented"]),
         "leads": ("Inquiries and appointments", "SELECT l.id, u.name AS buyer, d.name AS dealer, l.status, l.appointment_time, l.created_at FROM leads l JOIN users u ON u.id=l.buyer_id JOIN dealers d ON d.id=l.dealer_id ORDER BY l.id DESC", ["ID", "Buyer", "Dealer", "Status", "Appointment", "Created"]),
     }

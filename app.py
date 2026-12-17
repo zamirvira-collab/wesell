@@ -1286,7 +1286,7 @@ def home():
 
         WHERE v.active=1
 
-          AND d.approved=1
+          AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
 
           AND v.condition=?
 
@@ -1566,7 +1566,7 @@ def wesell_public_vehicle_pricing():
     ids = list({int(i) for i in raw.split(",") if i and len(i) <= 10 and 0 < int(i) <= 2147483647})[:200]
     rows = db().execute("""
         SELECT v.id,v.price,v.dealer_id,v.vin,v.image_url,to_jsonb(v)->'dc_photos' AS dc_photos FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.active=1 AND d.approved=1 AND v.id=ANY(?)
+        WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL AND v.id=ANY(?)
     """, (ids,)).fetchall()
     quotes = ws_quotes_for(db(), rows)
     public_rows = {row["id"]: dict(row) for row in rows}
@@ -1757,7 +1757,7 @@ def wesell_vehicle_research_data(vid):
     row = db().execute("""
         SELECT v.year, v.make, v.model FROM vehicles v
         JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.id=? AND v.active=1 AND d.approved=1
+        WHERE v.id=? AND v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
           AND v.condition IN ('new','used')
     """, (vid,)).fetchone()
     if not row:
@@ -1807,7 +1807,7 @@ def ws_vehicle_location_point(vid):
     row = db().execute("""
         SELECT v.zip_code AS vehicle_zip, d.zip_code AS dealer_zip, d.city AS location_city
         FROM vehicles v JOIN dealers d ON v.dealer_id=d.id
-        WHERE v.id=? AND v.active=1 AND d.approved=1
+        WHERE v.id=? AND v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
     """, (vid,)).fetchone()
     if not row:
         abort(404)
@@ -1841,7 +1841,7 @@ def vehicle(vid):
 
           AND v.active=1
 
-          AND d.approved=1
+          AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
 
     """, (vid,)).fetchone()
 
@@ -1888,7 +1888,7 @@ def _ws_inquiry_vehicle(raw_id):
         SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.image_url,
                d.name AS dealer_name, d.city
         FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.id=? AND v.active=1 AND d.approved=1
+        WHERE v.id=? AND v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
     """, (vid,)).fetchone()
 
 
@@ -2763,7 +2763,7 @@ def inquire(vid):
 
           AND v.active=1
 
-          AND d.approved=1
+          AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
 
     """, (vid,)).fetchone()
 
@@ -3086,7 +3086,7 @@ def _wesell_render_saved_cars(template):
     if not buyer or buyer["role"] != "buyer":
         return render_template(template)
     account_saves = db().execute("""
-        SELECT v.id, v.year, v.make, v.model, v.active, d.approved
+        SELECT v.id, v.year, v.make, v.model, v.active, CASE WHEN d.approved=1 AND d.payment_hold_invoice_id IS NULL THEN 1 ELSE 0 END AS approved
         FROM wesell_account_vehicle_saves s
         JOIN vehicles v ON v.id=s.vehicle_id
         JOIN dealers d ON d.id=v.dealer_id
@@ -3146,7 +3146,7 @@ def wesell_account_vehicle_save(vid):
             INSERT INTO wesell_account_vehicle_saves (vehicle_id, buyer_id)
             SELECT v.id, ?
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.id=? AND v.active=1 AND d.approved=1
+            WHERE v.id=? AND v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
             ON CONFLICT (vehicle_id, buyer_id) DO NOTHING
         """, (buyer_id, vid))
     else:
@@ -3536,6 +3536,9 @@ def wesell_owner_dealer_billing():
                 """, (action, invoice_id, dealer_id)).fetchone()
                 if not updated:
                     raise ValueError("No open invoice matched the selected dealership and record.")
+                if action == "paid":
+                    conn.execute("""UPDATE dealers SET payment_hold_invoice_id=NULL,payment_hold_reason=NULL
+                        WHERE id=? AND payment_hold_invoice_id=?""",(dealer_id,invoice_id))
                 flash("Invoice status updated.", "success")
             else:
                 abort(400)
@@ -3729,7 +3732,7 @@ def wesell_showroom_logo(dealer_id):
     owner = bool(user and user["role"] == "dealer" and user["dealer_id"] == dealer_id and not g.get("wesell_staff"))
     result = db().execute("""
         SELECT s.logo_png FROM wesell_dealer_settings s JOIN dealers d ON d.id=s.dealer_id
-        WHERE d.id=? AND (d.approved=1 OR ?) AND s.logo_png IS NOT NULL
+        WHERE d.id=? AND ((d.approved=1 AND d.payment_hold_invoice_id IS NULL) OR ?) AND s.logo_png IS NOT NULL
     """, (dealer_id, owner)).fetchone()
     if not result:
         abort(404)
@@ -3767,7 +3770,7 @@ def _wesell_send_inquiry_alert(dealer_id, lead_id, vehicle, buyer, note, share_d
         row = db().execute("""
             SELECT s.lead_email, d.name AS dealer_name
             FROM wesell_dealer_settings s JOIN dealers d ON d.id=s.dealer_id
-            WHERE d.id=? AND d.approved=1 AND s.lead_email<>''
+            WHERE d.id=? AND d.approved=1 AND d.payment_hold_invoice_id IS NULL AND s.lead_email<>''
         """, (dealer_id,)).fetchone()
     except psycopg2.Error:
         app.logger.warning("Could not read dealership inquiry notification settings.")
@@ -4261,6 +4264,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
       {% for category, message in get_flashed_messages(with_categories=true) %}
         <div class="notice" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
       {% endfor %}
+      {% if dealer.payment_hold_invoice_id %}<p class="panel">Marketplace listings are paused pending payment verification. Your billing and account tools remain available.</p>{% endif %}
       {% if not dealer.approved %}
         <p class="notice">Your dealership requires WE-SELL approval before its vehicles can appear in the marketplace.</p>
       {% endif %}
@@ -4351,14 +4355,14 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <select name="status" id="inventory-status">{% for key, label in [('', 'All listings'), ('active','Active'), ('inactive','Inactive'), ('missing','Missing description')] %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             <button>Search</button>
             {% if selected or search %}<a href="{{ url_for('dealer_dashboard', view='inventory') }}">Clear</a>{% endif %}
-            {% if dealer.approved %}<a class="button ws-public-inventory-button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View Public Inventory <span aria-hidden="true">→</span></a>{% endif %}
+            {% if dealer.approved and not dealer.payment_hold_invoice_id %}<a class="button ws-public-inventory-button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View Public Inventory <span aria-hidden="true">→</span></a>{% endif %}
           </form>
           <div class="panel">
           {% if rows %}
             <div class="table-wrap"><table><thead><tr><th scope="col">Vehicle</th><th scope="col">Price</th><th scope="col">Mileage</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
             {% for row in rows %}
               <tr>
-                <td><strong>{% if row.active and dealer.approved %}<a href="{{ url_for('vehicle', vid=row.id) }}">{{ row.year }} {{ row.make }} {{ row.model }}</a>{% else %}{{ row.year }} {{ row.make }} {{ row.model }}{% endif %}</strong>{% if not (row.description or '')|trim %}<br><small class="muted">Missing description</small>{% endif %}
+                <td><strong>{% if row.active and dealer.approved and not dealer.payment_hold_invoice_id %}<a href="{{ url_for('vehicle', vid=row.id) }}">{{ row.year }} {{ row.make }} {{ row.model }}</a>{% else %}{{ row.year }} {{ row.make }} {{ row.model }}{% endif %}</strong>{% if not (row.description or '')|trim %}<br><small class="muted">Missing description</small>{% endif %}
                   <details class="vehicle-activity">
                     <summary aria-label="Activity for {{ row.year }} {{ row.make }} {{ row.model }}">Activity</summary>
                     <dl>
@@ -4409,7 +4413,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
 
       {% elif tab == 'settings' %}
         <div class="page-head"><div><h1>Dealership Settings</h1><p>Manage what shoppers see and where new inquiry alerts go.</p></div>
-          {% if dealer.approved %}<a class="button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View public inventory</a>{% endif %}
+          {% if dealer.approved and not dealer.payment_hold_invoice_id %}<a class="button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View public inventory</a>{% endif %}
         </div>
         <section class="panel edit-form">
           <h2>Pricing &amp; fees</h2><p>Confirm mandatory charges and whether inventory prices already include them.</p>
@@ -4634,7 +4638,7 @@ def wesell_dealer_workspace():
 
     conn = db()
     dealer = conn.execute(
-        "SELECT id, name, city, approved FROM dealers WHERE id=?",
+        "SELECT id, name, city, approved, payment_hold_invoice_id, payment_hold_reason FROM dealers WHERE id=?",
         (dealer_id,),
     ).fetchone()
     if dealer is None:
@@ -5767,7 +5771,7 @@ def wesell_public_dealer_reviews(dealer_id):
     from flask import render_template_string
 
     conn = db()
-    dealer = conn.execute("SELECT id, name FROM dealers WHERE id=? AND approved=1", (dealer_id,)).fetchone()
+    dealer = conn.execute("SELECT id, name FROM dealers WHERE id=? AND approved=1 AND payment_hold_invoice_id IS NULL", (dealer_id,)).fetchone()
     if not dealer:
         abort(404)
     page = max(1, min(request.args.get("page", 1, type=int), 100000))
@@ -7042,7 +7046,7 @@ def _wesell_history_report_context():
             SELECT s.history_url
             FROM wesell_shopper_vehicle_details s JOIN vehicles v ON v.id=s.vehicle_id
             JOIN dealers d ON d.id=v.dealer_id
-            WHERE v.id=? AND v.active=1 AND d.approved=1
+            WHERE v.id=? AND v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL
               AND s.identity=(""" + _WESELL_IDENTITY_SQL + """)
         """, (vid,)).fetchone()
         return record["history_url"] if record and _wesell_history_url(record["history_url"]) else ""
@@ -7073,7 +7077,7 @@ def dealer_inventory(dealer_id):
 
         FROM dealers
 
-        WHERE id=? AND approved=1
+        WHERE id=? AND approved=1 AND payment_hold_invoice_id IS NULL
 
     """, (dealer_id,)).fetchone()
 

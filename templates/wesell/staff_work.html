@@ -8,6 +8,7 @@
 <ul>{% for d in dealers %}<li><a href="{{ url_for('owner_portal.staff_work',section=section,dealer_id=d.id,q=query,page=page) }}">{{ d.name }}</a> <span class="muted">{{ d.city }}</span></li>{% else %}<li>No assigned dealerships found.</li>{% endfor %}</ul>
 <div class="flex">{% if page>1 %}<a href="{{ url_for('owner_portal.staff_work',section=section,q=query,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.staff_work',section=section,q=query,page=page+1) }}">Next</a>{% endif %}</div></section>
 <div><section class="panel">{% if dealer %}<h2>{{ dealer.name }}</h2><p>{{ dealer.city }}</p>
+<p><strong>Marketplace status:</strong> {{ "Pending payment" if dealer.payment_hold_invoice_id else "Approved (no financial hold)" if dealer.approved else "Not approved" }}</p>{% if dealer.payment_hold_invoice_id %}<p>{{ dealer.payment_hold_reason }}</p>{% endif %}
 <p><strong>Approval status:</strong> {{ 'Approved' if dealer.approved else 'Rejected' if dealer.rejected_at else 'Revoked' if dealer.revoked_at else 'Pending' }}</p>
 {% if not dealer.approved %}<p>{{ dealer.rejection_reason or 'No specific reason recorded. Contact the responsible department.' }}</p>{% endif %}
 {% if section in ('finance','payments') %}<h2>Invoices</h2><div class="table"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead><tbody>{% for invoice in invoices %}<tr><td>{{ invoice.number }}</td><td>${{ '%.2f'|format(invoice.amount_cents/100) }}</td><td>{{ invoice.due_on }}</td><td>{{ invoice.status|capitalize }}{% if invoice.status=='open' and invoice.review_status=='pending' %} · Payment pending verification{% elif invoice.status=='open' and invoice.review_status=='rejected' %} · Verification rejected{% endif %}</td></tr>{% else %}<tr><td colspan="4">No invoices recorded.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
@@ -15,6 +16,14 @@
 {% if section=='compliance' %}<h2>Document review status</h2>{% for doc in documents %}<p>{{ doc.status|capitalize }}: {{ doc.count }}</p>{% else %}<p>No documents recorded.</p>{% endfor %}{% endif %}
 {% else %}<p>Select a dealership to view its records.</p>{% endif %}</section>
 {% if dealer and mode=='work' %}
+{% if section=='sales' %}<section class="panel"><h2>Prepare agreement draft</h2><form method="post" class="fields">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}">
+<label>Term<select name="term_months"><option value="3">3 months · 1 free</option><option value="6">6 months · 1 free</option><option value="12">12 months · 2 free</option></select></label>
+<label>Monthly fee (USD)<input name="monthly_price" inputmode="decimal" required></label>
+<label>Service start date<input type="date" name="start_date" required></label>
+<label>Inventory limit<input type="number" min="1" max="999999" name="inventory_limit" required></label>
+<label>Renewal<select name="renewal"><option value="expires">Expires at end of term</option><option value="monthly">Renews monthly</option></select></label>
+<button name="action" value="agreement_draft">Save draft for owner review</button></form></section>{% endif %}
 {% if section=='finance' %}<section class="panel"><h2>Create invoice</h2><form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><label>Invoice number<input name="number" required maxlength="50"></label><label>Description<input name="description" required maxlength="250"></label><label>Amount (USD)<input name="amount" required inputmode="decimal"></label><label>Issued date<input type="date" name="issued" required></label><label>Due date<input type="date" name="due" required></label><button name="action" value="invoice">Create open invoice</button></form></section>
 <section class="panel"><h2>Submit payment for verification</h2>
 <p>Only report a full payment with a processor transaction reference. The invoice stays open until the owner independently confirms cleared funds.</p>
@@ -22,8 +31,13 @@
 <label>Open invoice<select name="invoice_id" required>{% for invoice in invoices if invoice.status=='open' and invoice.review_status!='pending' %}<option value="{{ invoice.id }}">{{ invoice.number }} · ${{ '%.2f'|format(invoice.amount_cents/100) }}</option>{% endfor %}</select></label>
 <label>Payment processor transaction reference<input name="reference" maxlength="120" required autocomplete="off"></label>
 <button name="action" value="payment_review">Submit for owner verification</button></form>
-<p class="muted">Do not enter card numbers, bank account numbers, or credentials. No dealership activation or suspension occurs automatically.</p></section>{% endif %}
-<section class="panel"><h2>{{ 'Sales follow-up' if section=='sales' else 'Payment review notes' }}</h2><form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><label>Internal note<textarea name="note" maxlength="1000" required rows="4"></textarea></label><button name="action" value="note">Save note</button></form>{% if section=='sales' %}<p class="muted">Agreement creation and dispatch are not yet delegated.</p>{% endif %}
+<p class="muted">Do not enter payment credentials. An approved payment releases only the hold linked to that invoice.</p></section>
+<section class="panel"><h2>Request a financial hold</h2>
+<p>Request a hold only for a due invoice after confirming the dealer’s contract, promotional period and required notice. Owner approval is required.</p>
+<form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}">
+<label>Due invoice<select name="invoice_id" required>{% for invoice in invoices if invoice.status=='open' and invoice.due_on|string <= today %}<option value="{{ invoice.id }}">{{ invoice.number }}</option>{% endfor %}</select></label>
+<label>Reason<textarea name="reason" maxlength="500" required></textarea></label><button name="action" value="hold_request">Request payment hold</button></form></section>{% endif %}
+<section class="panel"><h2>{{ 'Sales follow-up' if section=='sales' else 'Payment review notes' }}</h2><form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><label>Internal note<textarea name="note" maxlength="1000" required rows="4"></textarea></label><button name="action" value="note">Save note</button></form>{% if section=='sales' %}<p class="muted">Draft agreements may be prepared by Sales. Only an owner may review and send them.</p>{% endif %}
 {% for note in notes %}<p>{{ note.detail }} <small>{{ note.created_at }}</small></p>{% endfor %}</section>{% endif %}
 </div></div>
 {% endblock %}

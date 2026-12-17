@@ -34,11 +34,15 @@ class StaffPortalTests(unittest.TestCase):
             CREATE TABLE wesell_staff_dealers(employee_id INTEGER,dealer_id INTEGER,PRIMARY KEY(employee_id,dealer_id));
             CREATE TABLE wesell_staff_activity(id INTEGER PRIMARY KEY,employee_id INTEGER,dealer_id INTEGER,
                 action TEXT,detail TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-            CREATE TABLE dealers(id INTEGER PRIMARY KEY,name TEXT,city TEXT,approved INTEGER,rejected_at TEXT,revoked_at TEXT,rejection_reason TEXT);
-            INSERT INTO dealers VALUES(10,'Assigned Motors','San Diego',1,NULL,NULL,NULL);
-            INSERT INTO dealers VALUES(20,'Private Motors','San Diego',0,NULL,NULL,NULL);
+            CREATE TABLE dealers(id INTEGER PRIMARY KEY,name TEXT,city TEXT,approved INTEGER,rejected_at TEXT,revoked_at TEXT,rejection_reason TEXT,payment_hold_invoice_id INTEGER,payment_hold_reason TEXT);
+            INSERT INTO dealers VALUES(10,'Assigned Motors','San Diego',1,NULL,NULL,NULL,NULL,NULL);
+            INSERT INTO dealers VALUES(20,'Private Motors','San Diego',0,NULL,NULL,NULL,NULL,NULL);
             CREATE TABLE wesell_dealer_invoices(id INTEGER PRIMARY KEY,dealer_id INTEGER,number TEXT,description TEXT,
                 amount_cents INTEGER,issued_on TEXT,due_on TEXT,status TEXT DEFAULT 'open',UNIQUE(dealer_id,number));
+            CREATE TABLE wesell_staff_hold_requests(id INTEGER PRIMARY KEY,invoice_id INTEGER,employee_id INTEGER,
+                reason TEXT,status TEXT DEFAULT 'pending',submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,review_note TEXT);
+            CREATE UNIQUE INDEX hold_pending ON wesell_staff_hold_requests(invoice_id) WHERE status IN ('pending','approved');
+            CREATE TABLE wesell_dealer_agreement_drafts(id TEXT PRIMARY KEY,dealer_id INTEGER,fields_json TEXT,revision INTEGER,updated_at TEXT);
             CREATE TABLE wesell_staff_payment_reviews(id INTEGER PRIMARY KEY,invoice_id INTEGER,employee_id INTEGER,
                 amount_cents INTEGER,reference TEXT,status TEXT DEFAULT 'pending',submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 reviewed_at TEXT,review_note TEXT);
@@ -85,7 +89,7 @@ class StaffPortalTests(unittest.TestCase):
             raise
 
     def execute(self,sql,params=()):
-        return self.conn.execute(sql.replace(" FOR UPDATE OF p,i","").replace(" FOR UPDATE OF r,a,m","").replace(" FOR UPDATE OF r,a","").replace(" FOR UPDATE",""),params)
+        return self.conn.execute(sql.replace(" FOR UPDATE OF h,i","").replace(" FOR UPDATE OF p,i","").replace(" FOR UPDATE OF r,a,m","").replace(" FOR UPDATE OF r,a","").replace(" FOR UPDATE",""),params)
 
     def tearDown(self):
         self.flag.stop()
@@ -153,6 +157,11 @@ class StaffPortalTests(unittest.TestCase):
         self.assertEqual(self.client.post(sales,data={"dealer_id":"10","action":"note","note":"Follow up","csrf":"staff-test"}).status_code,303)
         self.assertEqual(self.client.post("/we-sell-admin/staff/work/payments",data={"dealer_id":"10","action":"note","note":"fake","csrf":"staff-test"}).status_code,403)
         self.assertNotIn(b"Private Motors",self.client.get(sales).data)
+        draft={"action":"agreement_draft","dealer_id":"10","term_months":"3","monthly_price":"125.00","start_date":"2026-12-17","inventory_limit":"100","renewal":"expires","csrf":"staff-test"}
+        with patch("wesell_agreement_profiles.draft_fields",return_value={"term_months":"3"}):
+            self.assertEqual(self.client.post(sales,data={**draft,"dealer_id":"20"}).status_code,404)
+            self.assertEqual(self.client.post(sales,data=draft).status_code,303)
+        self.assertEqual(self.conn.execute("SELECT dealer_id FROM wesell_dealer_agreement_drafts").fetchone()[0],10)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM wesell_staff_activity WHERE action='sales_note'").fetchone()[0],1)
 
     def test_finance_scope_and_revocation(self):
@@ -170,6 +179,19 @@ class StaffPortalTests(unittest.TestCase):
         invoice=self.conn.execute("SELECT amount_cents,status FROM wesell_dealer_invoices").fetchone()
         self.assertEqual(tuple(invoice),(10050,"open"))
         self.assertEqual(self.client.get("/we-sell-admin/staff/work/sales").status_code,403)
+        self.conn.execute("UPDATE wesell_dealer_invoices SET due_on='2020-01-01'")
+        hold={"action":"hold_request","dealer_id":"10","invoice_id":"1","reason":"Due invoice, notice verified","csrf":"staff-test"}
+        self.assertEqual(self.client.post(path,data=hold).status_code,303)
+        self.assertEqual(self.client.post(path,data=hold).status_code,409)
+        hold_url="/we-sell-admin/staff/hold-requests"
+        approval={"hold_id":"1","action":"approve","review_note":"Confirmed due and no promotion","csrf":"owner-test"}
+        self.assertEqual(self.client.post(hold_url,data={**approval,"verified":"yes"}).status_code,403)
+        with self.app.test_client() as owner:
+            with owner.session_transaction() as sess:sess["we_sell_owner"]=True
+            self.assertEqual(owner.get(hold_url).status_code,200)
+            self.assertEqual(owner.post(hold_url,data=approval).status_code,400)
+            self.assertEqual(owner.post(hold_url,data={**approval,"verified":"yes"}).status_code,303)
+        self.assertEqual(tuple(self.conn.execute("SELECT approved,payment_hold_invoice_id FROM dealers WHERE id=10").fetchone()),(1,1))
         payment={"action":"payment_review","dealer_id":"10","invoice_id":"1","reference":"TX-TEST-123","csrf":"staff-test"}
         self.assertEqual(self.client.post(path,data={**payment,"dealer_id":"20"}).status_code,404)
         self.assertEqual(self.client.post(path,data=payment).status_code,303)
@@ -186,6 +208,7 @@ class StaffPortalTests(unittest.TestCase):
             self.assertEqual(owner.post(verify,data={**form,"verified":"yes"}).status_code,303)
             self.assertEqual(owner.post(verify,data={**form,"verified":"yes"}).status_code,409)
         self.assertEqual(self.conn.execute("SELECT status FROM wesell_dealer_invoices").fetchone()[0],"paid")
+        self.assertEqual(tuple(self.conn.execute("SELECT approved,payment_hold_invoice_id FROM dealers WHERE id=10").fetchone()),(1,None))
         with self.app.test_client() as owner:
             with owner.session_transaction() as s:s["we_sell_owner"]=True
             self.assertEqual(owner.post("/we-sell-admin/staff-access/2",data={"action":"revoke","csrf":"owner-test"}).status_code,200)

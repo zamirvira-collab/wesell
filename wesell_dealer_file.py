@@ -88,7 +88,7 @@ def register_routes(owner_portal, db, owner_required, owner_csrf):
             abort(404)
         inventory = conn.execute("""
             SELECT v.id, v.year, v.make, v.model, v.price,
-                   CASE WHEN v.active=1 AND d.approved=1 THEN 'Active' ELSE 'Hidden' END AS status
+                   CASE WHEN v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL THEN 'Active' ELSE 'Hidden' END AS status
             FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
             WHERE v.dealer_id=? ORDER BY v.id DESC LIMIT ? OFFSET ?
         """, (dealer_id, PAGE_SIZE + 1, (inventory_page - 1) * PAGE_SIZE)).fetchall()

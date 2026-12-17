@@ -28,7 +28,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "dealership_policy_acceptance", "rental_agreements", "rental_agreement_edit",
             "compliance_documents", "insurance_policy_review", "screen_document",
             "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
-            "commission_report", "reports", "website_messages", "employee_management", "staff_payment_reviews",
+            "commission_report", "reports", "website_messages", "employee_management", "staff_payment_reviews", "staff_hold_requests",
             "wesell_owner_dealer_account_deletions",
         }
         for endpoint in endpoints:

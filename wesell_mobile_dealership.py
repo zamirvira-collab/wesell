@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request, url_for
 
 def register_mobile_dealership(app, connect, zip_coordinates, distance_miles):
     api = Blueprint("wesell_mobile_dealership", __name__, url_prefix="/api/v1/dealership")
-    active = " FROM vehicles v JOIN dealers d ON d.id=v.dealer_id WHERE v.active=1 AND d.approved=1"
+    active = " FROM vehicles v JOIN dealers d ON d.id=v.dealer_id WHERE v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL"
     columns = """SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.mileage,
         v.condition, v.image_url, v.dc_photos, v.description, d.name AS dealer_name, d.city"""
     ordering = {
