@@ -30,14 +30,16 @@
     border: 0;
     border-radius: 14px;
     overflow: hidden;
-    background: #f1f3f5;
+    background: transparent;
+    box-shadow: 0 8px 24px rgba(15, 35, 55, .10);
     cursor: zoom-in;
 }
 .ws-main-photo img {
     display: block;
     width: 100%;
-    height: clamp(240px, 38vw, 460px);
+    height: auto;
     object-fit: contain;
+    border-radius: 16px;
 }
 .ws-thumbnails {
     display: flex;
