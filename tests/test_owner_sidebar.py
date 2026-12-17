@@ -29,6 +29,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "compliance_documents", "insurance_policy_review", "screen_document",
             "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
             "commission_report", "reports", "website_messages", "employee_management",
+            "wesell_owner_dealer_account_deletions",
         }
         for endpoint in endpoints:
             self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
@@ -66,14 +67,32 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
 
     def test_dashboard_workspace_content(self):
-        for section, title, division in (("", "Dealership overview", "cars"), ("dealerships", "Dealerships", "cars"),
+        for section, title, division in (("", "WE-SELL Dealerships Admin Portal", "cars"), ("dealerships", "Dealerships", "cars"),
                                ("", "Travelers overview", "travelers"), ("rentals", "Rental Companies", "travelers"), ("customers", "Customer Section", "cars")):
             with self.subTest(section=section), self.app.test_request_context("/dashboard?tab=overview&section=" + section):
                 g.ws_admin_division = division
                 html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
                 self.assertNotIn("Pending dealership approvals" if division == "travelers" else "Pending rental approvals", html)
                 self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
-                self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
+                self.assertEqual(html.count('id="ws-owner-sidebar"'), 0 if division == "cars" and not section else 1)
+
+    def test_cars_home_department_links(self):
+        with self.app.test_request_context("/dashboard"):
+            g.ws_admin_division = "cars"
+            html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
+            for label in ("Administration", "Sales", "Finance", "Compliance",
+                          "Customer Support", "Technology", "Business performance", "Reports",
+                          "Switch to Travelers Admin", "Search dealerships", "Sign out"):
+                self.assertIn(label, html)
+            for href in ("/employee_management", "/dashboard?tab=dealers",
+                         "/wesell_agreements_index", "/dashboard?tab=sales",
+                         "/dashboard?tab=leads", "/wesell_owner_dealer_billing",
+                         "/wesell_dealer_documents_index", "/dealership_policy_acceptance",
+                         "/dashboard?tab=customers", "/website_messages",
+                         "/dealership_inventory_sync", "/wesell_owner_dealer_account_deletions",
+                         "/dashboard?tab=overview&amp;section=dealerships", "/reports"):
+                self.assertIn('href="' + href, html)
+            self.assertNotIn('id="ws-owner-sidebar"', html)
 
     def test_populated_cars_overview(self):
         with self.app.test_request_context("/dashboard?tab=overview&section=dealerships"):
@@ -106,7 +125,8 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.app_context():
             for name in ("dealer_file", "dealer_agreements", "dealer_documents",
                          "agreement_editor", "agreement_profile", "agreement_email_preview",
-                         "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview"):
+                         "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview",
+                         "_cars_admin_departments"):
                 self.app.jinja_env.get_template(f"wesell/{name}.html")
 
 
