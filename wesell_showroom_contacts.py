@@ -46,6 +46,31 @@ def safe_website(value):
     return ""
 
 
+def normalize_website(value):
+    """Accept an optional domain or full public HTTP(S) URL; default to HTTPS."""
+    value = (value or "").strip()
+    if not value:
+        return ""
+    if not re.match(r"^https?://", value, flags=re.IGNORECASE):
+        value = "https://" + value
+    normalized = safe_website(value)
+    try:
+        # Only DNS-style domain names (including IDNs) are accepted here.
+        # In particular, malformed schemes, empty labels and internal hostnames fail.
+        hostname = urlsplit(normalized).hostname or ""
+        ascii_host = hostname.rstrip(".").encode("idna").decode("ascii")
+        labels = ascii_host.split(".")
+        valid_host = (len(ascii_host) <= 253 and len(labels) >= 2
+                      and all(re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label)
+                              for label in labels))
+    except (ValueError, UnicodeError):
+        valid_host = False
+    if not normalized or not valid_host:
+        raise ValueError("Enter a valid dealership website, such as www.your-dealership.com.")
+    return normalized
+
+
+
 def public_showroom_contacts(dealer, showroom=None):
     """Return only explicit public business contacts for the selected dealership."""
     departments = []

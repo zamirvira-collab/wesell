@@ -10,7 +10,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, ur
 from PIL import Image
 from werkzeug.datastructures import FileStorage
 
-from wesell_showroom_contacts import public_email, public_showroom_contacts, safe_website
+from wesell_showroom_contacts import normalize_website, public_email, public_showroom_contacts, safe_website
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ast.parse((ROOT / "app.py").read_text())
@@ -89,6 +89,37 @@ class ShowroomContactTests(unittest.TestCase):
         details = public_showroom_contacts({"sales_email": "sales?tag@example.com", "sales_phone": "+++++++"})
         self.assertEqual(details["departments"][0]["email"]["href"], "mailto:sales%3Ftag@example.com")
         self.assertIsNone(details["departments"][0]["phone"])
+
+    def test_website_accepts_domain_and_full_http_links(self):
+        for entered, expected in (
+            ("www.proautosignature.com", "https://www.proautosignature.com"),
+            ("proautosignature.com", "https://proautosignature.com"),
+            (" https://example.com/inventory ", "https://example.com/inventory"),
+            ("http://example.com", "http://example.com"),
+            ("example.com:8443/inventory", "https://example.com:8443/inventory"),
+            ("", ""),
+        ):
+            with self.subTest(entered=entered):
+                self.assertEqual(normalize_website(entered), expected)
+                self.assertEqual(safe_website(expected), expected)
+        for value in ("javascript:alert(1)", "javascript://example.com",
+                      "ftp://example.com", "//example.com", "example.com@evil.com",
+                      "https://user:pass@example.com", "example.com\\foo", "example .com",
+                      "https://", "hello", "example..com", "https://%65xample.com",
+                      "a"*500+".com"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                normalize_website(value)
+
+    def test_website_setting_accepts_bare_domain(self):
+        scope = {"request": request}
+        load_function("_wesell_setting_text", scope)
+        website = load_function("_wesell_showroom_website", scope)
+        with self.app.test_request_context("/dealer/profile/showroom", method="POST",
+                                           data={"website": "www.proautosignature.com"}):
+            self.assertEqual(website(), "https://www.proautosignature.com")
+        source = (ROOT / "app.py").read_text()
+        self.assertIn('name="website" type="text" inputmode="url"', source)
+        self.assertIn('placeholder="www.your-dealership.com"', source)
 
     def test_public_hero_render(self):
         with self.app.test_request_context("/dealers/42/inventory"):
