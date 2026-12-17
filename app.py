@@ -3900,12 +3900,31 @@ def _wesell_dealer_navigation_context():
         "add_vehicle", "dealer_dashboard", "dealer_profile", "lead_detail",
         "wesell_dealer_team", "wesell_dealer_billing", "wesell_dealer_invoice",
         "wesell_edit_listing", "wesell_shopper_details", "wesell_dealers_privacy", "wesell_dealer_pricing",
+        "wesell_dealer_agreements", "wesell_dealer_agreement", "wesell_dealer_agreement_profile",
+        "wesell_dealer_policies", "wesell_dealer_delete_account",
     }
     is_portal = route in portal_pages or (
         route in {"dealer_inventory", "wesell_public_dealer_reviews"}
         and route_values.get("dealer_id") == user["dealer_id"]
     )
+    # Public inventory and vehicle previews retain their separate marketplace view.
+    sidebar_page = route in portal_pages
+    nav_dealer = None
+    if sidebar_page and route not in {"dealer_dashboard", "wesell_edit_listing", "wesell_dealer_team", "wesell_dealer_billing"}:
+        nav_dealer = db().execute("SELECT approved FROM dealers WHERE id=?", (user["dealer_id"],)).fetchone()
+    nav_tab = {
+        "add_vehicle": "inventory", "wesell_shopper_details": "inventory",
+        "lead_detail": "leads", "dealer_profile": "settings",
+        "wesell_dealer_team": "team", "wesell_dealer_billing": "billing",
+        "wesell_dealer_invoice": "billing", "wesell_dealer_pricing": "pricing",
+        "wesell_dealer_agreements": "agreements", "wesell_dealer_agreement": "agreements",
+        "wesell_dealer_agreement_profile": "agreements", "wesell_dealer_policies": "policies",
+        "wesell_dealers_privacy": "privacy", "wesell_dealer_delete_account": "deletion",
+    }.get(route, "")
     return {
+        "wesell_dealer_sidebar_page": sidebar_page,
+        "wesell_dealer_nav_approved": bool(nav_dealer and nav_dealer["approved"]),
+        "wesell_dealer_nav_tab": nav_tab,
         "wesell_show_dealer_header": is_portal,
         "wesell_dealer_vehicle_preview_id": user["dealer_id"] if route == "vehicle" else None,
     }
@@ -3934,8 +3953,8 @@ _WESELL_DELETION_HTML = """
          border:1px solid #a62d35;border-radius:8px;background:#fff;color:#861f2a}
   a{color:#174c7d}
 </style>
+<body>{% include "_ws_dealer_standalone_sidebar.html" %}
 <main>
-  <p><a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a></p>
   <h1>Dealer account deletion</h1>
   <p>WE-SELL reviews requests and aims to complete them within 30 days. We’ll email you
     when the process is complete. We may retain records that we are required to keep.</p>
@@ -3958,7 +3977,7 @@ _WESELL_DELETION_HTML = """
     </section>
   {% endfor %}
 </main>
-</html>
+</body></html>
 """
 
 _WESELL_DELETION_ADMIN_HTML = """
@@ -4243,7 +4262,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
   {% include "_ws_dealer_sidebar.html" %}
   <div>
     <header class="topbar">
-      {% if tab == "edit" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard', view='inventory') }}">← Back to inventory</a>{% elif tab != "overview" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>{% endif %}
+      {% if tab == "edit" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard', view='inventory') }}">← Back to inventory</a>{% endif %}
       <div><strong>{{ dealer.name }}</strong>{% if dealer.city %}<small>{{ dealer.city }}</small>{% endif %}</div>
       {% if tab == 'overview' %}
       <div class="portal-header-actions">

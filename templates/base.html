@@ -856,6 +856,8 @@ img[data-wesell-header-logo="true"][src] {
 </head>
 
 <body class="{{ 'ws-travel' if is_travelers() else 'ws-cars' }}">
+{% set ws_render_dealer_sidebar = wesell_dealer_sidebar_page|default(false) and not (request.endpoint == 'dealer_dashboard' and request.args.get('view') == 'manage') %}
+{% if ws_render_dealer_sidebar %}{% include "_ws_dealer_standalone_sidebar.html" %}{% endif %}
 
   <!-- WE-SELL HEADER -->
 
@@ -891,8 +893,8 @@ img[data-wesell-header-logo="true"][src] {
       <a class="ws-dealer-compact-return" href="{{ url_for('wesell_dealer_billing') }}"><span aria-hidden="true">←</span> Back to Billing</a>
     {% elif request.endpoint in ('add_vehicle', 'wesell_shopper_details', 'vehicle') %}
       <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Back to Inventory</a>
-    {% else %}
-      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard') }}"><span aria-hidden="true">←</span> Back to Dealership overview</a>
+    {% elif not ws_render_dealer_sidebar %}
+      <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Back to Inventory</a>
     {% endif %}
   </div>
 </header>
