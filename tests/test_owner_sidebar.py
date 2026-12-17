@@ -56,17 +56,22 @@ class OwnerNavigationTests(unittest.TestCase):
         }
         for route, label in routes.items():
             with self.subTest(route=route), self.app.test_request_context(route):
+                travel = route in ("/rental_agreement_edit", "/vehicle_rental_history", "/insurance_policy_review", "/rental_inventory_sync")
+                g.ws_admin_division = "travelers" if travel else "cars"
                 html = render_template("wesell/_owner_sidebar.html")
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
                 self.assertIn(f'aria-current="page">{label}</a>', html)
-                for top in ("Overview", "Dealerships", "Rental Companies", "Customer Section", "Reports"):
+                for top in ("Overview", "Reports") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
                     self.assertIn(top, html)
+                self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
 
     def test_dashboard_workspace_content(self):
-        for section, title in (("", "Platform overview"), ("dealerships", "Dealerships"),
-                               ("rentals", "Rental Companies"), ("customers", "Customer Section")):
+        for section, title, division in (("", "Dealership overview", "cars"), ("dealerships", "Dealerships", "cars"),
+                               ("", "Travelers overview", "travelers"), ("rentals", "Rental Companies", "travelers"), ("customers", "Customer Section", "cars")):
             with self.subTest(section=section), self.app.test_request_context("/dashboard?tab=overview&section=" + section):
+                g.ws_admin_division = division
                 html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
+                self.assertNotIn("Pending dealership approvals" if division == "travelers" else "Pending rental approvals", html)
                 self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
 

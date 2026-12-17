@@ -6,6 +6,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
+from wesell_admin_divisions import division, REPORT_KEYS
+
 from flask import abort, make_response, render_template_string, request, send_file, url_for
 
 
@@ -261,7 +263,8 @@ def register_reports(portal, owner_required, rental_db, commissions_sql):
     @portal.get("/reports/<key>")
     @owner_required
     def reports(key=None):
-        if key is not None and key not in REPORTS:
+        allowed = REPORT_KEYS[division()]
+        if key is not None and key not in allowed:
             abort(404)
         report = None
         if key:
@@ -272,7 +275,9 @@ def register_reports(portal, owner_required, rental_db, commissions_sql):
                                  download_name=f"WE-SELL-{key}-report.pdf")
         else:
             response = make_response(render_template_string(
-                TEMPLATE, report=report, groups=GROUPS, registry=REPORTS, key=key, statuses=STATUSES,
+                TEMPLATE, report=report, groups=tuple((label, tuple(k for k in keys if k in allowed))
+                    for label, keys in GROUPS if any(k in allowed for k in keys)),
+                registry={k: REPORTS[k] for k in allowed}, key=key, statuses=STATUSES,
             ))
         response.headers["Cache-Control"] = "private, no-store"
         response.headers["Referrer-Policy"] = "no-referrer"

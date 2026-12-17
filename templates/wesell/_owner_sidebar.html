@@ -1,3 +1,4 @@
+{% set travel_admin = g.get("ws_admin_division") == "travelers" %}
 {% set ep = request.endpoint or '' %}
 {% set nav_tab = request.args.get('tab', 'overview') if ep == 'owner_portal.dashboard' else '' %}
 {% set section = request.args.get('section', '') if nav_tab == 'overview' else '' %}
@@ -41,11 +42,12 @@ body:has(> #ws-owner-sidebar){--ws-owner-sidebar-width:245px;margin:0;padding-le
 }
 @media print{body:has(> #ws-owner-sidebar){padding-left:0;min-height:0}#ws-owner-sidebar{display:none}}
 </style>
-<aside id="ws-owner-sidebar" aria-label="Admin Control Center"><div class="ws-owner-brand"><img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="110" height="76"></div><div class="ws-owner-sub">ADMIN CONTROL CENTER</div><nav aria-label="Owner Portal">
+<aside id="ws-owner-sidebar" aria-label="Admin Control Center"><div class="ws-owner-brand"><img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="110" height="76"></div><div class="ws-owner-sub">{{ "TRAVELERS ADMIN" if travel_admin else "CARS ADMIN" }}</div><nav aria-label="Owner Portal">
 <div class="ws-owner-nav-section"><a class="ws-workspace-link" href="{{ url_for('owner_portal.dashboard', tab='overview') }}" {% if nav_tab == 'overview' and not section %}data-selected="true" aria-current="page"{% endif %}><i class="ws-workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
       focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></i>Overview<span aria-hidden="true"></span></a>
 </div>
+{% if not travel_admin %}
 <div class="ws-owner-nav-section"><a class="ws-workspace-link" href="{{ url_for('owner_portal.dashboard', tab='overview', section='dealerships') }}" {% if dealer_section %}data-selected="true"{% endif %}><i class="ws-workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 10 2-5h10l2 5M5 10h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2Zm1 4h2m8 0h2M5 17v2m14-2v2"/></svg></i>Dealerships<span aria-hidden="true"></span></a>
 {% if dealer_section %}
 {{ sublink("Dealerships", url_for("owner_portal.dashboard", tab="dealers"), dealership_active) }}
@@ -56,6 +58,7 @@ body:has(> #ws-owner-sidebar){--ws-owner-sidebar-width:245px;margin:0;padding-le
 {{ sublink("Dealership Sync", url_for("owner_portal.dealership_inventory_sync"), ep in ("owner_portal.dealership_inventory_sync","owner_portal.inventory_sync_status")) }}
 {{ sublink("Policy Acceptance", url_for("owner_portal.dealership_policy_acceptance"), ep == "owner_portal.dealership_policy_acceptance") }}
 {% endif %}</div>
+{% else %}
 <div class="ws-owner-nav-section"><a class="ws-workspace-link" href="{{ url_for('owner_portal.dashboard', tab='overview', section='rentals') }}" {% if rental_section %}data-selected="true"{% endif %}><i class="ws-workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 4a5 5 0 0 0-4.6 7L3 17.4V21h3.6l1.5-1.5v-2h2v-2l2.9-2.9A5 5 0 1 0 14 4Z"/><circle cx="16" cy="8" r="1"/></svg></i>Rental Companies<span aria-hidden="true"></span></a>
 {% if rental_section %}
 {{ sublink("Rental Agreements", url_for("owner_portal.rental_agreements"), ep in ("owner_portal.rental_agreements","owner_portal.rental_agreement_edit")) }}
@@ -65,13 +68,20 @@ body:has(> #ws-owner-sidebar){--ws-owner-sidebar-width:245px;margin:0;padding-le
 {{ sublink("Company Verification", url_for("owner_portal.compliance_documents"), ep in ("owner_portal.compliance_documents","owner_portal.screen_document","owner_portal.insurance_policy_review")) }}
 {{ sublink("Rental Sync", url_for("owner_portal.rental_inventory_sync"), ep == "owner_portal.rental_inventory_sync") }}
 {% endif %}</div>
+{% endif %}
+{% if not travel_admin %}
 <div class="ws-owner-nav-section"><a class="ws-workspace-link" href="{{ url_for('owner_portal.dashboard', tab='overview', section='customers') }}" {% if customer_section %}data-selected="true"{% endif %}><i class="ws-workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4.5 5v1"/></svg></i>Customer Section<span aria-hidden="true"></span></a>
 {% if customer_section %}
 {{ sublink("Customers", url_for("owner_portal.dashboard", tab="customers"), nav_tab == "customers") }}
 {% endif %}</div>
+{% endif %}
 <div class="ws-owner-nav-section"><a class="ws-workspace-link" href="{{ url_for('owner_portal.reports') }}" {% if ep == "owner_portal.reports" %}data-selected="true" aria-current="page"{% endif %}><i class="ws-workspace-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
       focusable="false"><path d="M7 3.5h7l4 4V20.5H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M9 16v-2m3 2v-5m3 5v-3"/></svg></i>Reports<span aria-hidden="true"></span></a>
 </div>
-{{ sublink("Website Messages", url_for("owner_portal.website_messages"), ep == "owner_portal.website_messages") }}
+{% if not travel_admin %}{{ sublink("Website Messages", url_for("owner_portal.website_messages"), ep == "owner_portal.website_messages") }}{% endif %}
+<div class="ws-owner-nav-section" style="border-top:1px solid #415f7d;padding-top:12px">
+{% if travel_admin %}<a href="https://gowesell.com/we-sell-admin/">Switch to Cars Admin ↗</a>
+{% else %}<a href="https://travelers.gowesell.com/we-sell-admin/">Switch to Travelers Admin ↗</a>{% endif %}
+</div>
 </nav></aside>
