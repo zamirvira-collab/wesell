@@ -7,16 +7,145 @@
 #ws-research select{width:100%;max-width:100%;margin:8px 0}
 #ws-research button{white-space:normal}
 #ws-research .ws-research-item a{display:inline-block;margin-top:6px}
+
+#ws-research .ws-price-spectrum{border:1px solid #b8cfcc;border-radius:16px;overflow:hidden;margin:14px 0 18px}
+#ws-research .ws-price-spectrum summary{list-style:none;display:block;cursor:pointer;padding:18px}
+#ws-research .ws-price-spectrum summary::-webkit-details-marker{display:none}
+#ws-research .ws-price-spectrum summary:focus-visible{outline:3px solid #087f77;outline-offset:-3px}
+#ws-research .ws-spectrum-heading,#ws-research .ws-spectrum-median,#ws-research .ws-spectrum-action{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#ws-research .ws-spectrum-heading{font-size:1.1rem;font-weight:750}
+#ws-research .ws-spectrum-brand{color:#087f77;font-size:.86rem;font-weight:800}
+#ws-research .ws-spectrum-price{display:block;text-align:center;font-size:clamp(1.8rem,5vw,2.5rem);font-weight:800;margin:12px 0 4px}
+#ws-research .ws-spectrum-status,#ws-research .ws-spectrum-delta{display:block;text-align:center}
+#ws-research .ws-spectrum-status{font-weight:750}
+#ws-research .ws-spectrum-delta{font-size:.86rem;opacity:.8;margin-top:5px}
+#ws-research .ws-spectrum-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0}
+#ws-research .ws-spectrum-band{display:grid;grid-template-rows:20px auto 14px;text-align:center;min-width:0;gap:5px}
+#ws-research .ws-spectrum-marker{font-size:15px;line-height:20px}
+#ws-research .ws-spectrum-color{border-radius:4px;background:#188454}
+#ws-research .ws-spectrum-band:nth-child(2) .ws-spectrum-color{background:#75aa57}
+#ws-research .ws-spectrum-band:nth-child(3) .ws-spectrum-color{background:#d9b347}
+#ws-research .ws-spectrum-band:nth-child(4) .ws-spectrum-color{background:#dd864c}
+#ws-research .ws-spectrum-band:nth-child(5) .ws-spectrum-color{background:#b94b4b}
+#ws-research .ws-spectrum-unrated .ws-spectrum-color{background:#b9c2c7!important;opacity:.65}
+#ws-research .ws-spectrum-label{font-size:clamp(.63rem,1.7vw,.78rem);line-height:1.25;overflow-wrap:normal}
+#ws-research .ws-spectrum-active .ws-spectrum-label{font-weight:800}
+#ws-research .ws-spectrum-active .ws-spectrum-color{outline:2px solid currentColor;outline-offset:2px}
+#ws-research .ws-spectrum-median{font-size:.92rem;border-top:1px solid #c9d9dc;padding:12px 0}
+#ws-research .ws-spectrum-action{font-weight:750;color:#087f77;padding-top:8px}
+#ws-research .ws-spectrum-detail{border-top:1px solid #c9d9dc;padding:16px 18px}
+#ws-research .ws-spectrum-detail p{margin:0 0 12px}
+#ws-research .ws-spectrum-detail a{text-decoration:underline}
+
+#ws-research .ws-category-stack{display:grid;gap:8px;margin:12px 0 16px}
+#ws-research .ws-category-stack h3{margin:5px 0 3px}
+#ws-research .ws-category-details{border:1px solid #c9d9dc;border-radius:12px;overflow:hidden}
+#ws-research .ws-category-safety{--ws-accent:#198754}
+#ws-research .ws-category-reliability{--ws-accent:#3278c9}
+#ws-research .ws-category-luxury{--ws-accent:#9064bf}
+#ws-research .ws-category-fuel{--ws-accent:#149d99}
+#ws-research .ws-category-maintenance{--ws-accent:#d58e28}
+#ws-research .ws-category-recalls{--ws-accent:#b95042}
+#ws-research .ws-category-details summary{display:block;list-style:none;cursor:pointer;padding:13px 14px}
+#ws-research .ws-category-details summary::-webkit-details-marker{display:none}
+#ws-research .ws-category-details summary:focus-visible{outline:3px solid #087f77;outline-offset:-3px}
+#ws-research .ws-category-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ws-research .ws-category-dot{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:var(--ws-accent)}
+#ws-research .ws-category-status{font-size:.78rem;opacity:.85;margin-left:auto}
+#ws-research .ws-category-chevron{font-size:1.4rem;line-height:1}
+#ws-research .ws-category-details[open] .ws-category-chevron{transform:rotate(90deg)}
+#ws-research .ws-category-track{display:block;height:9px;border-radius:5px;background:#e4e9e9;margin-top:9px;overflow:hidden;border-left:4px solid var(--ws-accent)}
+#ws-research .ws-category-track span{display:block;width:0;height:100%;background:var(--ws-accent);transition:width .2s}
+#ws-research .ws-category-expanded{padding:12px 14px;border-top:1px solid #c9d9dc}
+#ws-research .ws-category-expanded p{margin:4px 0 10px}
+#ws-research .ws-category-expanded a{text-decoration:underline}
+@media(max-width:440px){ #ws-research .ws-category-title{gap:6px}#ws-research .ws-category-status{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){ #ws-research .ws-category-track span{transition:none}}
 </style>
 <h2>WE-SELL Vehicle Insights</h2>
 <p class="muted">Independent research for the {{ v.year }} {{ v.make }} {{ v.model }}. Select the matching tested configuration where required.</p>
-<div class="ws-research-grid">
-<div class="ws-research-item"><h3>Safety ratings</h3><p class="muted tiny">Source: NHTSA</p><button class="btn" type="button" data-research="safety">Load safety ratings</button><select aria-label="NHTSA tested configuration" data-select="safety" hidden></select><p data-result="safety" role="status"></p><a href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener noreferrer">Official crash-test ratings ↗</a></div>
-<div class="ws-research-item"><h3>Fuel efficiency</h3><p class="muted tiny">Source: EPA / FuelEconomy.gov</p><button class="btn" type="button" data-research="fuel">Load fuel economy</button><select aria-label="EPA tested configuration" data-select="fuel" hidden></select><p data-result="fuel" role="status"></p><a href="https://www.fueleconomy.gov/" target="_blank" rel="noopener noreferrer">Official fuel economy ↗</a></div>
-<div class="ws-research-item"><h3>Safety recalls</h3><p class="muted tiny">Source: NHTSA</p><button class="btn" type="button" data-research="recalls">Load model recalls</button><p data-result="recalls" role="status"></p><a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">Check this vehicle's VIN ↗</a></div>
-<div class="ws-research-item"><h3>Reliability &amp; repair costs</h3><p>Independent score not available yet.</p><a href="https://repairpal.com/reliability" target="_blank" rel="noopener noreferrer">Research RepairPal ↗</a></div>
-<div class="ws-research-item"><h3>Comfort, technology &amp; equipment</h3>{% if listing_details.equipment %}<ul class="ws-tags">{% for item in listing_details.equipment %}<li>{{ item }}</li>{% endfor %}</ul><p class="muted tiny">Dealer-reported equipment, not independently verified.</p>{% else %}<p>Equipment not supplied by dealership.</p>{% endif %}<a href="https://www.jdpower.com/cars" target="_blank" rel="noopener noreferrer">Research model reviews ↗</a></div>
-<div class="ws-research-item"><h3>Market value</h3>{% if listing_details.comparison %}<p><strong>${{ '{:,}'.format(listing_details.comparison.median) }}</strong> median asking price</p><p class="muted tiny">{{ listing_details.comparison.count }} qualifying WE-SELL listings; not an independent appraisal.</p>{% else %}<p>Insufficient comparable WE-SELL listings.</p>{% endif %}<p class="muted tiny">Independent market valuation not available yet.</p><a href="#ws-pricing">View listing price insights</a></div>
+
+{% set cmp = listing_details.comparison %}
+{% set bands = ['Much lower','Lower','Near median','Higher','Much higher'] %}
+{% set selected = -1 %}
+{% if cmp and cmp.median > 0 and v.price > 0 %}
+  {% set delta = 100 * cmp.difference / cmp.median %}
+  {% set selected = 0 if delta <= -10 else 1 if delta < -3 else 2 if delta <= 3 else 3 if delta < 10 else 4 %}
+{% endif %}
+<details class="ws-price-spectrum">
+  <summary>
+    <span class="ws-spectrum-heading"><span>Price comparison</span><span class="ws-spectrum-brand">WE-SELL</span></span>
+    <span class="ws-spectrum-price">{% if v.price > 0 %}${{ '{:,}'.format(v.price) }}{% else %}Ask dealership{% endif %}</span>
+    {% if selected >= 0 %}
+      <span class="ws-spectrum-status">{% if selected == 2 %}Near comparable median (within 3%){% else %}{{ bands[selected] }} than comparable asking prices{% endif %}</span>
+      <span class="ws-spectrum-delta">{% if cmp.difference < 0 %}${{ '{:,}'.format(-cmp.difference) }} below{% elif cmp.difference > 0 %}${{ '{:,}'.format(cmp.difference) }} above{% else %}Matches{% endif %} the median · {{ '%+.1f'|format(delta) }}%</span>
+    {% else %}
+      <span class="ws-spectrum-status">Not enough comparable data</span>
+      <span class="ws-spectrum-delta">No price rating assigned</span>
+    {% endif %}
+    <span class="ws-spectrum-bands{% if selected < 0 %} ws-spectrum-unrated{% endif %}" aria-hidden="true">
+      {% for band in bands %}
+      <span class="ws-spectrum-band{% if selected == loop.index0 %} ws-spectrum-active{% endif %}">
+        <span class="ws-spectrum-marker">{% if selected == loop.index0 %}▼{% endif %}</span>
+        <span class="ws-spectrum-label">{{ band }}</span><span class="ws-spectrum-color"></span>
+      </span>
+      {% endfor %}
+    </span>
+    <span class="ws-spectrum-median">Comparable median <strong>{% if selected >= 0 %}${{ '{:,}'.format(cmp.median) }}{% else %}Unavailable{% endif %}</strong></span>
+    <span class="ws-spectrum-action">Explore full price comparison <span aria-hidden="true">⌄</span></span>
+  </summary>
+  <div class="ws-spectrum-detail">
+    {% if selected >= 0 %}
+    <p><strong>{{ cmp.count }} distinct comparable WE-SELL listings</strong></p>
+    <p>Comparison uses active asking prices for matching year, make, model, trim and condition, with mileage within 20,000 miles. At least five distinct VINs across two dealerships are required.</p>
+    {% else %}
+    <p>WE-SELL does not yet have enough matching inventory to calculate a reliable median. The listing price alone does not establish whether this is a good deal.</p>
+    {% endif %}
+    <p class="muted tiny">Chart bands: at least 10% below, more than 3% below, within 3%, more than 3% above, at least 10% above the comparable median. These are WE-SELL comparison thresholds, not an independent appraisal, transaction price or guarantee.</p>
+    <a href="#ws-pricing">View price history and comparison details →</a>
+    <p><a href="#ws-payment">Estimate monthly payments →</a></p>
+  </div>
+</details>
+
+<div class="ws-category-stack">
+<h3>Vehicle ratings &amp; research</h3>
+{% set cats = [
+  ('safety','Safety','Load rating','NHTSA','https://www.nhtsa.gov/ratings','Official crash-test ratings'),
+  ('reliability','Reliability','Independent score pending','RepairPal','https://repairpal.com/reliability','Explore reliability research'),
+  ('luxury','Luxury & comfort','Model research','J.D. Power','https://www.jdpower.com/cars','Explore model reviews'),
+  ('fuel','Fuel efficiency','Load EPA data','EPA / FuelEconomy.gov','https://www.fueleconomy.gov/','Official fuel economy'),
+  ('maintenance','Maintenance costs','Independent estimate pending','RepairPal','https://repairpal.com/','Explore repair estimates'),
+  ('recalls','Safety recalls','Load model recalls','NHTSA','https://www.nhtsa.gov/recalls','Check this vehicle’s VIN')
+] %}
+{% for key, label, status, source, link, linktext in cats %}
+<details class="ws-category-details ws-category-{{ key }}">
+  <summary>
+    <span class="ws-category-title">
+      <span class="ws-category-dot" aria-hidden="true"></span><strong>{{ label }}</strong>
+      <span class="ws-category-status" data-category-status="{{ key }}">{{ status }}</span>
+      <span class="ws-category-chevron" aria-hidden="true">›</span>
+    </span>
+    <span class="ws-category-track" aria-hidden="true"><span data-category-meter="{{ key }}"></span></span>
+  </summary>
+  <div class="ws-category-expanded">
+    <p class="muted tiny">Source: {{ source }}</p>
+    {% if key in ['safety','fuel','recalls'] %}
+      <button class="btn" type="button" data-research="{{ key }}">{% if key == 'safety' %}Load safety ratings{% elif key == 'fuel' %}Load fuel economy{% else %}Load model recalls{% endif %}</button>
+      {% if key != 'recalls' %}<select aria-label="{{ source }} tested configuration" data-select="{{ key }}" hidden></select>{% endif %}
+      <p data-result="{{ key }}" role="status"></p>
+      {% if key == 'safety' %}<p class="muted tiny">The green bar fills only after selecting a configuration with an official overall NHTSA score. Not a specific vehicle inspection.</p>{% elif key == 'fuel' %}<p class="muted tiny">Fuel economy is displayed in the source's units, not a percentage rating.</p>{% endif %}
+    {% elif key == 'luxury' %}
+      {% if listing_details.equipment %}<ul class="ws-tags">{% for item in listing_details.equipment %}<li>{{ item }}</li>{% endfor %}</ul><p class="muted tiny">Dealer-reported equipment; not independently verified.</p>{% else %}<p>Equipment not supplied by the dealership.</p>{% endif %}
+      <p>Independent comfort and luxury scores are not available yet.</p>
+    {% elif key == 'reliability' %}
+      <p>Independent reliability score not available yet. Research the model's reliability and repair frequency using the source below.</p>
+    {% else %}
+      <p>Independent maintenance cost estimate not available yet. Research repair estimates through the source below.</p>
+    {% endif %}
+    <a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ linktext }} ↗</a>
+  </div>
+</details>
+{% endfor %}
 </div>
 <p class="muted tiny">Model research does not establish the condition, equipment or open recall status of this individual vehicle. Confirm its VIN and configuration and arrange an independent inspection.</p>
 </section>
