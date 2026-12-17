@@ -20,6 +20,7 @@ STAGES = {
     "complete": "Signed copy to dealership",
 }
 AGREEMENT_STATUS = {"invite": "sent", "review": "dealer_signed", "complete": "signed"}
+AGREEMENT_SENDER = "dealerships@gowesell.com"
 
 def init_delivery(conn):
     docusign.init_schema(conn)
@@ -166,24 +167,29 @@ def completed_pdf(conn, row):
 
 
 def send_smtp(message):
-    host = os.environ.get("SMTP_HOST", "").strip() or "smtp.gmail.com"
-    username = os.environ.get("SMTP_USER", "").strip()
-    password = os.environ.get("SMTP_PASSWORD", "")
-    sender = os.environ.get("SMTP_FROM", "").strip() or username
-    port = int(os.environ.get("SMTP_PORT", "587"))
-    if not username or not password or not 1 <= port <= 65535:
-        raise ValueError("WE-SELL SMTP settings are incomplete.")
-    message["From"] = email_address(sender)
+    # Agreement mail must never fall back to the personal or general SMTP account.
+    host = os.environ.get("WESELL_AGREEMENT_SMTP_HOST", "").strip()
+    username = os.environ.get("WESELL_AGREEMENT_SMTP_USER", "").strip()
+    password = os.environ.get("WESELL_AGREEMENT_SMTP_PASSWORD", "")
+    try:
+        port = int(os.environ.get("WESELL_AGREEMENT_SMTP_PORT", "587"))
+    except ValueError:
+        raise ValueError("Check the dealership agreement SMTP port.") from None
+    if not host or not username or not password or port not in (465, 587):
+        raise ValueError("Configure dealership agreement SMTP for dealerships@gowesell.com before retrying.")
+    message["From"] = Address(display_name="WE-SELL Dealerships", addr_spec=AGREEMENT_SENDER)
+    if not message["Reply-To"]:
+        message["Reply-To"] = email_address(AGREEMENT_SENDER)
     context = ssl.create_default_context()
     if port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=8, context=context) as smtp:
             smtp.login(username, password)
-            smtp.send_message(message)
+            smtp.send_message(message, from_addr=AGREEMENT_SENDER)
     else:
         with smtplib.SMTP(host, port, timeout=8) as smtp:
             smtp.starttls(context=context)
             smtp.login(username, password)
-            smtp.send_message(message)
+            smtp.send_message(message, from_addr=AGREEMENT_SENDER)
 
 
 def message_for(row, stage, dealer_email, reviewer_email, resend_stamp=None, final_pdf=None):
@@ -203,7 +209,7 @@ def message_for(row, stage, dealer_email, reviewer_email, resend_stamp=None, fin
     message.set_content(f"{row['title']}\n{row['dealership_name']}\n\n{actions[stage]}\n\n{link}\n\n"
                         "If you are prompted to sign in, sign in to continue to the agreement.\n")
     if stage == "complete":
-        message["Reply-To"] = email_address("dealerships@gowesell.com")
+        message["Reply-To"] = email_address(AGREEMENT_SENDER)
         message.set_content(message.get_content().rstrip() + "\n\nWE-SELL Dealership Support: dealerships@gowesell.com\n")
         message.add_attachment(final_pdf if final_pdf is not None else signed_pdf(row), maintype="application", subtype="pdf",
                                filename=f"WE-SELL-Signed-Agreement-{row['id'][:12]}.pdf")
@@ -236,14 +242,14 @@ def attempt_delivery(conn, identifier, stage, resend=False):
         try:
             if stage == "invite" and not (docusign.enabled() or docusign.manages(conn, identifier)):
                 raise ValueError("Docusign is disabled. Connect your account, set WESELL_DOCUSIGN_ENABLED=1, restart WE-SELL, and retry this invitation.")
-            from wesell_agreement_profiles import company_values, dealership_values
+            from wesell_agreement_profiles import dealership_values
             dealer_email = row["dealer_email"]
-            reviewer_email = row["reviewer_email"]
             if not dealer_email:
                 dealer = conn.execute("SELECT * FROM dealers WHERE id=?", (row["dealer_id"],)).fetchone()
                 dealer_email = dealership_values(conn, dict(dealer)).get("admin_email")
-            reviewer_email = (os.environ.get("WESELL_AGREEMENT_REVIEW_EMAIL") or reviewer_email
-                              or company_values(conn).get("wesell_notice_email"))
+            # New signing requests and review notifications go to the business mailbox,
+            # independently of the administrator login and historical contact records.
+            reviewer_email = AGREEMENT_SENDER
             if stage == "invite":
                 dealer = conn.execute("SELECT * FROM dealers WHERE id=?", (row["dealer_id"],)).fetchone()
                 profile = dealership_values(conn, dict(dealer))

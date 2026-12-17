@@ -128,7 +128,7 @@ def contract_payload(row, dealer_name, dealer_email, reviewer_name, reviewer_ema
     payload = {
         "status": "sent", "transactionId": row["id"],
         "emailSubject": "Review and sign your WE-SELL dealership agreement",
-        "emailBlurb": "Your dealership agreement is ready. Select Review Document to open and sign it.",
+        "emailBlurb": "Your dealership agreement is ready. Select Review Document to open and sign it. For help, contact dealerships@gowesell.com.",
         "documents": [{"documentId": "1", "name": "WE-SELL Dealership Agreement",
                        "fileExtension": "pdf", "documentBase64": base64.b64encode(document).decode("ascii")}],
         "recipients": {"signers": signers},
