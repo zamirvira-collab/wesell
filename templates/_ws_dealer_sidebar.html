@@ -5,8 +5,11 @@
   </div>
   <nav aria-label="Dealership workspace">
     <div class="ws-rail-label" aria-hidden="true">Workspace</div>
-    {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tools')] %}
+    {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tool - Dealer Studio')] %}
       <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% if key == 'inventory' and dealer is defined and dealer and dealer.approved and g.user and g.user['dealer_id'] %}
+        <a href="{{ url_for('dealer_inventory', dealer_id=g.user['dealer_id']) }}">View Public Inventory →</a>
+      {% endif %}
     {% endfor %}
     {% if not g.get('wesell_staff') %}
       <a href="{{ url_for('wesell_dealer_pricing') }}">Pricing &amp; Fees</a>

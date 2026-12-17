@@ -4980,7 +4980,12 @@ def dealer_dashboard():
 
         leads=leads,
 
-        vehicles=vehicles
+        vehicles=vehicles,
+
+        dealer=db().execute(
+            "SELECT id, approved FROM dealers WHERE id=?",
+            (g.user["dealer_id"],),
+        ).fetchone()
 
     )
 
