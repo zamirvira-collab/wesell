@@ -6,6 +6,14 @@
 {% endblock %}
 
 {% block content %}
+{% if inquiry_car is defined and inquiry_car %}
+{% include "_ws_inquiry_auth_style.html" %}
+<section class="ws-ia ws-ia-fallback">
+  <a class="ws-ia-back" href="{{ url_for('vehicle', vid=inquiry_car.id) }}">← Back to vehicle</a>
+  {% include "_ws_inquiry_auth.html" %}
+</section>
+{% else %}
+
 
 <style>
 .ws-customer-page {
@@ -525,4 +533,5 @@ function toggleCustomerPassword(button) {
 }
 </script>
 
+{% endif %}
 {% endblock %}

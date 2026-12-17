@@ -35,6 +35,13 @@ def start(provider):
 
     if not is_travelers():
         if request.method == "GET":
+            # Store the listing ID across the existing agreement review and OAuth.
+            session.pop("ws_inquiry_oauth_vehicle", None)
+            if request.args.get("inquiry_vehicle"):
+                from app import _ws_inquiry_vehicle
+                car = _ws_inquiry_vehicle(request.args.get("inquiry_vehicle"))
+                if car:
+                    session["ws_inquiry_oauth_vehicle"] = car["id"]
             return render_template("cars_social_review.html", provider=provider)
         cars_agreements.require_acceptance()
         session["cars_social_version"] = cars_agreements.VERSION
@@ -68,9 +75,10 @@ def start(provider):
 @customer_social.get("/customer/auth/<provider>/callback")
 def callback(provider):
 
+    inquiry_vehicle_id = session.pop("ws_inquiry_oauth_vehicle", None)
     version = session.pop("cars_social_version", None)
     if not is_travelers() and version != cars_agreements.VERSION:
-        return redirect(url_for("customer_social.start", provider=provider))
+        return redirect(url_for("customer_social.start", provider=provider, inquiry_vehicle=inquiry_vehicle_id))
     expected = session.pop(
         "customer_social_provider", None
     )
@@ -176,7 +184,7 @@ def callback(provider):
                         "error"
                     )
                     return redirect(
-                        url_for("customer_login")
+                        url_for("customer_login", inquiry_vehicle=inquiry_vehicle_id)
                     )
 
                 row = conn.execute("""
@@ -209,6 +217,12 @@ def callback(provider):
                 cars_agreements.social_receipt(conn, user_id, version)
             conn.commit()
 
+        destination = url_for("buyer_dashboard")
+        if inquiry_vehicle_id:
+            from app import _ws_inquiry_vehicle, _ws_inquiry_destination
+            destination = _ws_inquiry_destination(
+                _ws_inquiry_vehicle(inquiry_vehicle_id), "buyer_dashboard"
+            )
         session.clear()
         session["uid"] = user_id
         session["customer_session_version"] = customer_session_version
@@ -218,7 +232,7 @@ def callback(provider):
             "success"
         )
 
-        return redirect(url_for("buyer_dashboard"))
+        return redirect(destination)
 
     except psycopg2.IntegrityError:
         flash(
@@ -233,4 +247,4 @@ def callback(provider):
         )
         flash("Social sign-in failed. Try again.", "error")
 
-    return redirect(url_for("customer_login"))
+    return redirect(url_for("customer_login", inquiry_vehicle=inquiry_vehicle_id))

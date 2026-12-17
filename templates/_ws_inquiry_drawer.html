@@ -1,0 +1,30 @@
+{% include "_ws_inquiry_auth_style.html" %}
+<dialog id="ws-inquiry-drawer" class="ws-ia" aria-labelledby="ws-ia-title">
+  <button type="button" class="ws-ia-close" aria-label="Close inquiry panel">×</button>
+  {% with mode='register', inquiry_car=v, inquiry_photo=ws_photos[0] if ws_photos else v.image_url %}
+    {% include "_ws_inquiry_auth.html" %}
+  {% endwith %}
+</dialog>
+<script>
+(() => {
+  const drawer = document.getElementById('ws-inquiry-drawer');
+  if (!drawer || !drawer.showModal) return;
+  let opener;
+  document.querySelectorAll('[data-ws-inquiry-open]').forEach(link => {
+    link.addEventListener('click', e => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      opener = link;
+      drawer.showModal();
+      drawer.querySelector('.ws-ia-close').focus();
+    });
+  });
+  drawer.querySelector('.ws-ia-close').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('close', () => { if (opener) opener.focus(); });
+  drawer.addEventListener('click', e => {
+    if (e.target !== drawer) return;
+    const rect = drawer.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) drawer.close();
+  });
+})();
+</script>

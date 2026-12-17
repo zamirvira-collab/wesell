@@ -310,7 +310,7 @@
 {% if not me or me.role == 'buyer' %}
 <div class="ws-photo-inquiry">
 {% if not me %}
-<a class="btn gold full" href="{{ url_for('register') }}">
+<a class="btn gold full" href="{{ url_for('customer_register', inquiry_vehicle=v.id) }}" data-ws-inquiry-open>
 Check Availability →
 </a>
 {% else %}
@@ -332,7 +332,7 @@ Request an Appointment →
           and any phone number on my account in the dealership’s lead email.
         </label>
       </div><input type="hidden" name="csrf" value="{{csrf}}"><label>Preferred gas station for your reward</label><select name="gas_station">{% for station in ['Shell','Chevron','76','ARCO','ExxonMobil','Other'] %}<option>{{station}}</option>{% endfor %}</select><label>Message (optional)</label><textarea name="note" rows="3" placeholder="Preferred day or time, questions about the car..."></textarea>{% with action_kind="inquiry" %}{% include "cars_accept.html" %}{% endwith %}
-<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{url_for('register')}}">Check Availability →</a><p class="muted tiny">Already have an account? <a href="{{url_for('login')}}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div>
+<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{ url_for('customer_register', inquiry_vehicle=v.id) }}" data-ws-inquiry-open>Check Availability →</a><p class="muted tiny">Already have an account? <a href="{{ url_for('customer_login', inquiry_vehicle=v.id) }}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div>
 {% if listing_details and listing_details.related %}<aside class="ws-vd ws-ad-rail" aria-label="Vehicle advertisements">{% if listing_details.related %}
 <section class="panel"><h2>Vehicle Advertisements</h2><p class="muted tiny">Explore more available cars</p>
 <div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" data-related-price="{{ car.price }}">
@@ -449,4 +449,5 @@ Request an Appointment →
 })();
 </script>
 <script src="{{ url_for('static', filename='wesell_vehicle_details.js') }}" defer></script>
+{% if not me %}{% include "_ws_inquiry_drawer.html" %}{% endif %}
 {% endblock %}

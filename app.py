@@ -1740,9 +1740,34 @@ def vehicle(vid):
 
 
 
+def _ws_inquiry_vehicle(raw_id):
+    """Only accept a public, active vehicle ID; never accept a redirect URL."""
+    if is_travelers() or raw_id is None:
+        return None
+    raw = str(raw_id)
+    if not raw.isascii() or not raw.isdigit() or not 1 <= len(raw) <= 18:
+        return None
+    vid = int(raw)
+    if not vid:
+        return None
+    return db().execute("""
+        SELECT v.id, v.year, v.make, v.model, v.trim, v.price, v.image_url,
+               d.name AS dealer_name, d.city
+        FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
+        WHERE v.id=? AND v.active=1 AND d.approved=1
+    """, (vid,)).fetchone()
+
+
+def _ws_inquiry_destination(car, default_endpoint):
+    if car:
+        return url_for("vehicle", vid=car["id"], _anchor="ws-inquiry")
+    return url_for(default_endpoint)
+
+
 @app.route("/register", methods=["GET", "POST"])
 
 def register():
+    inquiry_car = _ws_inquiry_vehicle(request.args.get("inquiry_vehicle"))
 
     if request.method == "POST":
         cars_agreements.require_acceptance()
@@ -1868,7 +1893,7 @@ def register():
 
 
 
-                return redirect(url_for("home"))
+                return redirect(_ws_inquiry_destination(inquiry_car, "home"))
 
 
 
@@ -1890,7 +1915,7 @@ def register():
 
         "customer_auth.html",
 
-        mode="register"
+        mode="register", inquiry_car=inquiry_car
 
     )
 
@@ -2038,6 +2063,7 @@ def shopper_account():
 
 @app.route("/customer/login", methods=["GET", "POST"])
 def customer_login():
+    inquiry_car = _ws_inquiry_vehicle(request.args.get("inquiry_vehicle"))
 
     if request.method == "POST":
 
@@ -2065,13 +2091,13 @@ def customer_login():
 
             flash("Welcome back to WE-SELL!", "success")
 
-            return redirect(url_for("buyer_dashboard"))
+            return redirect(_ws_inquiry_destination(inquiry_car, "buyer_dashboard"))
 
         flash("Incorrect email or password.", "error")
 
     return render_template(
         "customer_auth.html",
-        mode="login"
+        mode="login", inquiry_car=inquiry_car
     )
 
 
@@ -2081,6 +2107,7 @@ def customer_login():
 
 @app.route("/customer/register", methods=["GET", "POST"])
 def customer_register():
+    inquiry_car = _ws_inquiry_vehicle(request.args.get("inquiry_vehicle"))
 
     if request.method == "POST":
         cars_agreements.require_acceptance()
@@ -2128,7 +2155,7 @@ def customer_register():
                     "success"
                 )
 
-                return redirect(url_for("home"))
+                return redirect(_ws_inquiry_destination(inquiry_car, "home"))
 
             except psycopg2.IntegrityError:
                 db().rollback()
@@ -2136,7 +2163,7 @@ def customer_register():
 
     return render_template(
         "customer_auth.html",
-        mode="register"
+        mode="register", inquiry_car=inquiry_car
     )
 
 

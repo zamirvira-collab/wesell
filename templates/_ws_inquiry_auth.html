@@ -1,0 +1,55 @@
+{# Shared vehicle-specific account form. Never submits an inquiry automatically. #}
+<div class="ws-ia-brand"><img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL"></div>
+<h2 id="ws-ia-title">{{ 'Sign in to continue' if mode == 'login' else 'Interested in this vehicle?' }}</h2>
+<div class="ws-ia-car">
+  {% set car_photo = inquiry_photo|default(inquiry_car.image_url, true) %}
+  {% if car_photo %}<img src="{{ car_photo }}" alt="{{ inquiry_car.year }} {{ inquiry_car.make }} {{ inquiry_car.model }}">{% endif %}
+  <div>
+    <strong>{{ inquiry_car.year }} {{ inquiry_car.make }} {{ inquiry_car.model }} {{ inquiry_car.trim or '' }}</strong>
+    <b class="ws-ia-price">{% if inquiry_car.price %}${{ '{:,}'.format(inquiry_car.price) }}{% else %}Contact dealer for price{% endif %}</b>
+    <small>{{ inquiry_car.dealer_name }} · {{ inquiry_car.city }}</small>
+  </div>
+</div>
+<p class="ws-ia-description">{{ 'Sign in to request availability for this vehicle.' if mode == 'login' else 'Create a free WE-SELL account to request availability for this vehicle.' }} No purchase commitment.</p>
+<a class="ws-ia-google" href="{{ url_for('customer_social.start', provider='google', inquiry_vehicle=inquiry_car.id) }}"><span aria-hidden="true">G</span> Continue with Google</a>
+<div class="ws-ia-divider">or continue with email</div>
+<form class="ws-ia-form" method="POST" action="{{ url_for('customer_register' if mode == 'register' else 'customer_login', inquiry_vehicle=inquiry_car.id) }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if mode == 'register' %}
+  <label for="ws-ia-name">Full name</label>
+  <input id="ws-ia-name" name="name" autocomplete="name" maxlength="100" required>
+  {% endif %}
+  <label for="ws-ia-email">Email address</label>
+  <input id="ws-ia-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+  <label for="ws-ia-password">Password</label>
+  <div class="ws-ia-password">
+    <input id="ws-ia-password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == 'register' %}minlength="10" maxlength="128" placeholder="At least 10 characters"{% endif %} required>
+    <button type="button" class="ws-ia-show" aria-label="Show password" aria-pressed="false">Show</button>
+  </div>
+  {% if mode == 'register' %}
+  <details class="ws-ia-phone"><summary>Add phone number (optional)</summary>
+    <label for="ws-ia-phone">Phone number</label>
+    <input id="ws-ia-phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
+  </details>
+  {% with action_kind="buyer" %}{% include "cars_accept.html" %}{% endwith %}
+  {% endif %}
+  <button class="ws-ia-submit" type="submit">{{ 'Create Account & Continue →' if mode == 'register' else 'Sign In & Continue →' }}</button>
+</form>
+<p class="ws-ia-switch">
+  {% if mode == 'register' %}Already registered? <a href="{{ url_for('customer_login', inquiry_vehicle=inquiry_car.id) }}">Sign in</a>
+  {% else %}New to WE-SELL? <a href="{{ url_for('customer_register', inquiry_vehicle=inquiry_car.id) }}">Create an account</a>{% endif %}
+</p>
+<script>
+(() => {
+  const b = document.querySelector('.ws-ia-show');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    const p = document.getElementById('ws-ia-password');
+    const show = p.type === 'password';
+    p.type = show ? 'text' : 'password';
+    b.textContent = show ? 'Hide' : 'Show';
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    b.setAttribute('aria-pressed', String(show));
+  });
+})();
+</script>

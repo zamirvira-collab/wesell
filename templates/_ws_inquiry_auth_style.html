@@ -1,0 +1,37 @@
+<style>
+.ws-ia, .ws-ia * {box-sizing:border-box}
+.ws-ia {color:#132b43;background:#fff;font-family:inherit;font-size:15px;line-height:1.45}
+.ws-ia a {color:#174d80;text-decoration:underline}
+.ws-ia-brand img {width:130px;max-width:100%;height:auto;display:block}
+.ws-ia-brand {margin:0 0 22px}
+.ws-ia h2 {font-size:clamp(24px,4vw,29px);line-height:1.2;letter-spacing:-.6px;margin:0 0 14px;color:#102942}
+.ws-ia-car {display:flex;align-items:center;gap:14px;background:#f0f5f8;border:1px solid #e1e9ee;border-radius:14px;padding:12px;margin-bottom:12px}
+.ws-ia-car>img {width:108px;height:82px;object-fit:cover;border-radius:9px;flex:none}
+.ws-ia-car div {min-width:0;overflow-wrap:anywhere}
+.ws-ia-car strong,.ws-ia-car small,.ws-ia-price {display:block}
+.ws-ia-car small {font-size:12px;color:#52647b}
+.ws-ia-price {font-size:20px;margin:3px 0;color:#102942}
+.ws-ia-description {margin:10px 0 14px;color:#52647b;font-size:14px}
+.ws-ia .ws-ia-google {display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border:1px solid #cbd5e1;border-radius:10px;color:#132b43;font-weight:700;text-decoration:none;background:white}
+.ws-ia-google span {color:#4285f4;font-weight:900;font-size:21px}
+.ws-ia-divider {display:flex;align-items:center;gap:12px;margin:14px 0;font-size:12px;color:#64748b}
+.ws-ia-divider:before,.ws-ia-divider:after {content:"";height:1px;background:#e2e8f0;flex:1}
+.ws-ia-form>label,.ws-ia-phone label {display:block;font-weight:700;font-size:13px;margin:10px 0 5px}
+.ws-ia-form>input:not([type=hidden]),.ws-ia-password input,.ws-ia-phone input {width:100%;min-height:45px;padding:10px 12px;border:1px solid #c4d0da;border-radius:9px;background:#fff;color:#132b43;font-size:16px}
+.ws-ia input:focus-visible,.ws-ia button:focus-visible,.ws-ia a:focus-visible,.ws-ia summary:focus-visible {outline:3px solid #4583a9;outline-offset:2px}
+.ws-ia-password {position:relative}
+.ws-ia-password input {padding-right:65px}
+.ws-ia-show {position:absolute;top:0;right:0;height:100%;border:0;background:transparent;color:#174d80;font-weight:700;padding:0 12px;cursor:pointer}
+.ws-ia-phone {margin:12px 0;color:#174d80;font-size:13px}
+.ws-ia-phone summary {cursor:pointer;font-weight:600}
+.ws-ia-submit {display:block;width:100%;min-height:48px;border:0;border-radius:10px;background:#f5b940;color:#14263e;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px}
+.ws-ia-submit:hover {background:#efac26}
+.ws-ia-switch {text-align:center;font-size:13px;color:#52647b;margin:16px 0 0}
+.ws-ia-switch a {font-weight:700}
+dialog.ws-ia {position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,510px);max-width:100%;height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid #dce4eb;box-shadow:-12px 0 60px #10294233;padding:28px 30px 30px}
+dialog.ws-ia::backdrop {background:rgba(9,24,39,.57)}
+.ws-ia-close {position:absolute;top:18px;right:18px;width:40px;height:40px;border:1px solid #dce4eb;border-radius:50%;background:white;color:#132b43;font-size:23px;cursor:pointer}
+.ws-ia-fallback {width:min(100% - 24px,510px);margin:24px auto;padding:28px 30px;border:1px solid #dce4eb;border-radius:16px;box-shadow:0 12px 36px #10294215}
+.ws-ia-back {display:block;margin-bottom:18px;font-size:13px;font-weight:700}
+@media(max-width:480px){dialog.ws-ia,.ws-ia-fallback{padding:22px 18px}.ws-ia-car>img{width:90px;height:70px}.ws-ia-brand{margin-bottom:18px}}
+</style>
