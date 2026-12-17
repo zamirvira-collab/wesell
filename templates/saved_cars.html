@@ -62,8 +62,8 @@
 
 .saved-view {
     display: inline-block;
-    background: #09243f;
-    color: white;
+    background: #f5b940;
+    color: #132b43;
     text-decoration: none;
     padding: 11px 18px;
     border-radius: 8px;
@@ -177,7 +177,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const img = document.createElement('img');
                 img.src = car.image;
                 img.alt = car.title || 'Vehicle';
-                card.appendChild(img);
+                const photoLink = document.createElement('a');
+                photoLink.href = '/vehicle/' + encodeURIComponent(car.id);
+                photoLink.setAttribute('aria-label', 'View ' + (car.title || 'vehicle'));
+                photoLink.appendChild(img);
+                card.appendChild(photoLink);
             }
 
             const body = document.createElement('div');
@@ -192,8 +196,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const link = document.createElement('a');
             link.className = 'saved-view';
-            link.href = '/vehicle/' + encodeURIComponent(car.id);
-            link.textContent = 'View Vehicle →';
+            link.href = '/vehicle/' + encodeURIComponent(car.id) + '?availability=1#ws-inquiry';
+            link.textContent = 'Check Availability →';
 
             const remove = document.createElement('button');
             remove.type = 'button';

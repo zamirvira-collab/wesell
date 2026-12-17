@@ -62,7 +62,7 @@
               <p>{{ '{:,}'.format(car.mileage) }} miles{% if car.city %} · {{ car.city }}{% endif %}</p>
               <p>{{ car.dealer_name }}</p>
               <strong class="wm-shop-price">${{ '{:,}'.format(car.price) }}</strong>
-              <a class="wm-shop-detail" href="{{ url_for('vehicle', vid=car.id) }}">View Vehicle <span aria-hidden="true">→</span></a>
+              <a class="wm-shop-detail" style="background:#f5b940;color:#132b43!important" href="{{ url_for('vehicle', vid=car.id, availability=1, _anchor='ws-inquiry') }}">Check Availability <span aria-hidden="true">→</span></a>
             </div>
             {% if can_save %}
               <form class="wm-save" action="{{ url_for('wesell_account_vehicle_save', vid=car.id) }}" method="post">

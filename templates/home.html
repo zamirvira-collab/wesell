@@ -2025,9 +2025,9 @@ document.addEventListener("DOMContentLoaded", function () {
             ${{ '{:,}'.format(v.price) }}
           </strong>
 
-          <a class="btn navy"
-             href="{{ url_for('vehicle',vid=v.id) }}">
-            View Details &rarr;
+          <a class="btn gold"
+             href="{{ url_for('vehicle',vid=v.id, availability=1, _anchor='ws-inquiry') }}">
+            Check Availability &rarr;
           </a>
 
         </div>

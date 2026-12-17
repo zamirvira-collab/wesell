@@ -10,17 +10,32 @@
   const drawer = document.getElementById('ws-inquiry-drawer');
   if (!drawer || !drawer.showModal) return;
   let opener;
-  document.querySelectorAll('[data-ws-inquiry-open]').forEach(link => {
+  function openDrawer(link) {
+    if (drawer.open) return;
+    opener = link;
+    drawer.showModal();
+    drawer.querySelector('.ws-ia-close').focus();
+  }
+  const triggers = Array.from(document.querySelectorAll('[data-ws-inquiry-open]'));
+  triggers.forEach(link => {
     link.addEventListener('click', e => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      opener = link;
-      drawer.showModal();
-      drawer.querySelector('.ws-ia-close').focus();
+      openDrawer(link);
     });
   });
   drawer.querySelector('.ws-ia-close').addEventListener('click', () => drawer.close());
-  drawer.addEventListener('close', () => { if (opener) opener.focus(); });
+  drawer.addEventListener('close', () => {
+    if (opener) opener.focus();
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('availability') === '1') {
+      url.searchParams.delete('availability');
+      history.replaceState(history.state, '', url.href);
+    }
+  });
+  if (new URLSearchParams(window.location.search).get('availability') === '1') {
+    openDrawer(triggers.find(link => link.getClientRects().length > 0));
+  }
   drawer.addEventListener('click', e => {
     if (e.target !== drawer) return;
     const rect = drawer.getBoundingClientRect();
