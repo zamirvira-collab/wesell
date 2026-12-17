@@ -332,10 +332,121 @@
 {% else %}
 <div class="detailimage"></div>
 {% endif %}
-<div style="display:flex;gap:12px;align-items:center;margin:10px 0">
+<div class="ws-gallery-meta">
 {% if ws_photos %}<span class="muted">{{ ws_photos|length }} vehicle photos</span>{% endif %}
-<button class="btn" id="ws-share" type="button">Share listing</button>
+<span class="ws-gallery-location">
+<span aria-hidden="true">📍</span> {{ v.city or 'Location not provided' }}
+<span id="ws-gallery-distance" role="status"></span>
+<button class="ws-gallery-link" id="ws-find-distance" type="button">Show distance</button>
+</span>
+<button class="ws-gallery-link" id="ws-share" type="button">Share listing</button>
 </div>
+
+<style>
+.ws-gallery-meta {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin:14px 0;
+}
+.ws-gallery-location {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+}
+.ws-gallery-meta .ws-gallery-link {
+    background:transparent;
+    color:#17618c;
+    border:0;
+    padding:5px 0;
+    font:inherit;
+    text-decoration:underline;
+    cursor:pointer;
+    box-shadow:none;
+}
+.ws-gallery-meta .ws-gallery-link[hidden] {
+    display:none;
+}
+.ws-gallery-meta .ws-gallery-link:focus-visible {
+    outline:2px solid #17618c;
+    outline-offset:3px;
+}
+</style>
+
+<script>
+(() => {
+    const button = document.getElementById("ws-find-distance");
+    const label = document.getElementById("ws-gallery-distance");
+    const endpoint = {{ url_for('ws_vehicle_location_point', vid=v.id)|tojson }};
+
+    if (!button || !label) return;
+
+    function fail(message) {
+        label.textContent = message;
+        button.disabled = false;
+        button.textContent = "Retry distance";
+    }
+
+    function locate() {
+        if (!navigator.geolocation)
+            return fail("Distance unavailable");
+
+        button.disabled = true;
+        label.textContent = "Locating…";
+
+        navigator.geolocation.getCurrentPosition(
+            async ({coords}) => {
+                try {
+                    const response = await fetch(endpoint);
+                    if (!response.ok) throw new Error();
+
+                    const {point} = await response.json();
+
+                    if (!Array.isArray(point) ||
+                        point.length !== 2 ||
+                        !point.every(Number.isFinite))
+                        throw new Error();
+
+                    const rad = n => n * Math.PI / 180;
+                    const lat = rad(point[0] - coords.latitude);
+                    const lon = rad(point[1] - coords.longitude);
+
+                    const a = Math.sin(lat/2)**2 +
+                        Math.cos(rad(coords.latitude)) *
+                        Math.cos(rad(point[0])) *
+                        Math.sin(lon/2)**2;
+
+                    const miles = 3958.7613 * 2 *
+                        Math.asin(Math.min(1, Math.sqrt(a)));
+
+                    label.textContent = miles < 1
+                        ? "· Est. under 1 mi away"
+                        : "· Est. " + Math.round(miles) + " mi away";
+
+                    button.hidden = true;
+                } catch (_) {
+                    fail("Distance unavailable");
+                }
+            },
+            () => fail("Location unavailable"),
+            {timeout:10000, maximumAge:300000}
+        );
+    }
+
+    button.addEventListener("click", locate);
+
+    if (navigator.permissions) {
+        navigator.permissions.query({name:"geolocation"})
+            .then(p => {
+                if (p.state === "granted" &&
+                    !button.disabled && !button.hidden)
+                    locate();
+            }).catch(() => {});
+    }
+})();
+</script>
 
 <template id="ws-mobile-inquiry-anchor"></template>
 {% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-vehicle-summary"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">{{ ws_money(ws_pricing(v.id).total_cents) }}</div>{% set fee_quote = ws_pricing(v.id) %}{% set fee_vehicle = v %}{% include "_ws_pricing_popup.html" %}<p class="muted">{{v.dealer_name}} · {{v.city}}</p>
