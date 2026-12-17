@@ -19,7 +19,10 @@
 .ws-pricing-admin .pricing-scroll td.ws-public-price{font-weight:800;color:#132b43}
 .ws-pricing-admin .pricing-scroll .ws-price-mode{display:block;font-size:11px;color:#566577;font-weight:400}
 .ws-pricing-admin .pricing-scroll .ws-unknown-fee{color:#566577}
-.ws-pricing-admin .pricing-scroll td:nth-child(2){min-width:175px}
+.ws-pricing-admin .pricing-scroll td:nth-child(3){min-width:175px}
+.ws-pricing-admin .ws-fee-check{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:18px;height:18px;border:1px solid #8795a3;border-radius:3px;background:#fff;color:#fff;vertical-align:middle;font-size:14px;font-weight:800;line-height:1}
+.ws-pricing-admin .ws-fee-check.is-on{background:#0878e8;border-color:#0878e8}
+.ws-pricing-admin .pricing-scroll .ws-fee-state{text-align:center;white-space:nowrap}
 .ws-pricing-admin .ws-fee-note{font-size:13px;color:#506174;margin:0 0 10px}
 .ws-pricing-admin .pricing-scroll button{white-space:nowrap}
 .ws-pricing-admin .pricing-save{background:#f5b940;color:#132b43;border:0;border-radius:8px;padding:12px 18px;font-weight:800;cursor:pointer}
@@ -62,7 +65,7 @@
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <section class="pricing-panel">
       <h2>Individual vehicle exceptions</h2>
-      <p>Select vehicles to switch fee calculations off, restore normal pricing, or enter different actual charges. Disabling returns the original feed price without an included-fees claim.</p>
+      <p>A blue check shows applied fees. Use the separate Select checkboxes for bulk changes, or switch fees on or off individually. Disabling returns the original feed price without an included-fees claim.</p>
       <div class="ws-pricing-selection" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0">
         <label style="font-weight:700"><input type="checkbox" id="ws-select-all-fees" disabled> <span id="ws-select-all-label">Select all</span></label>
         <span id="ws-selected-fee-count" role="status">0 selected</span>
@@ -73,12 +76,14 @@
         {% if (quotes[car.id].fee_cents.other_cents or 0) > 0 %}{% set other.show=true %}{% endif %}
       {% endfor %}
       <div class="pricing-scroll">
-        <table><thead><tr><th scope="col">Select</th><th scope="col">Vehicle</th><th scope="col" class="ws-amount">Feed price</th><th scope="col" class="ws-amount">Doc fee</th><th scope="col" class="ws-amount">Smog fee</th><th scope="col" class="ws-amount">Electronic filing</th>{% if other.show %}<th scope="col" class="ws-amount">Other fees</th>{% endif %}<th scope="col" class="ws-amount">Public price</th><th scope="col">Status</th><th scope="col">Fees</th></tr></thead>
+        <table><thead><tr><th scope="col" class="ws-fee-state">Fees on</th><th scope="col">Select</th><th scope="col">Vehicle</th><th scope="col" class="ws-amount">Feed price</th><th scope="col" class="ws-amount">Doc fee</th><th scope="col" class="ws-amount">Smog fee</th><th scope="col" class="ws-amount">Electronic filing</th>{% if other.show %}<th scope="col" class="ws-amount">Other fees</th>{% endif %}<th scope="col" class="ws-amount">Public price</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
         <tbody>{% for car in vehicles %}{% set quote=quotes[car.id] %}
+        {% set fee = quote.fee_cents %}
+        {% set has_fees = (quote.verified or quote.get('partial', false)) and ((fee.doc_cents or 0) + (fee.smog_cents or 0) + (fee.certificate_cents or 0) + (fee.filing_cents or 0) + (fee.other_cents or 0) > 0) %}
         <tr>
+          <td class="ws-fee-state"><span class="ws-fee-check{% if has_fees %} is-on{% endif %}" role="img" aria-label="{{ 'Fees applied' if has_fees else 'No confirmed fees applied' }}">{% if has_fees %}✓{% endif %}</span></td>
           <td><input type="checkbox" name="vehicle_id" value="{{ car.id }}:{{ car.price }}" aria-label="Select {{ car.year }} {{ car.make }} {{ car.model }}"></td>
           <td>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</td>
-          {% set fee = quote.fee_cents %}
           {% set smog = fee.smog_cents + fee.certificate_cents if fee.smog_cents is not none and fee.certificate_cents is not none else none %}
           <td class="ws-amount">{{ ws_money(quote.source_cents) }}{% if quote.mode == 'included' %}<small class="ws-price-mode">Fees included</small>{% endif %}</td>
           {% for cents in (fee.doc_cents, smog, fee.filing_cents) + ((fee.other_cents,) if other.show else ()) %}
@@ -87,7 +92,7 @@
           <td class="ws-amount ws-public-price">{{ ws_money(quote.total_cents) }}</td>
           <td>{% if quote.pricing_source == 'excluded' %}Off{% elif quote.verified %}{{ 'Automatic' if quote.pricing_source == 'automatic' else 'Individual override' }}{% elif quote.partial %}Additional fees unknown{% else %}Needs review{% endif %}</td>
           <td><button type="submit" name="action" value="{{ 'restore_auto' if quote.pricing_source == 'excluded' else 'exclude_auto' }}:{{ car.id }}:{{ car.price }}" formnovalidate aria-label="{{ 'Restore fees for' if quote.pricing_source == 'excluded' else 'Disable fees for' }} {{ car.year }} {{ car.make }} {{ car.model }}">{{ 'Switch ON' if quote.pricing_source == 'excluded' else 'Switch OFF' }}</button></td>
-        </tr>{% else %}<tr><td colspan="{{ 10 if other.show else 9 }}">No active inventory.</td></tr>{% endfor %}</tbody>
+        </tr>{% else %}<tr><td colspan="{{ 11 if other.show else 10 }}">No active inventory.</td></tr>{% endfor %}</tbody>
         </table>
       </div>
       <p><button type="submit" name="action" value="exclude_auto" formnovalidate>Switch off selected vehicles</button>
