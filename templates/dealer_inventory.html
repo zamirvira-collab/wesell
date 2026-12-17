@@ -132,6 +132,32 @@
     font-weight: 700;
 }
 
+.dealer-logo img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    padding:9px;
+    border-radius:inherit;
+}
+.dealer-contact-groups {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+    gap:8px 20px;
+    max-width:690px;
+}
+.dealer-contact-group {
+    min-width:0;
+    display:grid;
+    gap:2px;
+    padding:7px 0;
+}
+.dealer-contact-group strong {color:#fff;font-size:14px}
+.dealer-contact-line a {color:#dce9f6;text-decoration:underline;text-underline-offset:3px}
+.dealer-contact-line a:hover {color:#fff}
+.dealer-contact-line a:focus-visible {outline:2px solid #ffc400;outline-offset:3px}
+.dealer-contact-group .dealer-contact-line {line-height:1.55}
+.dealer-contact-line .dealer-contact-label {font-size:12px;color:#c8d6e7;margin-right:4px}
+
 .dealer-actions {
     display: flex;
     gap: 12px;
@@ -601,7 +627,12 @@
             <div class="dealer-header">
 
                 <div class="dealer-logo">
-                    {{ dealer.name[0]|upper }}
+                    {% if showroom and showroom.has_logo %}
+                        <img src="{{ url_for('wesell_showroom_logo', dealer_id=dealer.id) }}"
+                             alt="{{ dealer.name }} logo" width="105" height="105">
+                    {% else %}
+                        {{ dealer.name[0]|upper }}
+                    {% endif %}
                 </div>
 
                 <div class="dealer-info">
@@ -630,28 +661,8 @@
                             {% endif %}
                         </div>
 
-                        {% if dealer.email %}
-                        <div class="dealer-contact-line">
-                            &#9993;
-                            <strong>Email:</strong>
-                            {{ dealer.email }}
-                        </div>
-                        {% endif %}
-
-                        {% if dealer.sales_phone %}
-                        <div class="dealer-contact-line">
-                            &#9742;
-                            <strong>Sales:</strong>
-                            {{ dealer.sales_phone }}
-                        </div>
-                        {% endif %}
-
-                        {% if dealer.service_phone %}
-                        <div class="dealer-contact-line">
-                            &#9881;
-                            <strong>Service:</strong>
-                            {{ dealer.service_phone }}
-                        </div>
+                        {% if showroom_contacts is defined %}
+                            {% include "_ws_showroom_contacts.html" %}
                         {% endif %}
 
                     </div>
@@ -704,26 +715,18 @@
         </div>
 
     </section>
-{% if wesell_showroom_details is defined %}
-  {% set showroom = wesell_showroom_details(dealer.id) %}
-  {% if showroom and (showroom.has_logo or showroom.website or showroom.description or showroom.hours) %}
+{% if showroom and (showroom.description or showroom.hours) %}
     <section aria-labelledby="ws-showroom-about" style="max-width:1280px;margin:24px auto;padding:0 18px;color:#173047">
       <div style="border:1px solid #d8e4ed;border-radius:14px;padding:20px;display:grid;gap:12px;background:#fff">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          {% if showroom.has_logo %}
-            <img src="{{ url_for('wesell_showroom_logo', dealer_id=dealer.id) }}" alt="{{ dealer.name }} logo"
-                 width="112" height="70" loading="lazy" style="width:112px;height:70px;object-fit:contain">
-          {% endif %}
           <h2 id="ws-showroom-about" style="margin:0">About {{ dealer.name }}</h2>
         </div>
         {% if showroom.description %}<p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.description }}</p>{% endif %}
         {% if showroom.hours %}
           <div><h3 style="margin:0 0 4px">Business hours</h3><p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.hours }}</p></div>
         {% endif %}
-        {% if showroom.website %}<div><a href="{{ showroom.website }}" rel="nofollow noopener">Visit dealership website</a></div>{% endif %}
       </div>
     </section>
-  {% endif %}
 {% endif %}
 
 

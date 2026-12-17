@@ -501,6 +501,8 @@ def init_db():
             ("dealers", "sales_phone", "TEXT NOT NULL DEFAULT ''"),
 
             ("dealers", "service_phone", "TEXT NOT NULL DEFAULT ''"),
+            ("dealers", "sales_email", "TEXT NOT NULL DEFAULT ''"),
+            ("dealers", "service_email", "TEXT NOT NULL DEFAULT ''"),
 
             ("vehicles", "zip_code", "TEXT NOT NULL DEFAULT ''"),
 
@@ -3743,13 +3745,6 @@ def wesell_showroom_logo(dealer_id):
                     headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
-@app.context_processor
-def _wesell_public_showroom_context():
-    if request.endpoint == "dealer_inventory":
-        return {"wesell_showroom_details": _wesell_settings_record}
-    return {}
-
-
 def _wesell_notification_mail_config():
     host = os.environ.get("SMTP_HOST", "").strip() or "smtp.gmail.com"
     username = os.environ.get("SMTP_USER", "").strip()
@@ -4430,14 +4425,16 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
         </section>
         <section class="panel edit-form" aria-labelledby="ws-contact-title">
           <h2 id="ws-contact-title">Public contact information</h2>
+          <p>These contacts appear on your public showroom. Leave any optional field blank if you do not want to publish it.</p>
           <form method="post" action="{{ url_for('dealer_profile') }}">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <div class="form-grid" style="margin-top:14px">
               {% for key, label, input_type, limit in (
                 ('name','Dealership name','text',120), ('city','City','text',120),
                 ('zip_code','ZIP code','text',5), ('address','Street address','text',250),
-                ('email','Public contact email','email',254), ('sales_phone','Sales phone','tel',30),
-                ('service_phone','Service phone','tel',30)) %}
+                ('email','General public contact email','email',254),
+                ('sales_email','Sales email','email',254), ('sales_phone','Sales phone','tel',30),
+                ('service_email','Service email','email',254), ('service_phone','Service phone','tel',30)) %}
                 <div class="field"><label for="ws-contact-{{ key }}">{{ label }}</label>
                   <input id="ws-contact-{{ key }}" name="{{ key }}" type="{{ input_type }}" maxlength="{{ limit }}"
                          value="{{ dealer[key] or '' }}"{% if key in ('name','city') %} required{% endif %}>
@@ -4470,7 +4467,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
                 {% endif %}
                 <input id="ws-profile-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp"
                        aria-describedby="ws-profile-logo-hint">
-                <small class="muted" id="ws-profile-logo-hint">PNG, JPEG, or WebP, up to 750 KB.</small>
+                <small class="muted" id="ws-profile-logo-hint">Shown beside your dealership name in the public showroom. PNG, JPEG, or WebP, up to 750 KB.</small>
                 {% if settings.has_logo %}
                   <label style="display:flex;align-items:center;gap:8px">
                     <input type="checkbox" name="remove_logo" value="1" style="width:auto;margin:0;min-height:0"> Remove current logo
@@ -5060,6 +5057,15 @@ def dealer_profile():
 
 
     if request.method == "POST":
+        from wesell_showroom_contacts import public_email
+        # Older clients may omit the new fields; preserve existing department emails.
+        try:
+            sales_email = public_email(request.form.get("sales_email", dealer["sales_email"]))
+            service_email = public_email(request.form.get("service_email", dealer["service_email"]))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("dealer_profile"), code=303)
+
 
         name = request.form.get(
 
@@ -5241,7 +5247,9 @@ def dealer_profile():
 
                     sales_phone=?,
 
-                    service_phone=?
+                    service_phone=?,
+                    sales_email=?,
+                    service_email=?
 
                 WHERE id=?
 
@@ -5260,6 +5268,8 @@ def dealer_profile():
                 sales_phone,
 
                 service_phone,
+                sales_email,
+                service_email,
 
                 dealer_id
 
@@ -7317,11 +7327,17 @@ def dealer_inventory(dealer_id):
 
 
 
+    from wesell_showroom_contacts import public_showroom_contacts
+    showroom = _wesell_settings_record(dealer_id) or {}
+    showroom_contacts = public_showroom_contacts(dealer, showroom)
+
     return _wesell_render_shopper_inventory(
 
         "dealer_inventory.html",
 
         dealer=dealer,
+        showroom=showroom,
+        showroom_contacts=showroom_contacts,
 
         vehicles=vehicles,
 
