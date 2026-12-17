@@ -75,6 +75,26 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
 
+    def test_populated_cars_overview(self):
+        with self.app.test_request_context("/dashboard?tab=overview&section=dealerships"):
+            g.ws_admin_division = "cars"
+            html = render_template_string(dashboard_template(), tab="overview", csrf="test",
+                stats={"dealers": 1000, "pending_dealers": 100, "sales": 5000,
+                       "leads": 20, "appointments": 3, "customers": 300},
+                dealership_overview={"counts": {"total": 1000, "approved": 800,
+                    "pending": 100, "revoked": 50, "rejected": 50},
+                    "finance": {"outstanding": 25000, "open_count": 3,
+                        "overdue_count": 1, "marked_paid": 20000},
+                    "recent": [{"id": 42, "name": "Sample Motors", "city": "San Diego",
+                        "created_at": "2026-12-17", "status": "Approved"}]},
+                billing_money=lambda cents: f"${cents/100:,.2f}")
+            for label in ("1,000", "5,000", "$250.00", "$200.00", "Sample Motors",
+                          "2026-12-17", "Search dealerships", "Recent registrations",
+                          "status=overdue", "dealer_id=42", "Review applications (100)"):
+                self.assertIn(label, html)
+            self.assertNotIn("Rental Companies", html)
+            self.assertIn('name="tab" value="dealers"', html)
+
     def test_optional_sidebar_only_on_authenticated_owner_pages(self):
         template = '{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}'
         with self.app.test_request_context("/wesell_agreements_index"):

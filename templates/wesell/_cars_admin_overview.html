@@ -1,0 +1,129 @@
+{% set overview = dealership_overview|default({}, true) %}
+{% set counts = overview.counts|default({}) %}
+{% set finance = overview.finance|default({}) %}
+{% set total = counts.total|default(0) %}
+{% set states = [('Approved', 'approved'), ('Pending', 'pending'), ('Rejected', 'rejected'), ('Revoked', 'revoked')] %}
+<style>
+.cars-admin-home{--ca-navy:#122f4a;--ca-text:#17324a;--ca-muted:#607487;--ca-line:#e2e9ef;color:var(--ca-text);min-width:0}
+.cars-admin-home h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;line-height:1.15;margin:0}
+.cars-admin-home h2{font-size:18px;letter-spacing:-.025em;margin:0}
+.cars-admin-home p{margin:0;color:var(--ca-muted);font-size:13px}
+.ca-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.ca-top p{margin-top:6px}
+.ca-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ca-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:41px;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;border:1px solid #ccd8e2;background:#fff;color:#24445e;cursor:pointer;text-decoration:none}
+.ca-btn.primary{background:var(--ca-navy);color:white;border-color:var(--ca-navy)}
+.ca-btn:hover{border-color:#52728b;box-shadow:0 2px 5px #17324a12}
+.ca-search{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce5ec;border-radius:10px;padding:7px;margin-bottom:18px;max-width:100%}
+.ca-search input{min-width:0;flex:1;width:100%;padding:9px 11px;border:0;font:inherit;color:var(--ca-text);background:white}
+.ca-search input::placeholder{color:var(--ca-muted)}
+.ca-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ca-metric{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:17px 16px 15px;border:1px solid var(--ca-line);border-radius:12px;background:white;box-shadow:0 2px 4px #132e4610;transition:border-color .16s}
+.ca-metric:hover{border-color:#8ba7bd}
+.ca-metric:first-child{background:#102f4c;border-color:#102f4c;color:white}
+.ca-metric:first-child .ca-metric-label,.ca-metric:first-child .ca-metric-action{color:#d5e5f2}
+.ca-metric-label{font-size:13px;font-weight:650;line-height:1.4;color:#52677b}
+.ca-value{font-size:clamp(24px,2.65vw,36px);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.045em;overflow-wrap:anywhere;margin:4px 0}
+.ca-metric-action{font-size:12px;color:#355975;font-weight:650;margin-top:auto}
+.ca-metric.attention .ca-value{color:#946008}
+.ca-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.ca-panel{background:white;border:1px solid var(--ca-line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 4px #132e4608}
+.ca-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.ca-link{font-size:13px;font-weight:700;color:#1d567e;text-decoration:none}
+.ca-link:hover{text-decoration:underline}
+.ca-track{height:12px;display:flex;overflow:hidden;border-radius:5px;background:#e9eff4;margin:8px 0 17px}
+.ca-track span{display:block;height:100%}
+.ca-approved{--ca-state:#26895d;--ca-bg:#e3f3ea;--ca-ink:#1d6545}
+.ca-pending{--ca-state:#dd9b30;--ca-bg:#fff2d5;--ca-ink:#87570b}
+.ca-rejected{--ca-state:#ba5861;--ca-bg:#fae8ea;--ca-ink:#a13746}
+.ca-revoked{--ca-state:#75869a;--ca-bg:#e8edf2;--ca-ink:#526477}
+.ca-track span{background:var(--ca-state)}
+.ca-status-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.ca-status{display:flex;gap:8px;align-items:center;color:#52677b;font-size:13px;min-width:0}
+.ca-dot{width:9px;height:9px;border-radius:50%;background:var(--ca-state);flex:none}
+.ca-status strong{margin-left:auto;color:var(--ca-text);font-size:15px;font-variant-numeric:tabular-nums}
+.ca-money{font-size:clamp(25px,3vw,35px);letter-spacing:-.04em;font-weight:750;line-height:1.15;margin:5px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ca-finance-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--ca-line);padding-top:12px}
+.ca-finance-foot a{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 9px;background:#f4f7fa;border-radius:7px;color:#32536d;font-size:12px}
+.ca-finance-foot b{font-size:clamp(14px,1.5vw,19px);overflow-wrap:anywhere;color:var(--ca-text);font-variant-numeric:tabular-nums}
+.ca-finance-foot .ca-overdue b{color:#a34724}
+.ca-recent{padding:0;overflow:hidden}
+.ca-recent .ca-panel-head{padding:18px 19px 0;margin-bottom:10px}
+.ca-recent table{white-space:normal}
+.ca-recent th{background:#f5f8fa;text-transform:none;font-size:12px;color:#52677b;font-weight:700}
+.ca-recent td,.ca-recent th{padding:12px 19px}
+.ca-recent td{font-size:13px;overflow-wrap:anywhere}
+.ca-recent td:first-child a{font-weight:700;color:#1e4260}
+.ca-recent td:first-child a:hover{text-decoration:underline}
+.ca-recent tbody tr:last-child td{border-bottom:0}
+.ca-pill{display:inline-block;white-space:nowrap;padding:4px 8px;background:var(--ca-bg);color:var(--ca-ink);font-size:11px;font-weight:700;border-radius:20px}
+.ca-tools{display:grid;gap:0}
+.ca-tools a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--ca-line);font-size:14px;font-weight:650;color:#244662}
+.ca-tools a:last-child{border:0;padding-bottom:0}
+.ca-tools a:hover{color:#126297;text-decoration:underline}
+.cars-admin-home :is(a,button,input):focus-visible{outline:2px solid #2875ad;outline-offset:3px}
+@media(max-width:1190px){.ca-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px){.ca-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.ca-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ca-metric{padding:12px}.ca-top{margin-bottom:15px}.ca-status-list{grid-template-columns:1fr}.ca-panel{padding:15px}.ca-recent{padding:0}.ca-recent td,.ca-recent th{padding:10px}.ca-search .ca-btn{padding:9px}.ca-recent table{min-width:400px}}
+</style>
+<section class="cars-admin-home" aria-labelledby="ws-workspace-title">
+    <div class="ca-top">
+        <div><h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else "Dealership overview" }}</h1><p>Manage dealership applications, inventory and billing.</p></div>
+        <div class="ca-actions">
+            <a class="ca-btn" href="{{ url_for('owner_portal.reports') }}">View reports</a>
+            <a class="ca-btn primary" href="{{ url_for('owner_portal.dashboard', tab='dealers', status='pending') }}">Review applications{% if stats.pending_dealers|default(0) %} ({{ stats.pending_dealers }}){% endif %} →</a>
+        </div>
+    </div>
+    <form class="ca-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search">
+        <input type="hidden" name="tab" value="dealers">
+        <input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city">
+        <button class="ca-btn primary" type="submit">Search dealerships</button>
+    </form>
+    <div class="ca-metrics">
+        {% for key,label,target,action in [('dealers','Total dealerships','dealers','View dealerships'),('pending_dealers','Pending dealership approvals','dealers','Review applications'),('sales','Sales vehicles','sales','View inventory'),('leads','Total inquiries','leads','View inquiries'),('appointments','Confirmed appointments','leads','View inquiry records')] %}
+        <a class="ca-metric{% if key=='pending_dealers' and stats[key]|default(0) %} attention{% endif %}" href="{{ url_for('owner_portal.dashboard', tab=target, status='pending') if key=='pending_dealers' else url_for('owner_portal.dashboard',tab=target) }}">
+            <span class="ca-metric-label">{{ label }}</span><strong class="ca-value">{{ '{:,}'.format(stats[key]|default(0)) }}</strong><span class="ca-metric-action">{{ action }} →</span>
+        </a>
+        {% endfor %}
+    </div>
+    <div class="ca-columns">
+        <section class="ca-panel" aria-labelledby="ca-status-heading">
+            <div class="ca-panel-head"><h2 id="ca-status-heading">Dealership status</h2><a class="ca-link" href="{{ url_for('owner_portal.dashboard',tab='dealers') }}">Manage dealerships →</a></div>
+            <div class="ca-track" aria-hidden="true">
+                {% for label,key in states %}{% if total %}<span class="ca-{{ key }}" style="width:{{ 100 * (counts[key]|default(0)) / total }}%"></span>{% endif %}{% endfor %}
+            </div>
+            <div class="ca-status-list">{% for label,key in states %}<div class="ca-status ca-{{ key }}"><span class="ca-dot"></span>{{ label }}<strong>{{ '{:,}'.format(counts[key]|default(0)) }}</strong></div>{% endfor %}</div>
+        </section>
+        <section class="ca-panel" aria-labelledby="ca-finance-heading">
+            <div class="ca-panel-head"><h2 id="ca-finance-heading">Dealership billing</h2><a class="ca-link" href="{{ url_for('owner_portal.wesell_owner_dealer_billing') }}">Manage billing →</a></div>
+            <p>Outstanding invoice balance</p>
+            <div class="ca-money">{{ billing_money(finance.outstanding|default(0)) if billing_money is defined else '$0.00' }}</div>
+            <div class="ca-finance-foot">
+                <a href="{{ url_for('owner_portal.reports',key='invoices',status='open') }}">Open invoices<b>{{ '{:,}'.format(finance.open_count|default(0)) }}</b></a>
+                <a class="ca-overdue" href="{{ url_for('owner_portal.reports',key='invoices',status='overdue') }}">Overdue invoices<b>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</b></a>
+                <a href="{{ url_for('owner_portal.reports',key='invoices',status='paid') }}">Marked paid (all time)<b>{{ billing_money(finance.marked_paid|default(0)) if billing_money is defined else '$0.00' }}</b></a>
+            </div>
+        </section>
+    </div>
+    <div class="ca-columns">
+        <section class="ca-panel ca-recent" aria-labelledby="ca-recent-heading">
+            <div class="ca-panel-head"><h2 id="ca-recent-heading">Recent registrations</h2><a class="ca-link" href="{{ url_for('owner_portal.dashboard',tab='dealers') }}">View all →</a></div>
+            <div class="table"><table>
+                <thead><tr><th>Dealership</th><th>Registered</th><th>Status</th></tr></thead>
+                <tbody>{% for dealer in overview.recent|default([]) %}
+                    <tr><td><a href="{{ url_for('owner_portal.wesell_dealer_file',dealer_id=dealer.id) }}">{{ dealer.name }}</a>{% if dealer.city %}<p>{{ dealer.city }}</p>{% endif %}</td><td>{{ (dealer.created_at|string)[:10] if dealer.created_at else '—' }}</td><td><span class="ca-pill ca-{{ dealer.status|lower }}">{{ dealer.status }}</span></td></tr>
+                {% else %}<tr><td colspan="3"><p>No dealership registrations yet.</p></td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+        <section class="ca-panel" aria-labelledby="ca-tools-heading">
+            <div class="ca-panel-head"><h2 id="ca-tools-heading">Management tools</h2></div>
+            <div class="ca-tools">
+                <a href="{{ url_for('owner_portal.wesell_agreements_index') }}">Dealership agreements <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.dealership_inventory_sync') }}">Inventory sync <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.dealership_policy_acceptance') }}">Policy acceptance <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.dashboard',tab='customers') }}">Registered buyers <span>{{ '{:,}'.format(stats.customers|default(0)) }} →</span></a>
+                <a href="{{ url_for('owner_portal.website_messages') }}">Website messages <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+    </div>
+</section>

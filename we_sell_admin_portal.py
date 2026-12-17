@@ -600,6 +600,7 @@ def dashboard():
     rows, companies, columns = [], [], []
     # WESELL_OWNER_BILLING_V1
     billing = None
+    dealership_overview = None
     payment_history = []
     with rental_db() as conn:
         if g.ws_admin_division == "travelers":
@@ -617,6 +618,13 @@ def dashboard():
                 (SELECT COUNT(*) FROM leads) AS leads,
                 (SELECT COUNT(*) FROM leads WHERE status='confirmed') AS appointments
             """).fetchone()
+
+        if tab == "overview" and g.ws_admin_division == "cars" and request.args.get("section", "") in ("", "dealerships"):
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            from wesell_admin_dashboard import load_dealership_overview
+            dealership_overview = load_dealership_overview(
+                conn, datetime.now(ZoneInfo("America/Los_Angeles")).date())
 
         if tab == "customers":
             rows = conn.execute("""
@@ -740,7 +748,7 @@ def dashboard():
         return f"{sign}${dollars:,}.{remainder:02d}"
 
     return render_template_string(ADMIN_DASHBOARD,
-        billing=billing, billing_money=billing_money,
+        billing=billing, billing_money=billing_money, dealership_overview=dealership_overview,
         dealer_pending=dealer_pending, dealer_query=dealer_query, dealer_history_id=dealer_history_id, dealer_history=dealer_history, dealer_legal_records=dealer_legal_records,
         customer_query=customer_query, customer_status=customer_status, history_id=history_id,
         customer_history=customer_history, customer_rules=('Fraud or impersonation', 'Harassment or threats', 'Spam or misuse', 'Other policy violation'), tab=tab, stats=stats,
@@ -909,9 +917,14 @@ ADMIN_DASHBOARD = """
 {% if tab == 'payments' %}<a class="btn secondary" href="{{ url_for('owner_portal.reports', key='payments') }}">Payment history report</a>{% endif %}
 </div>
 {% endif %}
-{% if tab=='overview' %}<h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else ("Travelers overview" if travel_admin else "Dealership overview") }}</h1>{% if not workspace %}<p>Monitor your marketplace using current database records.</p>{% endif %}{% if not travel_admin and (not workspace or workspace == "dealerships") %}<section aria-labelledby="{{ "ws-workspace-title" if workspace else "overview-dealerships" }}" style="margin-top:22px">{% if not workspace %}<h2 id="overview-dealerships" style="margin:0 0 12px">Dealerships</h2>{% endif %}<div class="cards">{% for key,label,target in [('dealers', 'Dealerships', 'dealers'), ('pending_dealers', 'Pending dealership approvals', 'dealers'), ('sales', 'Sales vehicles', 'sales'), ('leads', 'Total inquiries', 'leads'), ('appointments', 'Confirmed appointments', 'leads')] %}<a class="metric" href="{{ url_for('owner_portal.dashboard', tab=target, status='pending') if key=='pending_dealers' else url_for('owner_portal.dashboard', tab=target) }}"><span>{{ label }}</span><b>{{ stats[key] }}</b><small>{{ 'Review applications' if key=='pending_dealers' else 'View records' }}</small></a>{% endfor %}</div></section>{% endif %}
+{% if tab=='overview' %}
+{% if not travel_admin and (not workspace or workspace == "dealerships") %}
+{% include "wesell/_cars_admin_overview.html" %}
+{% else %}
+<h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else "Travelers overview" }}</h1>{% if not workspace %}<p>Monitor your marketplace using current database records.</p>{% endif %}
+{% endif %}
 {% if travel_admin and (not workspace or workspace == "rentals") %}<section aria-labelledby="{{ "ws-workspace-title" if workspace else "overview-rentals" }}" style="margin-top:22px">{% if not workspace %}<h2 id="overview-rentals" style="margin:0 0 12px">Rental Companies</h2>{% endif %}<div class="cards">{% for key,label,target in [('rentals', 'Rental companies', 'rentals'), ('pending', 'Pending rental approvals', 'rentals'), ('fleet', 'Rental vehicles', 'fleet')] %}<a class="metric" href="{{ url_for('owner_portal.dashboard',tab=target) }}"><span>{{ label }}</span><b>{{ stats[key] }}</b><small>View records</small></a>{% endfor %}</div></section>{% endif %}
-{% if not travel_admin and (not workspace or workspace == "customers") %}<section aria-labelledby="{{ "ws-workspace-title" if workspace else "overview-customers" }}" style="margin-top:22px">{% if not workspace %}<h2 id="overview-customers" style="margin:0 0 12px">Customers</h2>{% endif %}<div class="cards">{% for key,label,target in [('customers', 'Registered buyers', 'customers')] %}<a class="metric" href="{{ url_for('owner_portal.dashboard',tab=target) }}"><span>{{ label }}</span><b>{{ stats[key] }}</b><small>View records</small></a>{% endfor %}</div></section>{% endif %}
+{% if not travel_admin and workspace == "customers" %}<section aria-labelledby="{{ "ws-workspace-title" if workspace else "overview-customers" }}" style="margin-top:22px">{% if not workspace %}<h2 id="overview-customers" style="margin:0 0 12px">Customers</h2>{% endif %}<div class="cards">{% for key,label,target in [('customers', 'Registered buyers', 'customers')] %}<a class="metric" href="{{ url_for('owner_portal.dashboard',tab=target) }}"><span>{{ label }}</span><b>{{ stats[key] }}</b><small>View records</small></a>{% endfor %}</div></section>{% endif %}
 {% elif tab=='payments' %}
 <style>
 .pay-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pay-head p{margin:6px 0}.pay-tag{background:#e9eef5;color:#40566e;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}.pay-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.pay-card{background:white;border:1px solid #e0e7ef;border-radius:12px;padding:22px;border-top:4px solid #244360}.pay-card.received{border-top-color:#187744}.pay-card.balance{border-top-color:#e7aa00}.pay-card span{color:#64748b;font-weight:bold;font-size:13px}.pay-card b{display:block;font-size:30px;margin:12px 0 4px;overflow-wrap:anywhere}.pay-card.received b{color:#187744}.pay-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end}.pay-field{display:flex;flex-direction:column;gap:8px;min-width:0}.pay-field label{font-size:13px;font-weight:bold}.pay-field input,.pay-field select{width:100%;min-width:0;height:44px;border:1px solid #cbd6e4;border-radius:8px;padding:10px 12px;background:white;color:#102945;font:inherit}.pay-field input:focus,.pay-field select:focus{outline:2px solid #244360;outline-offset:2px}.pay-form button{height:44px;width:100%;font-size:14px}.pay-note{background:#f2f5fa;border-radius:8px;padding:12px 15px;margin:18px 0 0;font-size:13px}.pay-table th{background:#f2f5fa}.pay-table td:not(:first-child),.pay-table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.pay-table td:last-child{font-weight:bold}.pay-panel h2{margin:0 0 6px;font-size:19px}.pay-panel>p{margin:0 0 20px}@media(max-width:1050px){.pay-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.pay-form,.pay-cards{grid-template-columns:1fr}}
