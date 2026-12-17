@@ -6,6 +6,8 @@
 .ws-pricing-admin .pricing-panel{padding:20px;border:1px solid #d6e0e8;border-radius:14px;margin:16px 0;background:white}
 .ws-pricing-admin .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .ws-pricing-admin .pricing-grid label{display:block;font-weight:650;font-size:14px}
+.ws-pricing-admin .ws-optional{font-weight:500;color:#506174;font-size:12px;margin-left:4px}
+.ws-pricing-admin .ws-legacy-fee-note{padding:10px 12px;border:1px solid #e3c28c;border-radius:8px;background:#fff8e8;color:#66430e}
 .ws-pricing-admin input:not([type=checkbox]),.ws-pricing-admin select{display:block;width:100%;min-height:44px;margin-top:5px;box-sizing:border-box}
 .ws-pricing-admin table{width:100%;border-collapse:collapse;min-width:1060px}
 .ws-pricing-admin th,.ws-pricing-admin td{padding:9px;text-align:left;border-bottom:1px solid #dce4eb}
@@ -41,11 +43,18 @@
       </label>
       <p><label><input type="checkbox" name="bpa" value="1" {% if auto_policy and auto_policy.bpa %}checked{% endif %}> Eligible DMV private-industry-partner agreement</label></p>
       <div class="pricing-grid">
-        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} value="{{ '%.2f'|format(auto_policy[field]/100) if auto_policy else '' }}" placeholder="0.00"></label>{% endfor %}
-        <label>Description of other required charges<input maxlength="120" name="other_label" value="{{ auto_policy.other_label if auto_policy else '' }}" placeholder="Only if applicable"></label>
+        {% for field, name in fee_fields if field in ('doc_cents', 'smog_cents', 'filing_cents') %}
+        <label>{{ name }} ($){% if field == 'smog_cents' %} <small class="ws-optional">Optional</small>{% endif %}<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} value="{{ '%.2f'|format(auto_policy[field]/100) if auto_policy else '' }}" placeholder="0.00"></label>
+        {% endfor %}
+        <input type="hidden" name="certificate_cents" value="0">
+        <input type="hidden" name="other_cents" value="0">
+        <input type="hidden" name="other_label" value="">
       </div>
       <p class="ws-fee-note"><strong>Electronic filing:</strong> For eligible 2026 transactions, up to $37 combined ($30 service fee plus the actual $7 DMV transaction fee). Enter only your actual permitted charge. Do not charge this fee if you use a registration service or cannot complete electronic filing. Do not count the DMV transaction fee twice.</p>
-      <p><strong>Smog:</strong> Set an amount only if it is charged on eligible used gasoline/hybrid vehicles. Known exempt vehicles get no smog charge. Ambiguous or missing vehicle data is flagged instead of guessing. Use the individual controls below for exceptions, including vehicles where smog was not charged or different fees apply.</p>
+      {% if auto_policy and (auto_policy.certificate_cents or auto_policy.other_cents) %}
+      <p class="ws-legacy-fee-note">Previously saved additional automatic charges remain in current pricing. Saving an enabled schedule with this form removes those charges. Save only if those charges are no longer payable by customers.</p>
+      {% endif %}
+      <p><strong>Smog:</strong> Leave blank or enter 0 when not charged. Set an amount only if it is charged on eligible used gasoline/hybrid vehicles. Known exempt vehicles get no smog charge. Ambiguous or missing vehicle data is flagged instead of guessing. Use the individual controls below for exceptions, including vehicles where smog was not charged or different fees apply.</p>
       <button type="submit" name="action" value="auto_policy" class="pricing-save">Save automatic pricing</button>
     </section>
   </form>
@@ -58,7 +67,7 @@
         <label style="font-weight:700"><input type="checkbox" id="ws-select-all-fees" disabled> <span id="ws-select-all-label">Select all</span></label>
         <span id="ws-selected-fee-count" role="status">0 selected</span>
       </div>
-      <p class="ws-fee-note">Smog fee includes any applicable certificate charge. A dash means the fee is unknown or pricing is off. Where the feed already includes fees, amounts are shown for reference, not added again.</p>
+      <p class="ws-fee-note">Smog fee includes any previously confirmed certificate charge still in effect. A dash means the fee is unknown or pricing is off. Where the feed already includes fees, amounts are shown for reference, not added again.</p>
       {% set other = namespace(show=false) %}
       {% for car in vehicles %}
         {% if (quotes[car.id].fee_cents.other_cents or 0) > 0 %}{% set other.show=true %}{% endif %}
@@ -86,7 +95,7 @@
     </section>
     <section class="pricing-panel">
       <h2>Optional individual fee override</h2>
-      <p>California dealers only. Enter 0 for fees that are not charged. Do not add a smog fee to an exempt vehicle, and enter only eligible actual filing costs.</p>
+      <p>California dealers only. Leave smog blank or enter 0 when not charged. Enter 0 for other displayed fees that are not charged. Do not add a smog fee to an exempt vehicle, and enter only eligible actual filing costs. Confirming replaces selected vehicles' existing fee overrides; do not confirm if additional mandatory charges still apply.</p>
       <label>How is the feed price reported?
         <select name="mode" required>
           <option value="">Choose one</option>
@@ -96,8 +105,12 @@
       </label>
       <p><label><input type="checkbox" name="bpa" value="1"> Dealership has an eligible DMV private-industry-partner agreement (up to $85 document fee).</label></p>
       <div class="pricing-grid">
-        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} placeholder="0.00" required></label>{% endfor %}
-        <label>Description of other required charges<input maxlength="120" name="other_label" placeholder="Only if applicable"></label>
+        {% for field, name in fee_fields if field in ('doc_cents', 'smog_cents', 'filing_cents') %}
+        <label>{{ name }} ($){% if field == 'smog_cents' %} <small class="ws-optional">Optional</small>{% endif %}<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} placeholder="0.00"{% if field != 'smog_cents' %} required{% endif %}></label>
+        {% endfor %}
+        <input type="hidden" name="certificate_cents" value="0">
+        <input type="hidden" name="other_cents" value="0">
+        <input type="hidden" name="other_label" value="">
       </div>
       <p><label><input type="checkbox" name="confirmed" value="1" required> I confirm these are all mandatory dealer charges actually payable by any customer for every selected vehicle, that the feed-price treatment is correct, and that fees are eligible under California law. I will review changes before advertising a revised price.</label></p>
       <p class="ws-fee-note"><strong>Electronic filing:</strong> Up to $37 combined for eligible 2026 transactions, only to the extent actually charged. Do not charge it if you use a registration service or cannot complete electronic filing.</p>

@@ -49,6 +49,32 @@ class PricingTests(unittest.TestCase):
         _, _, fees, _ = validate(self.settings(smog_cents="0",certificate_cents="0"))
         self.assertEqual(fees["smog_cents"] + fees["certificate_cents"],0)
 
+    def test_optional_smog_and_simplified_fee_schedule(self):
+        for blank in ("", None):
+            form = self.settings(smog_cents=blank, certificate_cents="0",
+                                 filing_cents="37", other_cents="0", other_label="")
+            if blank is None:
+                del form["smog_cents"]
+            _, _, fees, label = validate(form)
+            self.assertEqual(fees["smog_cents"], 0)
+            self.assertEqual(fees["certificate_cents"], 0)
+            self.assertEqual(fees["other_cents"], 0)
+            self.assertEqual(sum(fees.values()), 12200)
+            self.assertEqual(label, "")
+        _, _, fees, _ = validate(self.settings(smog_cents="25"))
+        self.assertEqual(fees["smog_cents"], 2500)
+        for value in ("-1", "50.01", "NaN"):
+            with self.assertRaises(ValueError):
+                validate(self.settings(smog_cents=value))
+
+    def test_legacy_charges_remain_in_existing_quotes(self):
+        row = self.auto_row()
+        policy = self.auto_policy(other_cents=1000, other_label="Previously confirmed charge")
+        result = effective_quote(row, policy=policy)
+        self.assertEqual(result["fee_cents"]["certificate_cents"], 825)
+        self.assertEqual(result["fee_cents"]["other_cents"], 1000)
+        self.assertEqual(result["total_cents"], row["price"] * 100 + 15325)
+
     def test_bulk_write_and_stale_selection(self):
         class Conn:
             def __init__(self):

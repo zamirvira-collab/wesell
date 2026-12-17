@@ -129,7 +129,12 @@ def validate(form):
         raise ValueError("Confirm the fee amounts and source price treatment before publishing.")
     bpa = form.get("bpa") == "1"
     limits = (8500 if bpa else 7000, 5000, 825, FILING_MAX_CENTS, 10000000)
-    fees = {key: parse_cents(form.get(key), limit, label) for (key, label), limit in zip(FEE_FIELDS, limits)}
+    fees = {}
+    for (key, label), limit in zip(FEE_FIELDS, limits):
+        value = form.get(key)
+        if key == "smog_cents" and value in (None, ""):
+            value = "0"
+        fees[key] = parse_cents(value, limit, label)
     if fees["filing_cents"] and not bpa:
         raise ValueError("Electronic filing requires an eligible DMV BPA agreement.")
     if fees["certificate_cents"] not in (0, 825):
