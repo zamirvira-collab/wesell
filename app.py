@@ -4191,6 +4191,13 @@ p{color:var(--muted)}h1+p,.section-title p{margin-top:5px}
 .panel{padding:20px;margin-top:18px}.section-title{margin-bottom:14px}
 .action{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0}
 .detail-link{font-weight:700}.muted{color:var(--muted)}
+.filters a.ws-public-inventory-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-inline-start:auto;min-height:44px;padding:10px 18px;border:1px solid #145579;border-radius:9px;background:linear-gradient(135deg,#185f8a,#123d62);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 3px 8px rgba(16,41,66,.13);transition:background .18s ease,box-shadow .18s ease}
+.filters a.ws-public-inventory-button:hover{background:#123d62;color:#fff;box-shadow:0 4px 10px rgba(16,41,66,.2)}
+.filters a.ws-public-inventory-button:focus-visible{outline:3px solid #e3aa16;outline-offset:3px}
+.filters a.ws-public-inventory-button span{font-size:19px;line-height:1;font-weight:600}
+@media(max-width:520px){.filters a.ws-public-inventory-button{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.filters a.ws-public-inventory-button{transition:none}}
+
 .notice{margin:0 0 15px;border:1px solid #dfc477;background:#fff4d4;border-radius:8px;padding:10px 13px}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:13px;font-weight:700}td>a{font-weight:700}tbody tr:last-child td{border-bottom:0}
@@ -4337,7 +4344,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <select name="status" id="inventory-status">{% for key, label in [('', 'All listings'), ('active','Active'), ('inactive','Inactive'), ('missing','Missing description')] %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             <button>Search</button>
             {% if selected or search %}<a href="{{ url_for('dealer_dashboard', view='inventory') }}">Clear</a>{% endif %}
-            {% if dealer.approved %}<a class="detail-link" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}">View public inventory</a>{% endif %}
+            {% if dealer.approved %}<a class="button ws-public-inventory-button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}">View Public Inventory <span aria-hidden="true">→</span></a>{% endif %}
           </form>
           <div class="panel">
           {% if rows %}
