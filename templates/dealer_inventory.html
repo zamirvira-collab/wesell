@@ -967,7 +967,7 @@
 
                     <article class="vehicle-card">
 
-                        <a class="vehicle-image" style="display:block" href="{{ url_for('vehicle', vid=v.id) }}" aria-label="View {{ v.year }} {{ v.make }} {{ v.model }}">
+                        <a class="vehicle-image" style="display:block" href="{{ url_for('vehicle', vid=v.id) }}" target="_blank" rel="noopener" aria-label="View {{ v.year }} {{ v.make }} {{ v.model }}">
 
                             {% if v.image_url %}
 

@@ -34,7 +34,7 @@
     <div class="wm-grid">
       {% for car in vehicles %}
       <article class="wm-listing">
-        <a href="{{ url_for('vehicle', vid=car.id) }}">
+        <a href="{{ url_for('vehicle', vid=car.id) }}" target="_blank" rel="noopener">
           {% if car.image_url %}<img src="{{ car.image_url }}" alt="" loading="lazy" width="480" height="300">
           {% else %}<div class="wm-no-photo">Photo unavailable</div>{% endif %}
           <div class="wm-listing-info"><h3>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h3>

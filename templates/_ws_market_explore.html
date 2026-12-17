@@ -2,7 +2,7 @@
   <h2 id="wm-explore-title">Explore WE-SELL</h2>
   <div class="wm-explore-editorial">
     <article class="wm-explore-card wm-featured">
-      {% if featured_car %}<a class="wm-featured-media" style="display:block;text-decoration:none" href="{{ url_for('vehicle', vid=featured_car.id) }}" aria-label="View {{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}">{% else %}<div class="wm-featured-media">{% endif %}
+      {% if featured_car %}<a class="wm-featured-media" style="display:block;text-decoration:none" href="{{ url_for('vehicle', vid=featured_car.id) }}" target="_blank" rel="noopener" aria-label="View {{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}">{% else %}<div class="wm-featured-media">{% endif %}
         {% if featured_car and featured_car.image_url %}
           <img src="{{ featured_car.image_url }}" alt="{{ featured_car.year }} {{ featured_car.make }} {{ featured_car.model }}" width="720" height="392" loading="lazy">
         {% elif featured_car %}

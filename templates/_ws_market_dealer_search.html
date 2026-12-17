@@ -197,6 +197,8 @@
             cars.forEach(car => {
                 const card = element("a","ws-inventory-card");
                 card.href = car.url;
+                card.target = "_blank";
+                card.rel = "noopener";
 
                 if (car.image_url) {
                     const image = element("img");

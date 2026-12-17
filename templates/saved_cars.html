@@ -179,6 +179,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 img.alt = car.title || 'Vehicle';
                 const photoLink = document.createElement('a');
                 photoLink.href = '/vehicle/' + encodeURIComponent(car.id);
+                photoLink.target = "_blank";
+                photoLink.rel = "noopener";
                 photoLink.setAttribute('aria-label', 'View ' + (car.title || 'vehicle'));
                 photoLink.appendChild(img);
                 card.appendChild(photoLink);

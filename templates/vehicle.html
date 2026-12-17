@@ -335,7 +335,7 @@ Request an Appointment →
 <button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{ url_for('customer_register', inquiry_vehicle=v.id) }}" data-ws-inquiry-open>Check Availability →</a><p class="muted tiny">Already have an account? <a href="{{ url_for('customer_login', inquiry_vehicle=v.id) }}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div>
 {% if listing_details and listing_details.related %}<aside class="ws-vd ws-ad-rail" aria-label="Vehicle advertisements">{% if listing_details.related %}
 <section class="panel"><h2>Vehicle Advertisements</h2><p class="muted tiny">Explore more available cars</p>
-<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" data-related-price="{{ car.price }}">
+<div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" target="_blank" rel="noopener" data-related-price="{{ car.price }}">
 {% if car.image_url %}<img src="{{ car.image_url }}" alt="{{ car.make }} {{ car.model }}" loading="lazy" referrerpolicy="no-referrer">{% endif %}
 <strong>{{ car.year }} {{ car.make }} {{ car.model }}</strong><span>{{ car.trim }}</span><span>${{ '{:,}'.format(car.price) }}</span><span>{{ '{:,}'.format(car.mileage) }} mi</span><span class="ws-related-estimate"></span><span>{{ car.dealer_name }}</span></a>{% endfor %}</div>
 <p class="muted tiny">Payment estimates use the same illustrative inputs as above.</p>
@@ -346,7 +346,7 @@ Request an Appointment →
     <div class="ws-dealer-cars-grid">
     {% for car in listing_details.dealer_related %}
         <a class="ws-dealer-car"
-           href="{{ url_for('vehicle',vid=car.id) }}"
+           href="{{ url_for('vehicle',vid=car.id) }}" target="_blank" rel="noopener"
            data-related-price="{{ car.price }}">
             <img src="{{ car.image_url }}"
                  alt="{{ car.make }} {{ car.model }}"

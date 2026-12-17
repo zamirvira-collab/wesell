@@ -1981,7 +1981,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       <div class="ws-car-image-wrap">
 
-        <a href="{{ url_for('vehicle',vid=v.id) }}">
+        <a href="{{ url_for('vehicle',vid=v.id) }}" target="_blank" rel="noopener">
           <div class="carimage"
                {% if v.image_url %}
                style="background-image:url('{{ v.image_url }}')"

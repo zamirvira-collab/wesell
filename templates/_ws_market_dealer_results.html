@@ -53,7 +53,7 @@
       <div class="wm-grid wm-shop-cards">
         {% for car in vehicles %}
           <article class="wm-listing">
-            <a class="wm-shop-photo" href="{{ url_for('vehicle', vid=car.id) }}" aria-label="View {{ car.year }} {{ car.make }} {{ car.model }}">
+            <a class="wm-shop-photo" href="{{ url_for('vehicle', vid=car.id) }}" target="_blank" rel="noopener" aria-label="View {{ car.year }} {{ car.make }} {{ car.model }}">
               {% if car.image_url %}<img src="{{ car.image_url }}" alt="" loading="lazy" width="480" height="300">
               {% else %}<div class="wm-no-photo">Photo unavailable</div>{% endif %}
             </a>
