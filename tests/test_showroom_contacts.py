@@ -124,19 +124,40 @@ class ShowroomContactTests(unittest.TestCase):
     def test_public_hero_render(self):
         with self.app.test_request_context("/dealers/42/inventory"):
             for has_logo in (True, False):
-                showroom = dict(SHOWROOM, has_logo=has_logo)
+                showroom = dict(SHOWROOM, has_logo=has_logo, hours="Mon–Fri: 9 AM–6 PM", description="Locally owned.")
                 html = render_template("dealer_inventory.html", dealer=DEALER, showroom=showroom,
                                        showroom_contacts=public_showroom_contacts(DEALER, showroom),
                                        makes=[], vehicles=[], total=0, me=None,
-                                       min_price=None, max_price=None, max_mileage=None)
-                hero = html.split('<section class="showroom-hero">', 1)[1].split("<!-- INVENTORY CONTENT -->", 1)[0]
-                self.assertIn("mailto:sales@example.com", hero)
-                self.assertIn("mailto:service@example.com", hero)
-                self.assertIn('href="tel:6195550100"', hero)
-                self.assertIn('href="https://example.com"', hero)
-                self.assertEqual(hero.count("Visit dealership website"), 1)
+                                       min_price=None, max_price=None, max_mileage=None,
+                                       wesell_dealership_rating_summary=lambda _: {"total":0})
+                hero = html.split('<section class="showroom-hero">', 1)[1].split("</section>", 1)[0]
+                details = html.split('<section class="showroom-details"', 1)[1].split("<!-- INVENTORY CONTENT -->", 1)[0]
+                self.assertIn("mailto:sales@example.com", details)
+                self.assertIn("mailto:service@example.com", details)
+                self.assertIn('href="tel:6195550100"', details)
+                self.assertIn('href="https://example.com"', details)
+                self.assertEqual(details.count("Visit dealership website"), 1)
+                self.assertIn("Business hours", details)
+                self.assertIn("Mon–Fri: 9 AM–6 PM", details)
+                self.assertIn("Locally owned.", details)
+                self.assertNotIn("mailto:", hero)
+                self.assertNotIn("contact@example.com", html)
                 self.assertNotIn("private@example.com", html)
+                self.assertNotIn("No verified purchase reviews yet", html)
                 self.assertEqual('alt="Example Motors logo"' in hero, has_logo)
+
+    def test_empty_public_details_hidden_and_real_reviews_preserved(self):
+        with self.app.test_request_context("/dealers/42/inventory"):
+            dealer = dict(DEALER, sales_email="", sales_phone="", service_email="", service_phone="")
+            html = render_template("dealer_inventory.html", dealer=dealer, showroom={},
+                                   showroom_contacts=public_showroom_contacts(dealer, {}),
+                                   makes=[], vehicles=[], total=0, me=None,
+                                   min_price=None, max_price=None, max_mileage=None,
+                                   wesell_dealership_rating_summary=lambda _: {"total":2,"average":4.5})
+            self.assertNotIn('<section class="showroom-details"', html)
+            self.assertNotIn("contact@example.com", html)
+            self.assertIn("4.5 out of 5", html)
+            self.assertIn("verified purchase reviews", html)
 
     def test_profile_persists_department_emails_and_preserves_older_clients(self):
         for mode in ("new", "older", "invalid"):
