@@ -60,7 +60,7 @@
 
 .dealers-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 24px;
 }
 
@@ -99,6 +99,21 @@
     font-weight: 900;
     flex-shrink: 0;
 }
+
+.dealer-avatar img {width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit;padding:5px}
+.dealer-card-top > div:last-child {min-width:0;overflow-wrap:anywhere}
+.dealer-search-form {max-width:1000px;margin:26px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,135px) auto;gap:12px;align-items:end;text-align:left;background:white;color:#10233e;padding:18px;border-radius:16px}
+.dealer-search-form label {margin:0 0 6px;font-size:13px}
+.dealer-search-form input,.dealer-search-form select {min-height:46px;font-size:16px;margin:0}
+.dealer-search-form button {min-height:46px;background:#ffc400;color:#071d38;border:0;font-weight:800;padding:10px 22px;border-radius:9px}
+.dealer-search-actions {max-width:1000px;margin:14px auto 0;display:flex;gap:15px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dealer-search-actions button,.dealer-search-actions a {color:white;border:1px solid #a9c1d5;padding:10px 15px;border-radius:9px;background:transparent;font-weight:700}
+.dealer-search-actions button:disabled {opacity:.7}
+.dealer-search-status {color:#c9d8e8;margin:8px auto 0;font-size:14px;max-width:1000px}
+.dealers-notice {padding:12px 16px;border:1px solid #d7e0e9;border-radius:9px;background:white;margin-bottom:18px;color:#304b62}
+.dealers-empty {grid-column:1/-1}
+@media(max-width:720px) {.dealer-search-form {grid-template-columns:1fr 1fr}.dealer-search-form button {width:100%}}
+@media(max-width:460px) {.dealer-search-form {grid-template-columns:1fr}.dealers-hero {padding-left:16px;padding-right:16px}}
 
 .dealer-card-top h3 {
     color: white;
@@ -177,17 +192,37 @@
             vehicles, and let WE-SELL help coordinate
             your next appointment.
         </p>
+        <form class="dealer-search-form" method="get" action="{{ url_for('dealer_directory') }}" role="search" aria-label="Find dealerships">
+            <div><label for="dealer-name">Dealership name</label><input id="dealer-name" name="q" type="search" maxlength="100" placeholder="Any dealership" value="{{ q }}"></div>
+            <div><label for="dealer-location">City or ZIP code</label><input id="dealer-location" name="location" maxlength="100" placeholder="e.g. San Diego or 92104" value="{{ location }}"></div>
+            <div><label for="dealer-radius">Distance</label><select id="dealer-radius" name="radius">{% for option in radii %}<option value="{{ option }}"{% if option == radius %} selected{% endif %}>{{ option }} miles</option>{% endfor %}</select></div>
+            <button type="submit">Search</button>
+        </form>
+        <div class="dealer-search-actions">
+            <form method="post" action="{{ url_for('dealer_directory') }}" id="dealer-nearby-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="q">
+                <input type="hidden" name="radius">
+                <input type="hidden" name="latitude">
+                <input type="hidden" name="longitude">
+                <button type="button" id="dealer-use-location" hidden>Use my location</button>
+            </form>
+            {% if filtered %}<a href="{{ url_for('dealer_directory') }}">Clear search · All dealerships</a>{% endif %}
+        </div>
+        <p class="dealer-search-status" id="dealer-search-status" role="status" aria-live="polite">Enter a city to browse locally or a ZIP code to search within your selected distance.</p>
     </section>
 
     <main class="dealers-container">
 
         <div class="dealers-heading">
-            <h2>Dealership Directory</h2>
+            <h2>{% if nearby %}Dealerships near {{ 'you' if device_location else location }}{% elif location %}Dealerships in {{ location }}{% else %}Dealership Directory{% endif %}</h2>
             <span class="dealers-count">
                 {{ dealers|length }} Dealerships
             </span>
         </div>
 
+        {% if search_error %}<div class="dealers-notice" role="alert">{{ search_error }}</div>{% endif %}
+        {% if nearby %}<div class="dealers-notice">Within {{ radius }} miles, nearest first. Distances are estimated using dealership ZIP codes.{% if missing_location %} Some dealerships have no locatable ZIP code; use city search to find them.{% endif %}</div>{% endif %}
         <div class="dealers-grid">
 
             {% for dealer in dealers %}
@@ -197,7 +232,11 @@
                 <div class="dealer-card-top">
 
                     <div class="dealer-avatar">
-                        {{ dealer.name[0]|upper }}
+                        {% if dealer.has_logo %}
+                            <img src="{{ url_for('wesell_showroom_logo', dealer_id=dealer.id) }}" alt="{{ dealer.name }} logo" width="64" height="64" loading="lazy">
+                        {% else %}
+                            {{ dealer.name[0]|upper }}
+                        {% endif %}
                     </div>
 
                     <div>
@@ -208,6 +247,7 @@
                             {% if dealer.zip_code %}
                                 {{ dealer.zip_code }}
                             {% endif %}
+                            {% if dealer.distance_miles is defined %}<span> · {{ dealer.distance_miles }} mi away</span>{% endif %}
                         </div>
                     </div>
 
@@ -251,8 +291,14 @@
             {% else %}
 
             <div class="dealers-empty">
-                <h3>No dealerships available yet</h3>
-                <p>Check back soon for new dealership listings.</p>
+                {% if filtered %}
+                    <h3>No matching dealerships</h3>
+                    <p>Try a different name or city{% if nearby %}, or increase the distance{% endif %}.</p>
+                    <a class="dealer-view" href="{{ url_for('dealer_directory') }}">Browse all dealerships</a>
+                {% else %}
+                    <h3>No dealerships available yet</h3>
+                    <p>Check back soon for new dealership listings.</p>
+                {% endif %}
             </div>
 
             {% endfor %}
@@ -263,4 +309,27 @@
 
 </div>
 
+<script>
+(() => {
+    const button = document.getElementById("dealer-use-location");
+    const form = document.getElementById("dealer-nearby-form");
+    const status = document.getElementById("dealer-search-status");
+    if (!button || !form || !navigator.geolocation) return;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+        button.disabled = true;
+        status.textContent = "Finding nearby dealerships…";
+        navigator.geolocation.getCurrentPosition(position => {
+            form.elements.latitude.value = position.coords.latitude.toFixed(2);
+            form.elements.longitude.value = position.coords.longitude.toFixed(2);
+            form.elements.q.value = document.getElementById("dealer-name").value;
+            form.elements.radius.value = document.getElementById("dealer-radius").value;
+            form.submit();
+        }, () => {
+            button.disabled = false;
+            status.textContent = "Location is unavailable. Please enter your city or ZIP code.";
+        }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+    });
+})();
+</script>
 {% endblock %}

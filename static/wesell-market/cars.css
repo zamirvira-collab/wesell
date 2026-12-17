@@ -74,3 +74,11 @@
 .ws-cars .wm-shop-results-heading h1 {font-size:28px}
 .ws-cars .wm-shop-search .wm-button {padding:10px 5px}
 }
+
+/* Public dealership directory entry point */
+.ws-cars header.nav nav > a.ws-dealer-search-nav {
+  background:#ffc400;color:#10233e!important;padding:10px 14px;border-radius:9px;
+  display:inline-flex;align-items:center;min-height:40px;
+}
+.ws-cars header.nav nav > a.ws-dealer-search-nav:hover,
+.ws-cars header.nav nav > a.ws-dealer-search-nav[aria-current="page"] {background:#ffda62}

@@ -932,6 +932,7 @@ img[data-wesell-header-logo="true"][src] {
 <a href="https://www.gowesell.com/" class="ws-nav-item">WE-SELL Cars ↗</a>
 {% else %}
 <a href="{{ url_for('wesell_market_dealership_results') }}" class="ws-nav-item" data-ws-nearby>Shop cars</a>
+<a href="{{ url_for('dealer_directory') }}" class="ws-nav-item ws-dealer-search-nav"{% if request.endpoint == 'dealer_directory' %} aria-current="page"{% endif %}>Search by Dealership</a>
 <script>
 (() => {
     function initNearbyShopping() {

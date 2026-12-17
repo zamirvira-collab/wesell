@@ -6692,48 +6692,21 @@ def dealers_page():
 
 
 
-@app.get("/dealers/all")
-
+@app.route("/dealers/all", methods=["GET", "POST"])
 def dealer_directory():
+    if is_travelers():
+        abort(404)
+    from wesell_dealer_directory import directory_context
 
-    dealers = db().execute("""
-
-        SELECT
-
-            d.*,
-
-            COUNT(v.id) AS vehicle_count,
-
-            MIN(v.price) AS lowest_price
-
-        FROM dealers d
-
-        LEFT JOIN vehicles v
-
-            ON v.dealer_id=d.id
-
-            AND v.active=1
-
-        WHERE d.approved=1
-
-        GROUP BY d.id
-
-        ORDER BY LOWER(d.name)
-
-    """).fetchall()
-
-
-
-    return render_template(
-
-        "dealer_directory.html",
-
-        dealers=dealers
-
-    )
-
-
-
+    args = request.form if request.method == "POST" else request.args
+    context = directory_context(db(), args, zip_coordinates, distance_miles,
+                                use_location=request.method == "POST")
+    if request.method == "POST":
+        # Device location is submitted only on explicit request, not in the URL.
+        return render_template("dealer_directory.html", **context), 200, {
+            "Cache-Control": "private, no-store"
+        }
+    return render_template("dealer_directory.html", **context)
 
 
 # ==========================================
