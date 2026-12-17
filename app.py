@@ -1130,6 +1130,14 @@ def wesell_popular_searches():
     for trend in trends:
         trend["url"] = url_for("wesell_market_dealership_results",
                                **result_parameters(trend, local_zip, radius))
+    if request.args.get("format") == "cars-app":
+        from flask import jsonify
+        response = jsonify(items=[{
+            "label": trend["label"], "condition": trend["condition"],
+            "hits": trend["hits"], "url": trend["url"],
+        } for trend in trends], message=message, radius=radius)
+        response.headers["Cache-Control"] = "no-store"
+        return response
     response = make_response(render_template(
         "popular_searches.html", categories=CATEGORIES, category=category,
         local_zip=local_zip, radius=radius, trends=trends, message=message,
@@ -1429,6 +1437,17 @@ def home():
             car["id"]: car["public_quote"] for car in context["vehicles"]
         })
         context["vehicle_distances"] = vehicle_distances
+        if request.args.get("format") == "cars-app":
+            from flask import jsonify
+            # Explicit public fields only. Use the identical website filter, sort,
+            # radius, pagination and fee calculation rather than a second price engine.
+            response = jsonify(items=[
+                _ws_cars_app_vehicle(car, car["public_quote"], vehicle_distances.get(car["id"]))
+                for car in context["vehicles"]
+            ], total=context["result_count"], page=context["page"],
+                has_more=context["page"] < context["last_page"])
+            response.headers["Cache-Control"] = "no-store"
+            return response
         response = make_response(render_template(
             "_ws_market_dealer_results.html", **context, makes=makes, q=q,
             selected_make=make, selected_zip=selected_zip,
@@ -1500,6 +1519,40 @@ def sell_car():
 
 
 
+def _ws_cars_app_quote(quote):
+    return {
+        "verified": bool(quote["verified"]),
+        "partial": bool(quote.get("partial")),
+        "base_cents": quote.get("base_cents"),
+        "total_cents": quote.get("total_cents"),
+        "fees": [{"label": name, "cents": cents} for name, cents in quote.get("fees", [])],
+    }
+
+
+def _ws_cars_app_photos(row):
+    photos = row.get("dc_photos") or []
+    if not isinstance(photos, (list, tuple)):
+        photos = []
+    return list(dict.fromkeys(
+        photo for photo in [row.get("image_url"), *photos]
+        if isinstance(photo, str) and photo
+    ))[:80]
+
+
+def _ws_cars_app_vehicle(row, quote, distance=None):
+    return {
+        "id": row["id"], "year": row["year"], "make": row["make"] or "",
+        "model": row["model"] or "", "trim": row.get("trim") or "",
+        "price": int(row.get("price") or 0), "mileage": int(row.get("mileage") or 0),
+        "condition": row["condition"], "image_url": row.get("image_url"),
+        "description": row.get("description") or "", "dealer_name": row.get("dealer_name") or "",
+        "city": row.get("city") or "", "dealer_id": row["dealer_id"],
+        "web_path": url_for("vehicle", vid=row["id"]),
+        "photo_urls": _ws_cars_app_photos(row), "price_quote": _ws_cars_app_quote(quote),
+        "distance_miles": distance,
+    }
+
+
 @app.get("/api/vehicle-pricing")
 def wesell_public_vehicle_pricing():
     from flask import jsonify
@@ -1508,12 +1561,17 @@ def wesell_public_vehicle_pricing():
         return jsonify({})
     ids = list({int(i) for i in raw.split(",") if i and len(i) <= 10 and 0 < int(i) <= 2147483647})[:200]
     rows = db().execute("""
-        SELECT v.id,v.price,v.dealer_id,v.vin FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
+        SELECT v.id,v.price,v.dealer_id,v.vin,v.image_url,to_jsonb(v)->'dc_photos' AS dc_photos FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
         WHERE v.active=1 AND d.approved=1 AND v.id=ANY(?)
     """, (ids,)).fetchall()
     quotes = ws_quotes_for(db(), rows)
-    response = jsonify({str(k): {"price": ws_price_money(v["total_cents"]), "verified": v["verified"]}
-                        for k, v in quotes.items()})
+    public_rows = {row["id"]: dict(row) for row in rows}
+    response = jsonify({str(k): {
+        "price": ws_price_money(v["total_cents"]),
+        "verified": v["verified"],
+        "price_quote": _ws_cars_app_quote(v),
+        "photo_urls": _ws_cars_app_photos(public_rows[k]),
+    } for k, v in quotes.items()})
     response.headers["Cache-Control"] = "no-store"
     return response
 
