@@ -94,6 +94,19 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertNotIn(hidden, html)
             self.assertEqual(html.count('class="dept-card"'), 6)
 
+    def test_directory_summary_uses_actual_database_counts(self):
+        with self.app.test_request_context("/dashboard"):
+            g.ws_admin_division = "cars"
+            html = render_template_string(dashboard_template(), tab="overview", csrf="test",
+                stats={"dealers": 12, "sales": 1234, "leads": 0},
+                dealership_overview={"team": {"current_count": 8}, "finance": {"open_count": 4}})
+            self.assertEqual(html.count('class="dept-summary-item"'), 5)
+            for label, value in (("Dealerships", "12"), ("Vehicles", "1,234"),
+                                 ("Employees", "8"), ("Buyer inquiries", "0"), ("Open invoices", "4")):
+                self.assertIn(f'<strong class="dept-summary-value">{value}</strong><span class="dept-summary-label">{label}</span>', html)
+            self.assertLess(html.index('class="dept-summary"'), html.index('class="dept-grid"'))
+            self.assertEqual(html.count('class="dept-card"'), 6)
+
     def test_department_workspaces_preserve_options_and_mailboxes(self):
         departments = {
             "administration": ("Administration", "admin@gowesell.com", "/employee_management",
@@ -122,6 +135,7 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertIn('class="dept-back" href="/dashboard"', html)
                 self.assertNotIn('id="ws-owner-sidebar"', html)
                 self.assertNotIn('class="dept-card"', html)
+                self.assertNotIn('class="dept-summary"', html)
                 self.assertEqual(html.count('class="dept-action"'), len(links))
                 for link in links:
                     self.assertIn('href="' + link + '"', html)

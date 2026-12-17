@@ -27,6 +27,15 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 .ws-department-home h2{font-size:18px;letter-spacing:-.015em;margin:0}
 .ws-department-home p{margin:8px 0 0;color:var(--dept-muted);line-height:1.55;font-size:14px}
 .dept-heading{margin-bottom:28px}
+.dept-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:1px solid var(--dept-line);border-radius:10px;box-shadow:0 2px 5px #102e4308;margin-bottom:24px;padding:18px 0}
+.dept-summary-item{min-width:0;display:grid;justify-items:start;gap:8px;padding:0 22px}
+.dept-summary-item+.dept-summary-item{border-left:1px solid #e6ecf1}
+.dept-summary-item .dept-icon{width:23px;height:23px;color:#9d793d}
+.dept-summary-item .dept-icon svg{width:21px;height:21px}
+.dept-summary-value{font-size:29px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+.dept-summary-label{font-size:13px;line-height:1.4;color:var(--dept-muted)}
+@media(max-width:850px){.dept-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}.dept-summary-item{padding:15px 18px}.dept-summary-item:nth-child(4){border-left:0}.dept-summary-item:nth-child(n+4){border-top:1px solid #e6ecf1}}
+@media(max-width:540px){.dept-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dept-summary-item{padding:14px 16px}.dept-summary-item:nth-child(3),.dept-summary-item:nth-child(5){border-left:0}.dept-summary-item:nth-child(4){border-left:1px solid #e6ecf1}.dept-summary-item:nth-child(n+3){border-top:1px solid #e6ecf1}.dept-summary-value{font-size:25px}}
 .dept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .dept-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--dept-line);border-radius:10px;background:white;box-shadow:0 2px 5px #102e4308;color:var(--dept-navy);text-decoration:none;transition:border-color .16s,box-shadow .16s}
 .dept-card:hover{border-color:#8aa5b9;box-shadow:0 5px 16px #102e4312}
@@ -79,6 +88,9 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 {% elif kind=='department-support' %}<path d="M3 13V11a9 9 0 0 1 18 0v2M3 12h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2zm-4 7c0 2-2 3-5 3"/>
 {% elif kind=='department-technology' %}<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M6 7h1m-1 10h1m4-10h7m-7 10h7"/>
 {% elif kind=='mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+{% elif kind=='building' %}<path d="M3 21h18M5 21V4h9v17m0-13h5v13M8 8h3m-3 4h3m-3 4h3m5-3h1m-1 3h1"/>
+{% elif kind=='messages' %}<path d="M3 4h13v10H8l-5 4V4zm15 4h3v13l-5-4h-5v-1"/>
+{% elif kind=='invoice' %}<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zm3 5h6m-6 4h6m-6 4h3"/>
 {% elif kind=='people' %}<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m0 3a5 5 0 0 1 4 5v2"/>
 {% elif kind=='car' %}<path d="m3 10 2-5h14l2 5v8h-3v-3H6v3H3zM3 10h18M6 12h2m8 0h2"/>
 {% elif kind=='report' %}<path d="M4 3v18h17M8 17v-5m5 5V8m5 9V5"/>
@@ -99,6 +111,17 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 <section class="ws-department-home" aria-labelledby="ws-workspace-title">
 {% if not selected %}
     <div class="dept-heading"><h1 id="ws-workspace-title">Department Directory</h1><p>Centralized business operations and management.</p></div>
+    <div class="dept-summary" aria-label="Marketplace summary">
+        {% for label, value, symbol in [
+            ('Dealerships', stats.dealers|default(none), 'building'),
+            ('Vehicles', stats.sales|default(none), 'car'),
+            ('Employees', team.current_count|default(none), 'people'),
+            ('Buyer inquiries', stats.leads|default(none), 'messages'),
+            ('Open invoices', finance.open_count|default(none), 'invoice')
+        ] %}
+        <div class="dept-summary-item">{{ icon(symbol) }}<strong class="dept-summary-value">{{ '{:,}'.format(value) if value is not none else '—' }}</strong><span class="dept-summary-label">{{ label }}</span></div>
+        {% endfor %}
+    </div>
     <div class="dept-grid">
     {% for key,title,description in departments %}
         <a class="dept-card" href="{{ url_for('owner_portal.dashboard', tab='overview', section=key) }}">
