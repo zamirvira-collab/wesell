@@ -390,7 +390,7 @@ table{width:100%;border-collapse:collapse;min-width:740px}th,td{padding:10px 8px
 th{background:#eef3f8}small{display:block;color:#4c637a}code{overflow-wrap:anywhere}form{display:flex;gap:6px;flex-wrap:wrap}
 button{background:#153b61;color:white;border:0;border-radius:7px;padding:7px 10px;font:inherit;cursor:pointer}
 button[value="revoke"]{background:#f4e7e7;color:#73242a}.token{border-color:#d5ae47}
-</style></head><body><main>
+</style></head><body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}<main>
 <a href="{{ url_for('owner_portal.dashboard', tab='overview', section=workspace) }}">Back to {{ 'Dealerships' if workspace == 'dealerships' else 'Rental Companies' }}</a><h1>{{ title }}</h1>
 {% macro state(row) %}{{ 'Unapproved' if not row.approved else 'Awaiting first export' if row.has_token and not row.last_success else 'Received inventory' if row.has_token else 'No active token' }}{% endmacro %}
 {% if workspace == 'dealerships' %}

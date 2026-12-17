@@ -326,7 +326,7 @@ form,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0}labe
 select,button{font:inherit;padding:7px 10px;border-radius:7px;border:1px solid #aec0ce}button{background:#193d60;color:white;cursor:pointer}
 details{border:1px solid #dce4ed;background:#fff;border-radius:10px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
 summary{font-weight:720;cursor:pointer}.message{white-space:pre-wrap}.meta{color:#415a73;font-size:14px}
-</style></head><body><main>
+</style></head><body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}<main>
 <a href="{{ url_for('owner_portal.dashboard') }}">Back to Owner Portal</a><h1>Website Messages</h1>
 <form method="get">
 <label>Type<select name="kind"><option value="">All messages</option>

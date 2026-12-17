@@ -296,7 +296,7 @@ label{display:grid;gap:4px;font-size:13px;font-weight:650}input,select{padding:7
 th{background:#193d60;color:white}tr:nth-child(even){background:#f7faff}.meta{color:#4b6176}
 .warning{background:#fff3d6;padding:9px 12px;border-radius:6px;margin:12px 0}
 @media print{.tools,.filters,.back{display:none}body{background:white}main{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}
-</style></head><body><main>
+</style></head><body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}<main>
 {% if report %}
 <a class="back" href="{{ url_for('owner_portal.reports') }}">All reports</a>
 {% if key == 'invoices' %} · <a class="back" href="{{ url_for('owner_portal.wesell_owner_dealer_billing', dealer=report.filters.get('dealer')) }}">Dealership Billing</a>{% endif %}

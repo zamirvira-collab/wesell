@@ -22,7 +22,7 @@ summary{cursor:pointer;margin-top:12px} li{margin:8px 0} li span{white-space:pre
 @media(max-width:720px){.layout{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 <header><strong>WE-SELL</strong>Owner Portal</header>
 <main>
 <a href="{{ url_for('owner_portal.dashboard', tab='overview', section='dealerships') }}">Back to Dealerships</a>

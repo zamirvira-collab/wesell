@@ -189,7 +189,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 
 AUDIT = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealership Policy Acceptance | WE-SELL</title>
-""" + STYLES + """</head><body><main>
+""" + STYLES + """</head><body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}<main>
 <a href="{{ url_for('owner_portal.dashboard', section='dealerships') }}">Back to Dealerships</a>
 <h1>Dealership Policy Acceptance</h1>
 <p class="muted">Current version {{ version }} · {{ 'Acceptance enabled' if active else 'Draft preview' }}</p>

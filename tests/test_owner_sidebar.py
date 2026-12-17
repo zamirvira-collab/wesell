@@ -1,0 +1,89 @@
+"""Navigation regression checks without connecting to the production database."""
+import ast
+import re
+import unittest
+from pathlib import Path
+
+from flask import Flask, g, render_template, render_template_string
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def dashboard_template():
+    tree = ast.parse((ROOT / "we_sell_admin_portal.py").read_text())
+    return next(ast.literal_eval(node.value) for node in tree.body
+                if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                    and target.id == "ADMIN_DASHBOARD" for target in node.targets))
+
+
+class OwnerNavigationTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__, template_folder=str(ROOT / "templates"),
+                         static_folder=str(ROOT / "static"))
+        self.app.secret_key = "local-test-only"
+        endpoints = {
+            "dashboard", "logout", "wesell_dealer_file", "wesell_dealer_documents_index",
+            "wesell_agreements_index", "wesell_agreements_detail", "wesell_agreement_edit",
+            "wesell_owner_dealer_billing", "dealership_inventory_sync", "inventory_sync_status",
+            "dealership_policy_acceptance", "rental_agreements", "rental_agreement_edit",
+            "compliance_documents", "insurance_policy_review", "screen_document",
+            "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
+            "commission_report", "reports", "website_messages",
+        }
+        for endpoint in endpoints:
+            self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
+                                  view_func=lambda: "")
+
+    def test_sidebar_selection(self):
+        routes = {
+            "/dashboard?tab=dealers": "Dealerships",
+            "/dashboard?tab=sales": "Sales inventory",
+            "/dashboard?tab=leads": "Inquiries &amp; appointments",
+            "/wesell_dealer_file": "Dealerships",
+            "/wesell_dealer_documents_index": "Dealerships",
+            "/wesell_agreements_index": "Dealership Agreements",
+            "/wesell_agreements_detail": "Dealership Agreements",
+            "/wesell_agreement_edit": "Dealership Agreements",
+            "/wesell_owner_dealer_billing": "Dealership Billing",
+            "/dealership_inventory_sync": "Dealership Sync",
+            "/dealership_policy_acceptance": "Policy Acceptance",
+            "/rental_agreement_edit": "Rental Agreements",
+            "/vehicle_rental_history": "Rental inventory",
+            "/insurance_policy_review": "Company Verification",
+            "/rental_inventory_sync": "Rental Sync",
+            "/dashboard?tab=customers": "Customers",
+            "/website_messages": "Website Messages",
+        }
+        for route, label in routes.items():
+            with self.subTest(route=route), self.app.test_request_context(route):
+                html = render_template("wesell/_owner_sidebar.html")
+                self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
+                self.assertIn(f'aria-current="page">{label}</a>', html)
+                for top in ("Overview", "Dealerships", "Rental Companies", "Customer Section", "Reports"):
+                    self.assertIn(top, html)
+
+    def test_dashboard_workspace_content(self):
+        for section, title in (("", "Platform overview"), ("dealerships", "Dealerships"),
+                               ("rentals", "Rental Companies"), ("customers", "Customer Section")):
+            with self.subTest(section=section), self.app.test_request_context("/dashboard?tab=overview&section=" + section):
+                html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
+                self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
+                self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
+
+    def test_optional_sidebar_only_on_authenticated_owner_pages(self):
+        template = '{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}'
+        with self.app.test_request_context("/wesell_agreements_index"):
+            self.assertEqual(render_template_string(template), "")
+            g.ws_owner_sidebar = True
+            self.assertIn('id="ws-owner-sidebar"', render_template_string(template))
+
+    def test_all_changed_templates_compile(self):
+        with self.app.app_context():
+            for name in ("dealer_file", "dealer_agreements", "dealer_documents",
+                         "agreement_editor", "agreement_profile", "agreement_email_preview",
+                         "rental_agreements", "_owner_sidebar"):
+                self.app.jinja_env.get_template(f"wesell/{name}.html")
+
+
+if __name__ == "__main__":
+    unittest.main()
