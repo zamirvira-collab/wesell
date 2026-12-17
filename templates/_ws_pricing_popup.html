@@ -2,7 +2,7 @@
   <button type="button" class="ws-fee-link{% if fee_quote.verified %} ws-fee-confirmed{% endif %}" data-ws-open-fees aria-haspopup="dialog">
     {% if fee_quote.verified %}✓ Dealer Fees Included{% else %}Dealer fee details{% endif %} <span aria-hidden="true">ⓘ</span>
   </button>
-  {% if not fee_quote.verified %}<small class="ws-fee-pending">Fees not yet confirmed</small>{% endif %}
+  {% if not fee_quote.verified %}<small class="ws-fee-pending">{{ "Some fees not confirmed" if fee_quote.partial else "Fees not yet confirmed" }}</small>{% endif %}
   <dialog class="ws-price-dialog" aria-label="WE-SELL price breakdown">
     <div class="ws-price-dialog-head">
       <div><small>WE-SELL</small><h2>Vehicle pricing</h2></div>
@@ -18,6 +18,15 @@
       </dl>
       <div class="ws-fee-total"><span>Advertised total</span><strong>{{ ws_money(fee_quote.total_cents) }}</strong></div>
       <p class="ws-fee-info">The dealership confirms that this total includes its required dealer charges. Government-required taxes and registration charges are additional where applicable. Optional products and financing costs are not included.</p>
+    {% elif fee_quote.partial %}
+      {% if fee_quote.base_cents is not none %}
+      <dl class="ws-fee-lines">
+        <div><dt>Price before known dealer charges</dt><dd>{{ ws_money(fee_quote.base_cents) }}</dd></div>
+        {% for name, cents in fee_quote.fees %}<div><dt>{{ name }}</dt><dd>{{ ws_money(cents) }}</dd></div>{% endfor %}
+      </dl>
+      {% endif %}
+      <div class="ws-fee-total"><span>Price with known charges</span><strong>{{ ws_money(fee_quote.total_cents) }}</strong></div>
+      <p class="ws-fee-info">Smog fee applicability is not confirmed for this vehicle. This is not a confirmed complete price; contact the dealership for the full advertised charges.</p>
     {% else %}
       <div class="ws-fee-total"><span>Dealer-supplied price</span><strong>{{ ws_money(fee_quote.total_cents) }}</strong></div>
       <p class="ws-fee-info">WE-SELL has not received confirmation of the mandatory dealer charges for this vehicle. Ask the dealership to confirm the complete purchase price, including applicable fees, before making a decision.</p>

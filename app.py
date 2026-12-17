@@ -3555,12 +3555,20 @@ def _wesell_normalize_logo(upload):
 @app.route("/dealer/pricing", methods=["GET", "POST"])
 @login_required("dealer")
 def wesell_dealer_pricing():
-    from wesell_transparent_pricing import FEE_FIELDS, save_pricing
+    from wesell_transparent_pricing import FEE_FIELDS, save_pricing, save_auto_policy, set_exclusions
     dealer = _wesell_owner_dealership()
     conn = db()
     if request.method == "POST":
         try:
-            save_pricing(conn, dealer["id"], g.user["id"], request.form.getlist("vehicle_id"), request.form)
+            action = request.form.get("action")
+            if action == "auto_policy":
+                save_auto_policy(conn, dealer["id"], g.user["id"], request.form)
+            elif action and action.split(":", 1)[0] in {"exclude_auto", "restore_auto"}:
+                operation, _, individual = action.partition(":")
+                selected = [individual] if individual else request.form.getlist("vehicle_id")
+                set_exclusions(conn, dealer["id"], g.user["id"], selected, operation == "exclude_auto")
+            else:
+                save_pricing(conn, dealer["id"], g.user["id"], request.form.getlist("vehicle_id"), request.form)
             conn.commit()
             flash("Vehicle pricing updated.", "success")
         except ValueError as exc:
@@ -3572,9 +3580,10 @@ def wesell_dealer_pricing():
         FROM vehicles WHERE dealer_id=? AND active=1 ORDER BY id DESC
     """, (dealer["id"],)).fetchall()
     quotes = ws_quotes_for(conn, vehicles)
+    auto_policy = conn.execute("SELECT * FROM wesell_dealer_auto_pricing WHERE dealer_id=?", (dealer["id"],)).fetchone()
     from flask import make_response
     response = make_response(render_template(
-        "dealer_pricing.html", dealer=dealer, vehicles=vehicles, quotes=quotes, fee_fields=FEE_FIELDS,
+        "dealer_pricing.html", dealer=dealer, vehicles=vehicles, quotes=quotes, fee_fields=FEE_FIELDS, auto_policy=auto_policy,
     ))
     response.headers.update({"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
     return response
@@ -7133,28 +7142,6 @@ def dealer_inventory(dealer_id):
 
 
 
-    advertised_cents = """(v.price::bigint * 100 + COALESCE((
-        SELECT doc_cents::bigint + smog_cents + certificate_cents + filing_cents + other_cents
-        FROM wesell_vehicle_pricing p WHERE p.vehicle_id=v.id AND p.dealer_id=v.dealer_id
-        AND p.source_price=v.price AND p.source_vin=COALESCE(v.vin,'')
-        AND p.mode='add'
-    ),0))"""
-    if min_price is not None:
-
-        sql += " AND " + advertised_cents + ">=?"
-
-        params.append(min_price * 100)
-
-
-
-    if max_price is not None:
-
-        sql += " AND " + advertised_cents + "<=?"
-
-        params.append(max_price * 100)
-
-
-
     if max_mileage is not None:
 
         sql += " AND mileage<=?"
@@ -7167,9 +7154,9 @@ def dealer_inventory(dealer_id):
 
         "newest": "created_at DESC, id DESC",
 
-        "price_low": advertised_cents + " ASC, id DESC",
+        "price_low": "id DESC",
 
-        "price_high": advertised_cents + " DESC, id DESC",
+        "price_high": "id DESC",
 
         "mileage_low": "mileage ASC, id DESC",
 
@@ -7200,7 +7187,13 @@ def dealer_inventory(dealer_id):
 
 
 
-    g.setdefault("ws_pricing_cache", {}).update(ws_quotes_for(db(), vehicles))
+    quotes = ws_quotes_for(db(), vehicles)
+    g.setdefault("ws_pricing_cache", {}).update(quotes)
+    vehicles = [v for v in vehicles if
+                (min_price is None or (quotes[v["id"]]["total_cents"] is not None and quotes[v["id"]]["total_cents"] >= min_price * 100))
+                and (max_price is None or (quotes[v["id"]]["total_cents"] is not None and quotes[v["id"]]["total_cents"] <= max_price * 100))]
+    if sort in {"price_low", "price_high"}:
+        vehicles.sort(key=lambda v: quotes[v["id"]]["total_cents"] or 0, reverse=sort == "price_high")
     makes = db().execute("""
 
         SELECT DISTINCT make

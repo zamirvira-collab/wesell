@@ -1,5 +1,5 @@
 import unittest
-from wesell_transparent_pricing import money, quote, validate, save_pricing, quotes_for
+from wesell_transparent_pricing import money, quote, validate, save_pricing, quotes_for, effective_quote, automatic_quote, smog_applicability, save_auto_policy, set_exclusions
 
 
 class PricingTests(unittest.TestCase):
@@ -74,12 +74,81 @@ class PricingTests(unittest.TestCase):
         record = self.record()
         class Conn:
             def execute(self, query, args):
-                assert args == ([20],)
+                self.query = query
                 return self
             def fetchall(self):
-                return [record]
+                return [record] if "FROM wesell_vehicle_pricing" in self.query else []
         rows = [dict(id=20, dealer_id=2, price=9950, vin="VIN")]
         self.assertEqual(quotes_for(Conn(),rows)[20]["total_cents"],1009325)
+
+    def auto_row(self, **overrides):
+        return dict(dict(id=20, dealer_id=2, price=9950, vin="VIN", year=2010,
+                         condition="used", fuel_type="Gasoline"), **overrides)
+
+    def auto_policy(self, **overrides):
+        return dict(self.record(), **dict({"enabled": True}, **overrides))
+
+    def test_auto_on_new_import_and_reprice(self):
+        policy = self.auto_policy()
+        for row in [self.auto_row(), self.auto_row(id=999, vin="NEW", price=8000)]:
+            result = effective_quote(row, policy=policy)
+            self.assertTrue(result["verified"])
+            self.assertEqual(result["total_cents"], row["price"]*100+14325)
+            self.assertEqual(result["pricing_source"], "automatic")
+
+    def test_auto_excluded_and_disabled(self):
+        row = self.auto_row()
+        for result in [effective_quote(row, policy=self.auto_policy(enabled=False)),
+                       effective_quote(row, policy=self.auto_policy(), excluded=True),
+                       effective_quote(row, record=self.record(), policy=self.auto_policy(), excluded=True)]:
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["total_cents"], 995000)
+
+    def test_manual_overrides_and_no_duplicate(self):
+        row = self.auto_row()
+        manual = self.record(doc_cents=0, smog_cents=0, certificate_cents=0)
+        self.assertEqual(effective_quote(row, manual, self.auto_policy())["total_cents"],995000)
+        self.assertEqual(effective_quote(row, policy=self.auto_policy(mode="included"))["total_cents"],995000)
+        self.assertFalse(effective_quote(self.auto_row(price=9000), manual, self.auto_policy())["verified"])
+
+    def test_smog_exemption_uncertainty(self):
+        policy = self.auto_policy()
+        for row in [self.auto_row(fuel_type="Electric"),self.auto_row(year=1975)]:
+            result=automatic_quote(row,policy)
+            self.assertTrue(result["verified"])
+            self.assertEqual(result["total_cents"],1003500)
+        result=automatic_quote(self.auto_row(fuel_type=""),policy)
+        self.assertFalse(result["verified"])
+        self.assertTrue(result["partial"])
+        self.assertEqual(result["total_cents"],1003500)
+        self.assertIsNone(smog_applicability(self.auto_row(fuel_type="Diesel"),2026))
+        self.assertIsNone(smog_applicability(self.auto_row(year=2022),2026))
+        self.assertFalse(smog_applicability(self.auto_row(year=2024),2026))
+
+    def test_policy_settings_validation_and_off(self):
+        class Conn:
+            def __init__(self): self.calls=[]
+            def execute(self, sql, args): self.calls.append((sql,args)); return self
+        conn=Conn()
+        save_auto_policy(conn,2,7,self.settings(enabled="1",confirmed=""))
+        self.assertEqual(conn.calls[0][0].count("?"),len(conn.calls[0][1]))
+        save_auto_policy(conn,2,7,{"enabled":"0"})
+        self.assertIn("enabled=FALSE",conn.calls[-2][0])
+        with self.assertRaises(ValueError):
+            save_auto_policy(conn,2,7,self.settings(enabled="1",doc_cents="86"))
+
+    def test_exclusions_are_dealer_scoped(self):
+        class Conn:
+            def __init__(self, rows): self.rows=rows; self.calls=[]
+            def execute(self,sql,args): self.calls.append((sql,args)); return self
+            def fetchall(self): return self.rows
+        conn=Conn([dict(id=20,vin="VIN")])
+        set_exclusions(conn,2,7,["20:9950"],True)
+        self.assertEqual(conn.calls[1][1],(20,2,"VIN",7))
+        set_exclusions(conn,2,7,["20:9950"],False)
+        self.assertIn("dealer_id=?",conn.calls[-2][0])
+        with self.assertRaises(ValueError): set_exclusions(Conn([]),3,7,["20:9950"],True)
+
 
 
 if __name__ == "__main__":
