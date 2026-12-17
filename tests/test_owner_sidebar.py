@@ -67,7 +67,7 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
 
     def test_dashboard_workspace_content(self):
-        for section, title, division in (("", "WE-SELL Dealerships Admin Portal", "cars"), ("dealerships", "Dealerships", "cars"),
+        for section, title, division in (("", "Department Directory", "cars"), ("dealerships", "Dealerships", "cars"),
                                ("", "Travelers overview", "travelers"), ("rentals", "Rental Companies", "travelers"), ("customers", "Customer Section", "cars")):
             with self.subTest(section=section), self.app.test_request_context("/dashboard?tab=overview&section=" + section):
                 g.ws_admin_division = division
@@ -80,20 +80,62 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.test_request_context("/dashboard"):
             g.ws_admin_division = "cars"
             html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
-            for label in ("admin@gowesell.com", "dealerships@gowesell.com", "finance@gowesell.com",
-                          "Administration", "Sales", "Finance", "Compliance",
-                          "Customer Support", "Technology", "Business performance", "Reports",
-                          "Switch to Travelers Admin", "Search dealerships", "Sign out"):
+            for key, title in (("administration", "Administration"), ("sales", "Sales"),
+                               ("finance", "Finance"), ("compliance", "Compliance"),
+                               ("support", "Customer Support"), ("technology", "Technology")):
+                self.assertIn(title, html)
+                self.assertIn(f'href="/dashboard?tab=overview&amp;section=department-{key}"', html)
+            for label in ("WE-SELL <b>LLC</b>", "Dealerships Admin Portal", "Enter department",
+                          "Dealership partnerships, agreements and sales operations.", "Sign out"):
                 self.assertIn(label, html)
-            for href in ("/employee_management", "/dashboard?tab=dealers",
-                         "/wesell_agreements_index", "/dashboard?tab=sales",
-                         "/dashboard?tab=leads", "/wesell_owner_dealer_billing",
-                         "/wesell_dealer_documents_index", "/dealership_policy_acceptance",
-                         "/dashboard?tab=customers", "/website_messages",
-                         "/dealership_inventory_sync", "/wesell_owner_dealer_account_deletions",
-                         "/dashboard?tab=overview&amp;section=dealerships", "/reports"):
-                self.assertIn('href="' + href, html)
-            self.assertNotIn('id="ws-owner-sidebar"', html)
+            for hidden in ("admin@gowesell.com", "dealerships@gowesell.com", "finance@gowesell.com",
+                           'class="dept-action"', "Employee management", "Search dealerships", "AUTHORIZED ACCESS",
+                           'id="ws-owner-sidebar"'):
+                self.assertNotIn(hidden, html)
+            self.assertEqual(html.count('class="dept-card"'), 6)
+
+    def test_department_workspaces_preserve_options_and_mailboxes(self):
+        departments = {
+            "administration": ("Administration", "admin@gowesell.com", "/employee_management",
+                "/dashboard?tab=dealers", "/dashboard?tab=dealers&amp;status=pending",
+                "/wesell_owner_dealer_account_deletions", "/dashboard?tab=overview&amp;section=dealerships",
+                "/reports", "https://travelers.gowesell.com/we-sell-admin/"),
+            "sales": ("Sales", "dealerships@gowesell.com", "/wesell_agreements_index",
+                "/dashboard?tab=sales", "/dashboard?tab=leads", "/reports?key=sales"),
+            "finance": ("Finance", "finance@gowesell.com", "/wesell_owner_dealer_billing",
+                "/staff_payment_reviews", "/staff_hold_requests", "/reports?key=invoices&amp;status=open",
+                "/reports?key=invoices&amp;status=overdue", "/reports?key=invoices&amp;status=paid"),
+            "compliance": ("Compliance", None, "/dashboard?tab=dealers&amp;status=pending",
+                "/wesell_dealer_documents_index", "/dealership_policy_acceptance"),
+            "support": ("Customer Support", None, "/dashboard?tab=customers", "/website_messages", "/dashboard?tab=leads"),
+            "technology": ("Technology", None, "/dealership_inventory_sync"),
+        }
+        for key, (title, email, *links) in departments.items():
+            with self.subTest(department=key), self.app.test_request_context(
+                "/dashboard?tab=overview&section=department-" + key):
+                g.ws_admin_division = "cars"
+                html = render_template_string(dashboard_template(), tab="overview", csrf="test",
+                    stats={"dealers": 17, "sales": 27, "leads": 31, "customers": 11, "pending_dealers": 2},
+                    dealership_overview={"counts": {"approved": 16}, "signed_agreements": 23,
+                                         "finance": {"open_count": 3, "overdue_count": 1}})
+                self.assertIn(f'id="ws-workspace-title">{title} Department</h1>', html)
+                self.assertIn('class="dept-back" href="/dashboard"', html)
+                self.assertNotIn('id="ws-owner-sidebar"', html)
+                self.assertNotIn('class="dept-card"', html)
+                self.assertEqual(html.count('class="dept-action"'), len(links))
+                for link in links:
+                    self.assertIn('href="' + link + '"', html)
+                for address in ("admin@gowesell.com", "dealerships@gowesell.com", "finance@gowesell.com"):
+                    if email == address:
+                        self.assertIn(address, html)
+                        self.assertIn('href="https://outlook.office.com/mail/"', html)
+                    else:
+                        self.assertNotIn(address, html)
+                if key == "sales":
+                    for value in (16, 23, 27, 31):
+                        self.assertIn(f"<strong>{value}</strong>", html)
+                if key == "administration":
+                    self.assertIn("Search dealerships", html)
 
     def test_populated_cars_overview(self):
         with self.app.test_request_context("/dashboard?tab=overview&section=dealerships"):

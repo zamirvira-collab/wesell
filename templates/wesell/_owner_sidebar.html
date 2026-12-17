@@ -7,7 +7,7 @@
 {% set customer_section = nav_tab == 'customers' or section == 'customers' %}
 {% set agreements_active = ep.startswith('owner_portal.wesell_agreement') %}
 {% set dealership_active = nav_tab == 'dealers' or ep in ('owner_portal.wesell_dealer_file','owner_portal.wesell_dealer_documents_index') %}
-{% if not (not travel_admin and ep == "owner_portal.dashboard" and nav_tab == "overview" and not section) %}
+{% if not (not travel_admin and ep == "owner_portal.dashboard" and nav_tab == "overview" and (not section or section in ('department-administration','department-sales','department-finance','department-compliance','department-support','department-technology'))) %}
 {% macro sublink(label, href, active=false) %}
 <a class="ws-owner-sublink{% if active %} active{% endif %}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endmacro %}

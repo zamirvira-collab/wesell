@@ -12,7 +12,9 @@ TABS = {
     CARS: frozenset(("overview", "dealers", "sales", "leads", "customers", "dealership_billing")),
     TRAVELERS: frozenset(("overview", "rentals", "fleet", "payments", "billing")),
 }
-SECTIONS = {CARS: frozenset(("", "dealerships", "customers")),
+DEPARTMENT_SECTIONS = frozenset(("department-administration", "department-sales", "department-finance",
+                                 "department-compliance", "department-support", "department-technology"))
+SECTIONS = {CARS: frozenset(("", "dealerships", "customers")) | DEPARTMENT_SECTIONS,
             TRAVELERS: frozenset(("", "rentals"))}
 REPORT_KEYS = {
     CARS: frozenset(("dealerships", "agreements", "sales", "inquiries", "invoices", "customers")),

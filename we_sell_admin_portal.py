@@ -75,7 +75,7 @@ small{color:#74859a}
 # OWNER AUTHENTICATION
 # ============================================
 
-from wesell_admin_divisions import division, current_route_allowed
+from wesell_admin_divisions import division, current_route_allowed, DEPARTMENT_SECTIONS
 
 
 @owner_portal.before_request
@@ -619,12 +619,16 @@ def dashboard():
                 (SELECT COUNT(*) FROM leads WHERE status='confirmed') AS appointments
             """).fetchone()
 
-        if tab == "overview" and g.ws_admin_division == "cars" and request.args.get("section", "") in ("", "dealerships"):
+        if tab == "overview" and g.ws_admin_division == "cars" and request.args.get("section", "") in ({"", "dealerships"} | DEPARTMENT_SECTIONS):
             from datetime import datetime
             from zoneinfo import ZoneInfo
             from wesell_admin_dashboard import load_dealership_overview
             dealership_overview = load_dealership_overview(
                 conn, datetime.now(ZoneInfo("America/Los_Angeles")).date())
+            if request.args.get("section") == "department-sales":
+                dealership_overview["signed_agreements"] = conn.execute(
+                    "SELECT COUNT(*) AS count FROM wesell_dealer_agreements WHERE status='signed'"
+                ).fetchone()["count"]
 
         if tab == "customers":
             rows = conn.execute("""
@@ -905,7 +909,11 @@ ADMIN_DASHBOARD = """
 {% set workspace_names = {"dealerships":"Dealerships", "rentals":"Rental Companies", "customers":"Customer Section"} %}
 {% set requested = request.args.get("section", "") %}
 {% set workspace = requested if tab == "overview" and requested in workspace_names else "" %}
-<div class="shell"><div><header><strong>{{ "WE-SELL Travelers Admin" if travel_admin else "WE-SELL Cars Admin" }}</strong><div><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button></form></div></header><main>
+{% set department = requested if not travel_admin and tab == 'overview' and requested in ('department-administration','department-sales','department-finance','department-compliance','department-support','department-technology') else '' %}
+{% set directory_view = not travel_admin and tab == 'overview' and not workspace %}
+<div class="shell"><div>{% if directory_view %}
+<header class="dept-topbar"><a class="dept-brand" href="{{ url_for('owner_portal.dashboard') }}"><span>WE-SELL <b>LLC</b></span><small>Dealerships Admin Portal</small></a><div class="dept-account"><span>Administrator</span><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form></div></header>
+{% else %}<header><strong>{{ "WE-SELL Travelers Admin" if travel_admin else "WE-SELL Cars Admin" }}</strong><div><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button></form></div></header>{% endif %}<main{% if directory_view %} class="dept-main"{% endif %}>
 {% for message in get_flashed_messages() %}<div class="msg"{% if message == 'Duplicate payment reference.' %} style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-weight:600;"{% endif %}>{{ message }}</div>{% endfor %}
 
 {% set report_key = {'dealers':'dealerships', 'sales':'sales', 'leads':'inquiries',
@@ -918,7 +926,9 @@ ADMIN_DASHBOARD = """
 </div>
 {% endif %}
 {% if tab=='overview' %}
-{% if not travel_admin and (not workspace or workspace == "dealerships") %}
+{% if department %}
+{% include "wesell/_cars_admin_departments.html" %}
+{% elif not travel_admin and (not workspace or workspace == "dealerships") %}
 {% include "wesell/_cars_admin_overview.html" %}
 {% else %}
 <h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else "Travelers overview" }}</h1>{% if not workspace %}<p>Monitor your marketplace using current database records.</p>{% endif %}

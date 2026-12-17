@@ -1,7 +1,7 @@
 """Host separation for all owner route types, including mutation and PDF endpoints."""
 import unittest
 from flask import Flask
-from wesell_admin_divisions import CARS, TRAVELERS, division, route_allowed
+from wesell_admin_divisions import CARS, TRAVELERS, DEPARTMENT_SECTIONS, division, route_allowed
 
 
 class AdminDivisionTests(unittest.TestCase):
@@ -48,6 +48,14 @@ class AdminDivisionTests(unittest.TestCase):
                 self.assertTrue(route_allowed(rule, active, args, view_args))
                 other = TRAVELERS if active == CARS else CARS
                 self.assertFalse(route_allowed(rule, other, args, view_args))
+
+    def test_department_sections_cars_only(self):
+        for section in DEPARTMENT_SECTIONS:
+            with self.subTest(section=section):
+                self.assertTrue(route_allowed("/we-sell-admin/", CARS, {"section": section}, {}))
+                self.assertFalse(route_allowed("/we-sell-admin/", TRAVELERS, {"section": section}, {}))
+                self.assertFalse(route_allowed("/we-sell-admin/", CARS, {"tab": "sales", "section": section}, {}))
+        self.assertFalse(route_allowed("/we-sell-admin/", CARS, {"section": "department-unknown"}, {}))
 
     def test_shared_and_unknown_routes(self):
         for active in (CARS, TRAVELERS):

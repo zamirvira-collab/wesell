@@ -1,107 +1,174 @@
 {% set overview = dealership_overview|default({}, true) %}
+{% set counts = overview.counts|default({}) %}
 {% set finance = overview.finance|default({}) %}
 {% set compliance = overview.compliance|default({}) %}
 {% set team = overview.team|default({}) %}
+{% set selected = department|default('') %}
+{% set departments = [
+    ('department-administration','Administration','Corporate governance, personnel and dealership management.'),
+    ('department-sales','Sales','Dealership partnerships, agreements and sales operations.'),
+    ('department-finance','Finance','Financial operations, billing and payment management.'),
+    ('department-compliance','Compliance','Regulatory requirements, verification and business approvals.'),
+    ('department-support','Customer Support','Customer relations, assistance and service management.'),
+    ('department-technology','Technology','System infrastructure, integrations and information security.')
+] %}
 <style>
-.ws-department-home{color:#15354e;max-width:1320px;margin:auto}
-.ws-department-home .dept-hero{background:#123651;color:white;border-radius:13px;padding:26px 22px;display:flex;align-items:center;justify-content:center;gap:18px;text-align:center}
-.dept-hero img{width:85px;height:62px;object-fit:contain;background:white;border-radius:8px;padding:5px}
-.dept-hero h1{font-size:clamp(21px,3vw,33px);letter-spacing:-.035em;color:white;margin:0;line-height:1.2}
-.dept-connector{height:25px;width:1px;background:#a9bac8;margin:auto}
-.dept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.dept-card{background:#123651;color:#fff;border:1px solid #23465f;border-radius:12px;padding:21px 20px 14px;min-width:0;box-shadow:0 2px 6px #132e461a}
-.dept-card h2{font-size:19px;margin:0;letter-spacing:-.025em;display:flex;align-items:center;gap:10px;color:#fff}
-.dept-icon{background:#254963;color:#f1c65b;border-radius:8px;width:36px;height:36px;display:grid;place-items:center;flex:none}
-.dept-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.dept-mail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;font-size:13px;color:#d2e3f0;overflow-wrap:anywhere}.dept-mail a{color:#fff;text-decoration:underline;font-weight:700}.dept-links{margin-top:12px;display:flex;flex-direction:column}
-.dept-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:41px;padding:9px 0;border-top:1px solid #456279;color:#e7eff7;font-size:14px;font-weight:600;overflow-wrap:anywhere}
-.dept-links a:hover{color:#fff;text-decoration:underline}
-.dept-links a span{font-size:12px;color:#d2e3f0;flex:none}
-.dept-links a .dept-attention{color:#8b5709;background:#fff2d8;border-radius:6px;padding:3px 7px;font-weight:700}
-.dept-tools{border:1px solid #dce5ed;background:white;border-radius:12px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 17px;margin-top:16px}
-.dept-tools a{color:#244968;font-weight:700;padding:8px 5px;font-size:14px}
-.dept-tools a:hover{text-decoration:underline}
-.dept-tools a:last-child{margin-left:auto}
-.dept-search{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
-.dept-search input[type=search]{flex:1;min-width:150px;border:1px solid #cad7e2;background:white;border-radius:8px;padding:11px 13px;font:inherit;color:#15354e}
-.dept-search button{background:#123651;color:white;min-height:42px}
-.ws-department-home a:focus-visible,.ws-department-home button:focus-visible,.ws-department-home input:focus-visible{outline:2px solid #2875ad;outline-offset:3px}
-@media(max-width:850px){.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.dept-grid{grid-template-columns:minmax(0,1fr);gap:10px}.dept-card{padding:15px}.ws-department-home .dept-hero{padding:20px 14px;gap:12px;flex-direction:column}.dept-hero img{width:66px;height:47px}.dept-tools a:last-child{margin-left:0}.dept-tools{gap:4px 14px}.dept-search input[type=search]{width:100%}}
+.dept-topbar{background:#102e43;color:white;padding:20px max(28px,calc((100% - 1240px)/2));min-height:80px;border:0;gap:20px}
+.dept-brand{display:grid;gap:4px;color:#fff;text-decoration:none;min-width:0}
+.dept-brand span{font-size:24px;line-height:1.15;letter-spacing:-.035em;font-weight:800}
+.dept-brand b{color:#e7b76b;font-weight:700;font-size:17px;margin-left:3px}
+.dept-brand small{color:#c6d6e0;font-size:12px;letter-spacing:.02em}
+.dept-account{font-size:13px;color:#edf4f8;flex-wrap:wrap;justify-content:flex-end}
+.dept-account button{background:transparent;border:1px solid #698091;color:#fff;font-weight:600;border-radius:6px}
+.dept-account button:hover{background:#294a60}
+main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
+.ws-department-home{--dept-navy:#102e43;--dept-line:#dce4eb;--dept-muted:#526579;color:var(--dept-navy)}
+.ws-department-home h1{font-size:clamp(25px,3vw,34px);font-weight:750;line-height:1.2;letter-spacing:-.035em;margin:0}
+.ws-department-home h2{font-size:18px;letter-spacing:-.015em;margin:0}
+.ws-department-home p{margin:8px 0 0;color:var(--dept-muted);line-height:1.55;font-size:14px}
+.dept-heading{margin-bottom:28px}
+.dept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dept-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--dept-line);border-radius:10px;background:white;box-shadow:0 2px 5px #102e4308;color:var(--dept-navy);text-decoration:none;transition:border-color .16s,box-shadow .16s}
+.dept-card:hover{border-color:#8aa5b9;box-shadow:0 5px 16px #102e4312}
+.dept-card-title{display:flex;align-items:center;gap:12px;padding:19px 21px;background:var(--dept-navy);color:#fff;min-height:69px}
+.dept-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;color:#e7b76b}
+.dept-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.dept-card-body{display:flex;flex:1;flex-direction:column;padding:23px 21px 17px;min-height:155px}
+.dept-card-body p{margin:0 0 23px}
+.dept-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:13px;border-top:1px solid #e6ecf1;margin-top:auto;padding-top:17px}
+.dept-card:hover .dept-entry{color:#245b82}
+.dept-back{display:inline-flex;align-items:center;gap:8px;color:#315b7c;font-size:14px;font-weight:650;margin-bottom:24px}
+.dept-back:hover{text-decoration:underline}
+.dept-work-heading{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.dept-work-heading .dept-icon{width:54px;height:54px;border-radius:10px;background:#fff;border:1px solid var(--dept-line);color:#9d793d}
+.dept-work-heading .dept-icon svg{width:30px;height:30px}
+.dept-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:28px}
+.dept-metric{min-width:0;background:white;border:1px solid var(--dept-line);border-radius:9px;padding:18px 20px;display:grid;gap:10px}
+.dept-metric span{font-size:13px;color:var(--dept-muted)}
+.dept-metric strong{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dept-operations-title{margin:0 0 12px!important}
+.dept-operations,.dept-mail{background:white;border:1px solid var(--dept-line);border-radius:10px;overflow:hidden}
+.dept-action{display:flex;align-items:center;gap:15px;padding:18px 20px;min-height:77px;color:var(--dept-navy)}
+.dept-action+.dept-action{border-top:1px solid #e6ecf1}
+.dept-action:hover{background:#f8fafc}
+.dept-action .dept-icon,.dept-mail .dept-icon{width:42px;height:42px;background:#eef3f7;border-radius:8px;color:#234761}
+.dept-action .dept-icon svg,.dept-mail .dept-icon svg{width:21px;height:21px}
+.dept-action-text{min-width:0;flex:1;display:grid;gap:5px}
+.dept-action-text strong{font-size:15px;line-height:1.3}
+.dept-action-text small{font-size:13px;color:var(--dept-muted);line-height:1.45;white-space:normal}
+.dept-count{border:1px solid #dce6ed;border-radius:6px;background:#f3f6f9;font-size:12px;font-weight:700;padding:5px 8px;flex:none}
+.dept-count.attention{background:#fff2d8;color:#805409;border-color:#f4db9e}
+.dept-arrow{font-size:21px;color:#5d778d;flex:none}
+.dept-mail{margin-top:20px;display:flex;align-items:center;gap:14px;padding:19px 20px;flex-wrap:wrap}
+.dept-mail a{font-size:13px;font-weight:700;color:#245b82;margin-left:auto}
+.dept-mail a:hover{text-decoration:underline}
+.dept-search{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dept-search input{flex:1;min-width:150px;border:1px solid #cad7e2;background:white;border-radius:7px;padding:11px 13px;font:inherit;color:var(--dept-navy)}
+.dept-search button{background:var(--dept-navy);color:white;min-height:42px}
+.dept-footer{border-top:1px solid var(--dept-line);margin-top:35px;padding-top:18px;font-size:12px;color:var(--dept-muted)}
+.ws-department-home a:focus-visible,.ws-department-home button:focus-visible,.ws-department-home input:focus-visible,.dept-topbar a:focus-visible,.dept-topbar button:focus-visible{outline:2px solid #2875ad;outline-offset:3px}
+@media(max-width:850px){.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}main.dept-main{padding:28px 20px 20px}}
+@media(max-width:540px){.dept-grid{grid-template-columns:minmax(0,1fr)}.dept-card-body{min-height:120px;padding:16px}.dept-card-title{padding:14px 16px;min-height:56px}.dept-topbar{padding:15px 16px}.dept-account{gap:10px}.dept-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dept-metric{padding:13px}.dept-action{padding:14px 12px;gap:10px}.dept-action .dept-icon{display:none}.dept-mail a{margin-left:0}.dept-mail{padding:15px}.dept-work-heading{gap:10px}}
 </style>
-{% macro item(label, href, count=none, alert=false) %}
-<a href="{{ href }}">{{ label }} {% if count is not none %}<span{% if alert and count %} class="dept-attention"{% endif %}>{{ '{:,}'.format(count) }} →</span>{% else %}<span aria-hidden="true">→</span>{% endif %}</a>
+{% macro icon(kind) %}
+<span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">
+{% if kind=='department-administration' %}<path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/>
+{% elif kind=='department-sales' %}<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/>
+{% elif kind=='department-finance' %}<path d="M3 9h18L12 3 3 9zm2 2v7m5-7v7m4-7v7m5-7v7M3 21h18"/>
+{% elif kind=='department-compliance' %}<path d="M9 4H5v17h14V4h-4M9 3h6v4H9zM8 13l3 3 5-6"/>
+{% elif kind=='department-support' %}<path d="M3 13V11a9 9 0 0 1 18 0v2M3 12h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2zm-4 7c0 2-2 3-5 3"/>
+{% elif kind=='department-technology' %}<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M6 7h1m-1 10h1m4-10h7m-7 10h7"/>
+{% elif kind=='mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+{% elif kind=='people' %}<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m0 3a5 5 0 0 1 4 5v2"/>
+{% elif kind=='car' %}<path d="m3 10 2-5h14l2 5v8h-3v-3H6v3H3zM3 10h18M6 12h2m8 0h2"/>
+{% elif kind=='report' %}<path d="M4 3v18h17M8 17v-5m5 5V8m5 9V5"/>
+{% elif kind=='calendar' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2"/>
+{% elif kind=='money' %}<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 12h5v5h-5a2.5 2.5 0 0 1 0-5z"/>
+{% else %}<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>{% endif %}
+</svg></span>
+{% endmacro %}
+{% macro metric(label, value) %}
+<div class="dept-metric"><span>{{ label }}</span><strong>{{ '{:,}'.format(value) if value is not none else '—' }}</strong></div>
+{% endmacro %}
+{% macro item(label, description, href, symbol='document', count=none, alert=false) %}
+<a class="dept-action" href="{{ href }}">{{ icon(symbol) }}<span class="dept-action-text"><strong>{{ label }}</strong><small>{{ description }}</small></span>{% if count is not none %}<span class="dept-count{% if alert and count %} attention{% endif %}">{{ '{:,}'.format(count) }}</span>{% endif %}<span class="dept-arrow" aria-hidden="true">›</span></a>
+{% endmacro %}
+{% macro mailbox(label, address) %}
+<div class="dept-mail">{{ icon('mail') }}<div class="dept-action-text"><strong>{{ label }}</strong><small>{{ address }}</small></div><a href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer" aria-label="Open Outlook for {{ label }}">Open Outlook ↗</a></div>
 {% endmacro %}
 <section class="ws-department-home" aria-labelledby="ws-workspace-title">
-    <div class="dept-hero">
-        <img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="85" height="62">
-        <h1 id="ws-workspace-title">WE-SELL Dealerships Admin Portal</h1>
-    </div>
-    <div class="dept-connector" aria-hidden="true"></div>
+{% if not selected %}
+    <div class="dept-heading"><h1 id="ws-workspace-title">Department Directory</h1><p>Centralized business operations and management.</p></div>
     <div class="dept-grid">
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8 12 3 3 5-6"/></svg></span>Administration</h2>
-            <div class="dept-mail"><span>CEO · admin@gowesell.com</span><a href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer" aria-label="Open Outlook for CEO email">Open Outlook ↗</a></div>
-            <div class="dept-links">
-                {{ item('Employee management', url_for('owner_portal.employee_management'), team.current_count|default(0)) }}
-                {{ item('Dealership directory', url_for('owner_portal.dashboard', tab='dealers'), stats.dealers|default(0)) }}
-                {{ item('New registrations', url_for('owner_portal.dashboard', tab='dealers', status='pending'), stats.pending_dealers|default(0), true) }}
-                {{ item('Account deletion requests', url_for('owner_portal.wesell_owner_dealer_account_deletions')) }}
-            </div>
-        </section>
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 2-5h14l2 5v8h-3v-3H6v3H3zM3 10h18M6 12h2m8 0h2"/></svg></span>Sales</h2>
-            <div class="dept-mail"><span>dealerships@gowesell.com</span><a href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer" aria-label="Open Outlook for Sales email">Open Outlook ↗</a></div>
-            <div class="dept-links">
-                {{ item('Dealership agreements', url_for('owner_portal.wesell_agreements_index')) }}
-                {{ item('Sales inventory', url_for('owner_portal.dashboard', tab='sales'), stats.sales|default(0)) }}
-                {{ item('Inquiries & appointments', url_for('owner_portal.dashboard', tab='leads'), stats.leads|default(0)) }}
-                {{ item('Sales report', url_for('owner_portal.reports', key='sales')) }}
-            </div>
-        </section>
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 12h5v5h-5a2.5 2.5 0 0 1 0-5z"/></svg></span>Finance</h2>
-            <div class="dept-mail"><span>finance@gowesell.com</span><a href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer" aria-label="Open Outlook for Finance email">Open Outlook ↗</a></div>
-            <div class="dept-links">
-                {{ item('Dealership billing', url_for('owner_portal.wesell_owner_dealer_billing')) }}
-                {{ item('Payment verification', url_for('owner_portal.staff_payment_reviews')) }}
-                {{ item('Payment holds', url_for('owner_portal.staff_hold_requests')) }}
-                {{ item('Open invoices', url_for('owner_portal.reports', key='invoices', status='open'), finance.open_count|default(0)) }}
-                {{ item('Overdue invoices', url_for('owner_portal.reports', key='invoices', status='overdue'), finance.overdue_count|default(0), true) }}
-                {{ item('Paid invoices', url_for('owner_portal.reports', key='invoices', status='paid')) }}
-            </div>
-        </section>
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4M9 3h6v4H9zM8 13l3 3 5-6"/></svg></span>Compliance</h2>
-            <div class="dept-links">
-                {{ item('Dealership approval', url_for('owner_portal.dashboard', tab='dealers', status='pending')) }}
-                {{ item('Documents awaiting review', url_for('owner_portal.wesell_dealer_documents_index'), compliance.pending_documents|default(0), true) }}
-                {{ item('Policy acceptance', url_for('owner_portal.dealership_policy_acceptance')) }}
-            </div>
-        </section>
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13V11a9 9 0 0 1 18 0v2M3 12h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2zm-4 7c0 2-2 3-5 3"/></svg></span>Customer Support</h2>
-            <div class="dept-links">
-                {{ item('Registered customers', url_for('owner_portal.dashboard', tab='customers'), stats.customers|default(0)) }}
-                {{ item('Website messages', url_for('owner_portal.website_messages')) }}
-                {{ item('Buyer inquiries', url_for('owner_portal.dashboard', tab='leads')) }}
-            </div>
-        </section>
-        <section class="dept-card">
-            <h2><span class="dept-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M6 7h1m-1 10h1m4-10h7m-7 10h7"/></svg></span>Technology</h2>
-            <div class="dept-links">
-                {{ item('DealerCenter & inventory sync', url_for('owner_portal.dealership_inventory_sync')) }}
-            </div>
-        </section>
+    {% for key,title,description in departments %}
+        <a class="dept-card" href="{{ url_for('owner_portal.dashboard', tab='overview', section=key) }}">
+            <div class="dept-card-title">{{ icon(key) }}<h2>{{ title }}</h2></div>
+            <div class="dept-card-body"><p>{{ description }}</p><div class="dept-entry">Enter department <span aria-hidden="true">→</span></div></div>
+        </a>
+    {% endfor %}
     </div>
-    <div class="dept-tools" aria-label="Additional management options">
-        <a href="{{ url_for('owner_portal.dashboard', tab='overview', section='dealerships') }}">Business performance →</a>
-        <a href="{{ url_for('owner_portal.reports') }}">Reports →</a>
-        <a href="https://travelers.gowesell.com/we-sell-admin/">Switch to Travelers Admin ↗</a>
+{% else %}
+    {% for key,title,description in departments if key == selected %}
+    <a class="dept-back" href="{{ url_for('owner_portal.dashboard') }}">← Department Directory</a>
+    <div class="dept-work-heading">{{ icon(key) }}<div><h1 id="ws-workspace-title">{{ title }} Department</h1><p>{{ description }}</p></div></div>
+    {% if key != 'department-technology' %}
+    <div class="dept-metrics" aria-label="{{ title }} statistics">
+    {% if key == 'department-administration' %}
+        {{ metric('Dealerships', stats.dealers|default(none)) }}{{ metric('Employees', team.current_count|default(none)) }}{{ metric('New registrations', stats.pending_dealers|default(none)) }}
+    {% elif key == 'department-sales' %}
+        {{ metric('Approved dealerships', counts.approved|default(none)) }}{{ metric('Signed agreements', overview.signed_agreements|default(none)) }}{{ metric('Listed vehicles', stats.sales|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}
+    {% elif key == 'department-finance' %}
+        {{ metric('Open invoices', finance.open_count|default(none)) }}{{ metric('Overdue invoices', finance.overdue_count|default(none)) }}
+    {% elif key == 'department-compliance' %}
+        {{ metric('Pending dealership approvals', stats.pending_dealers|default(none)) }}{{ metric('Documents awaiting review', compliance.pending_documents|default(none)) }}
+    {% elif key == 'department-support' %}
+        {{ metric('Registered customers', stats.customers|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}
+    {% endif %}
     </div>
-    <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search">
-        <input type="hidden" name="tab" value="dealers">
-        <input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city">
-        <button type="submit">Search dealerships</button>
-    </form>
+    {% endif %}
+    <h2 class="dept-operations-title">{{ title }} Operations</h2>
+    <div class="dept-operations">
+    {% if key == 'department-administration' %}
+        {{ item('Employee management', 'Manage the corporate employee roster and staff access.', url_for('owner_portal.employee_management'), 'people', team.current_count|default(none)) }}
+        {{ item('Dealership directory', 'View dealership accounts and business details.', url_for('owner_portal.dashboard', tab='dealers'), 'department-administration', stats.dealers|default(none)) }}
+        {{ item('New registrations', 'Review pending dealership registrations.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'document', stats.pending_dealers|default(none), true) }}
+        {{ item('Account deletion requests', 'Review dealership account deletion requests.', url_for('owner_portal.wesell_owner_dealer_account_deletions'), 'document') }}
+        {{ item('Business performance', 'Review marketplace performance and operational statistics.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
+        {{ item('Reports', 'Access business reports and records.', url_for('owner_portal.reports'), 'report') }}
+        {{ item('Switch to Travelers Admin', 'Open the separate WE-SELL Travelers administration portal.', 'https://travelers.gowesell.com/we-sell-admin/', 'department-administration') }}
+    {% elif key == 'department-sales' %}
+        {{ item('Dealership agreements', 'Manage signed, pending and expiring dealership agreements.', url_for('owner_portal.wesell_agreements_index')) }}
+        {{ item('Sales inventory', 'Monitor dealership vehicle listings and inventory.', url_for('owner_portal.dashboard', tab='sales'), 'car', stats.sales|default(none)) }}
+        {{ item('Inquiries & appointments', 'Manage buyer leads and scheduled appointments.', url_for('owner_portal.dashboard', tab='leads'), 'calendar', stats.leads|default(none)) }}
+        {{ item('Sales report', 'Review dealership performance and sales activity.', url_for('owner_portal.reports', key='sales'), 'report') }}
+    {% elif key == 'department-finance' %}
+        {{ item('Dealership billing', 'Manage dealership invoices and billing records.', url_for('owner_portal.wesell_owner_dealer_billing'), 'money') }}
+        {{ item('Payment verification', 'Review submitted payment verification records.', url_for('owner_portal.staff_payment_reviews'), 'money') }}
+        {{ item('Payment holds', 'Review dealership payment hold requests.', url_for('owner_portal.staff_hold_requests'), 'department-administration') }}
+        {{ item('Open invoices', 'Review invoices awaiting payment.', url_for('owner_portal.reports', key='invoices', status='open'), 'document', finance.open_count|default(none)) }}
+        {{ item('Overdue invoices', 'Review outstanding invoices past their due date.', url_for('owner_portal.reports', key='invoices', status='overdue'), 'document', finance.overdue_count|default(none), true) }}
+        {{ item('Paid invoices', 'View recorded paid invoices.', url_for('owner_portal.reports', key='invoices', status='paid'), 'document') }}
+    {% elif key == 'department-compliance' %}
+        {{ item('Dealership approval', 'Review dealership applications and approval status.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'department-administration') }}
+        {{ item('Documents awaiting review', 'Verify dealership compliance documents.', url_for('owner_portal.wesell_dealer_documents_index'), 'document', compliance.pending_documents|default(none), true) }}
+        {{ item('Policy acceptance', 'Review dealership policy acknowledgement records.', url_for('owner_portal.dealership_policy_acceptance'), 'department-compliance') }}
+    {% elif key == 'department-support' %}
+        {{ item('Registered customers', 'Manage registered customer accounts.', url_for('owner_portal.dashboard', tab='customers'), 'people', stats.customers|default(none)) }}
+        {{ item('Website messages', 'Review messages submitted through the website.', url_for('owner_portal.website_messages'), 'mail') }}
+        {{ item('Buyer inquiries', 'View buyer inquiry records.', url_for('owner_portal.dashboard', tab='leads'), 'calendar') }}
+    {% elif key == 'department-technology' %}
+        {{ item('DealerCenter & inventory sync', 'Manage the DealerCenter integration and inventory synchronization.', url_for('owner_portal.dealership_inventory_sync'), 'department-technology') }}
+    {% endif %}
+    </div>
+    {% if key == 'department-administration' %}
+        <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search"><input type="hidden" name="tab" value="dealers"><input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city"><button type="submit">Search dealerships</button></form>
+        {{ mailbox('Administration email', 'admin@gowesell.com') }}
+    {% elif key == 'department-sales' %}
+        {{ mailbox('Sales Department email', 'dealerships@gowesell.com') }}
+    {% elif key == 'department-finance' %}
+        {{ mailbox('Finance Department email', 'finance@gowesell.com') }}
+    {% endif %}
+    {% endfor %}
+{% endif %}
+<footer class="dept-footer">© 2026 WE-SELL LLC. All rights reserved.</footer>
 </section>
