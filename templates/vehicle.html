@@ -139,7 +139,7 @@
 }
 
 @media (max-width:800px) {
-    .ws-vehicle-detail #ws-inquiry {
+    .ws-vehicle-detail #ws-vehicle-summary {
         position: static;
         margin-bottom: 16px;
         scroll-margin-top: 100px;
@@ -277,7 +277,7 @@ Request an Appointment →
 </div>
 {% endif %}
 <template id="ws-mobile-inquiry-anchor"></template>
-{% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-inquiry"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
+{% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-vehicle-summary"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<div id="ws-inquiry"><h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
       <!-- WESELL_DEALER_LEAD_EMAIL_V1 -->
       <div style="margin:1rem 0;padding:14px 16px;border:1px solid #dce5f0;border-left:4px solid #dba800;border-radius:8px;background:#f5f8fc;color:#13263f;line-height:1.5">
         <strong>How the dealership can reach you</strong>
@@ -288,7 +288,7 @@ Request an Appointment →
           and any phone number on my account in the dealership’s lead email.
         </label>
       </div><input type="hidden" name="csrf" value="{{csrf}}"><label>Preferred gas station for your reward</label><select name="gas_station">{% for station in ['Shell','Chevron','76','ARCO','ExxonMobil','Other'] %}<option>{{station}}</option>{% endfor %}</select><label>Message (optional)</label><textarea name="note" rows="3" placeholder="Preferred day or time, questions about the car..."></textarea>{% with action_kind="inquiry" %}{% include "cars_accept.html" %}{% endwith %}
-<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{url_for('register')}}">Create Account to Inquire →</a><p class="muted tiny">Already have an account? <a href="{{url_for('login')}}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div>
+<button class="btn gold full">Request an Appointment →</button></form>{% elif not me %}<a class="btn gold full" href="{{url_for('register')}}">Create Account to Inquire →</a><p class="muted tiny">Already have an account? <a href="{{url_for('login')}}">Log in</a></p>{% else %}<p class="muted">Buyer accounts can request appointments.</p>{% endif %}<p class="tiny muted">Gift cards are not issued for inquiries or test drives. A verified completed purchase is required.</p></div></div>
 {% if listing_details and listing_details.related %}<aside class="ws-vd ws-ad-rail" aria-label="Vehicle advertisements">{% if listing_details.related %}
 <section class="panel"><h2>Vehicle Advertisements</h2><p class="muted tiny">Explore more available cars</p>
 <div class="ws-related">{% for car in listing_details.related %}<a href="{{ url_for('vehicle',vid=car.id) }}" data-related-price="{{ car.price }}">
@@ -320,7 +320,7 @@ Request an Appointment →
 
 <script>
 (() => {
-    const panel = document.getElementById("ws-inquiry");
+    const panel = document.getElementById("ws-vehicle-summary");
     const anchor = document.getElementById("ws-mobile-inquiry-anchor");
     if (!panel || !anchor) return;
 
@@ -335,6 +335,37 @@ Request an Appointment →
                 anchor.before(panel);
         } else if (original.nextSibling !== panel) {
             original.after(panel);
+        }
+    }
+
+    arrange();
+
+    if (mobile.addEventListener)
+        mobile.addEventListener("change", arrange);
+    else mobile.addListener(arrange);
+})();
+</script>
+
+<script>
+(() => {
+    const inquiry = document.getElementById("ws-inquiry");
+    const detail = document.querySelector(".ws-vehicle-detail");
+    if (!inquiry || !detail) return;
+
+    const original = document.createComment("Inquiry position");
+    inquiry.before(original);
+
+    const mobile = window.matchMedia("(max-width:800px)");
+
+    function arrange() {
+        if (mobile.matches) {
+            detail.after(inquiry);
+            inquiry.classList.add("panel");
+            inquiry.style.marginTop = "20px";
+        } else {
+            original.after(inquiry);
+            inquiry.classList.remove("panel");
+            inquiry.style.marginTop = "";
         }
     }
 
