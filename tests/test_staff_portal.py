@@ -216,6 +216,9 @@ class StaffPortalTests(unittest.TestCase):
         self.provision(1)
         home=self.client.get("/we-sell-admin/staff/")
         self.assertIn(b"Payment status",home.data)
+        self.assertIn(b"dealerships@gowesell.com",home.data)
+        self.assertNotIn(b"admin@gowesell.com",home.data)
+        self.assertNotIn(b"finance@gowesell.com",home.data)
         self.assertNotIn(b"Administration",home.data)
         self.assertEqual(self.client.get("/we-sell-admin/employees").status_code,403)
         self.assertEqual(self.client.get("/we-sell-admin/staff-access/2").status_code,403)
@@ -243,6 +246,9 @@ class StaffPortalTests(unittest.TestCase):
         self.provision(2)
         home=self.client.get("/we-sell-admin/staff/")
         self.assertIn(b"Finance",home.data)
+        self.assertIn(b"finance@gowesell.com",home.data)
+        self.assertNotIn(b"admin@gowesell.com",home.data)
+        self.assertNotIn(b"dealerships@gowesell.com",home.data)
         self.assertNotIn(b"Administration",home.data)
         path="/we-sell-admin/staff/work/finance"
         form={"action":"invoice","dealer_id":"10","number":"TEST-1","description":"Test invoice",

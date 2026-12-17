@@ -80,7 +80,8 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.test_request_context("/dashboard"):
             g.ws_admin_division = "cars"
             html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
-            for label in ("Administration", "Sales", "Finance", "Compliance",
+            for label in ("admin@gowesell.com", "dealerships@gowesell.com", "finance@gowesell.com",
+                          "Administration", "Sales", "Finance", "Compliance",
                           "Customer Support", "Technology", "Business performance", "Reports",
                           "Switch to Travelers Admin", "Search dealerships", "Sign out"):
                 self.assertIn(label, html)

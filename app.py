@@ -3186,6 +3186,7 @@ _WESELL_TEAM_JOIN_HTML = """
 
 _WESELL_OWNER_BILLING_HTML = """
 <section class="owner-invoices" aria-label="Manage invoices">
+  <p>Finance email: finance@gowesell.com · <a href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer">Open Outlook</a></p>
   <form class="invoice-picker" method="get">
     <label>Dealership <select name="dealer" required>
       <option value="">Select a dealership</option>
@@ -3462,6 +3463,7 @@ def wesell_dealer_invoice(invoice_id):
   {% if invoice.status == 'open' and invoice.payment_url %}
     <p class="ws-invoice-actions"><a href="{{ invoice.payment_url }}" rel="noreferrer">Pay with Stripe</a></p>
   {% endif %}
+  <p>Billing questions? <a href="mailto:finance@gowesell.com">finance@gowesell.com</a></p>
   <p class="ws-invoice-actions">Use your browser’s Print menu to save a PDF copy.</p>
 </section>
 {% endblock %}
@@ -4549,7 +4551,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
           </section>
         {% endif %}
       {% elif tab == 'billing' %}
-        <div class="page-head"><div><h1>Billing</h1><p>View invoices and outstanding balances for {{ dealer.name }}.</p></div></div>
+        <div class="page-head"><div><h1>Billing</h1><p>View invoices and outstanding balances for {{ dealer.name }}.</p><p>Billing support: <a href="mailto:finance@gowesell.com">finance@gowesell.com</a></p></div></div>
         <section class="metrics" aria-label="Billing totals">
           <div class="metric"><span>Outstanding balance</span><b>{{ money(balance) }}</b></div>
           <div class="metric"><span>Open invoices</span><b>{{ open_count }}</b></div>

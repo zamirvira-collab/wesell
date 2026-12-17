@@ -1,6 +1,14 @@
 {% extends "wesell/staff_base.html" %}
 {% block content %}
 <div class="hero"><h1>WE-SELL Dealerships Admin Portal</h1><p>{{ employee.role|capitalize }} workspace</p></div>
+{% if employee.role in ('sales','finance') %}
+<section class="panel" aria-label="Department email">
+  <h2>{{ employee.role|capitalize }} email</h2>
+  <div class="flex"><strong>{{ 'dealerships@gowesell.com' if employee.role=='sales' else 'finance@gowesell.com' }}</strong>
+  <a class="btn" href="https://outlook.office.com/mail/" target="_blank" rel="noopener noreferrer">Open Outlook ↗</a></div>
+  <p class="muted">Use your individual authorized Microsoft 365 account. Select your department's mailbox as the sender.</p>
+</section>
+{% endif %}
 <div class="tiles">
 {% for section,mode in options.items() %}
 <a class="tile{% if mode=='work' %} full{% endif %}" href="{{ url_for('owner_portal.staff_work',section=section) }}">

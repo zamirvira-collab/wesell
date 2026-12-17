@@ -29,7 +29,8 @@ DEALER_FIELDS = (
     ("listing_type", "Vehicle inventory type", 12, "listing"),
     ("feed_source", "Inventory source", 140, "text"),
 )
-INITIAL_DEFAULTS = {"services": "Vehicle listings and buyer inquiries"}
+INITIAL_DEFAULTS = {"services": "Vehicle listings and buyer inquiries",
+                    "wesell_notice_email": "dealerships@gowesell.com"}
 TITLE = "Dealership Marketplace Agreement"
 
 def init_profiles(conn):
