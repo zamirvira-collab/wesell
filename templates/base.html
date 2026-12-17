@@ -883,6 +883,10 @@ img[data-wesell-header-logo="true"][src] {
 .ws-dealer-compact-return{order:-1;display:inline-flex;min-height:44px;align-items:center;gap:7px;color:#174c7d;text-decoration:none;font-size:14px;font-weight:650}
 .ws-dealer-compact-return:hover{text-decoration:underline;text-underline-offset:3px}
 .ws-dealer-compact-return:focus-visible{outline:3px solid #e3aa16;outline-offset:3px;border-radius:3px}
+.ws-dealer-showroom-return{background:#eaf1f7;border:1px solid #cad9e6;border-radius:9px;padding:8px 15px;color:#123c62;font-weight:750}
+.ws-dealer-showroom-return:hover{background:#dce8f2;text-decoration:none}
+.ws-dealer-showroom-return svg{width:18px;height:18px;flex-shrink:0}
+
 </style>
 <header class="ws-dealer-return-header" aria-label="WE-SELL Dealership Portal">
   <div class="ws-dealer-return-inner">
@@ -893,6 +897,8 @@ img[data-wesell-header-logo="true"][src] {
       <a class="ws-dealer-compact-return" href="{{ url_for('wesell_dealer_billing') }}"><span aria-hidden="true">←</span> Back to Billing</a>
     {% elif request.endpoint in ('add_vehicle', 'wesell_shopper_details', 'vehicle') %}
       <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Back to Inventory</a>
+    {% elif request.endpoint == 'dealer_inventory' %}
+      <a class="ws-dealer-compact-return ws-dealer-showroom-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7M5 12h14"/></svg> Back to Dealer Inventory</a>
     {% elif not ws_render_dealer_sidebar %}
       <a class="ws-dealer-compact-return" href="{{ url_for('dealer_dashboard', view='inventory') }}"><span aria-hidden="true">←</span> Back to Inventory</a>
     {% endif %}
