@@ -91,7 +91,7 @@
               <div class="wm-shop-listing-title"><h2>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h2></div>
               <p>{{ '{:,}'.format(car.mileage) }} mi</p>
               <p class="wm-shop-distance" data-ws-distance-id="{{ car.id }}" data-ws-distance-key="{{ (car.zip_code or '') ~ '|' ~ (car.dealer_zip_code or '') }}" data-ws-city="{{ car.city or '' }}">
-                {% if car.id in vehicle_distances %}Est. {% if vehicle_distances[car.id] < 1 %}under 1 mile{% else %}{{ '%.1f'|format(vehicle_distances[car.id]) }} miles{% endif %} away{% else %}Set location{% endif %}{% if car.city %} · {{ car.city }}{% endif %}
+                {% if car.id in vehicle_distances %}Est. {% if vehicle_distances[car.id] < 1 %}under 1 mile{% else %}{{ '%.1f'|format(vehicle_distances[car.id]) }} miles{% endif %} away{% if car.city %} · {% endif %}{% endif %}{{ car.city or '' }}
               </p>
               <p>{{ car.dealer_name }}</p>
               {% set fee_quote = car.public_quote %}

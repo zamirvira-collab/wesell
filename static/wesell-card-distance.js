@@ -1,9 +1,6 @@
 (() => {
-    const control = document.getElementById("ws-use-card-location");
-    const status = document.getElementById("ws-card-location-status");
-    const form = document.getElementById("ws-card-zip-form");
-    const zipInput = document.getElementById("ws-card-zip");
-    if (!control || !status || !form || !zipInput) return;
+    const script = document.currentScript || document.getElementById("ws-card-distance-script");
+    if (!script) return;
     const key = "wesell.distance.zip.v1";
     const selector = "[data-ws-distance-id]";
     const cache = new Map();
@@ -15,7 +12,8 @@
     let origin = null, running = false, revision = 0, attempt = 0;
     function label(node, text, cityFallback) {
         const city = node.dataset.wsCity || cityFallback || "";
-        node.textContent = text + (city ? " · " + city : "");
+        node.textContent = text ? text + (city ? " · " + city : "") : city;
+        node.title = text ? "Estimated straight-line distance to this dealership" : "";
     }
     async function lookup(node) {
         const raw = node.dataset.wsDistanceKey;
@@ -51,7 +49,7 @@
                     label(node, distance, data.city);
                 } catch (_) {
                     if (version !== revision) return;
-                    label(node, "Distance unavailable");
+                    if (!node.textContent.includes("away")) label(node, "");
                 }
                 node.dataset.wsDone = String(version);
             }
@@ -59,17 +57,13 @@
         try {await Promise.all(Array.from({length:Math.min(3,nodes.length)},worker));}
         finally {running = false; scan();}
     }
-    function apply(point, message) {
+    function apply(point) {
         origin = point; revision++;
-        status.textContent = message;
-        control.disabled = false;
         scan();
     }
-    async function useZip(zip) {
+    async function useZip(zip, fallbackToGPS = false) {
         if (!validZip(zip)) return;
         const token = ++attempt;
-        zipInput.value = zip;
-        status.textContent = "Finding distances from ZIP " + zip + "…";
         try {
             const r = await fetch("/vehicle-distance/zip-point?zip=" + encodeURIComponent(zip));
             if (!r.ok) throw Error();
@@ -78,49 +72,30 @@
             if (token !== attempt) return;
             stored = zip;
             try {localStorage.setItem(key, zip);} catch (_) {}
-            apply(data.point, "Estimated distances from ZIP " + zip + ".");
+            apply(data.point);
         } catch (_) {
-            if (token !== attempt) return;
-            control.disabled = false;
-            status.textContent = "Could not locate that ZIP. Try another ZIP or use your location.";
+            if (token === attempt && fallbackToGPS) locate();
         }
     }
     function locate() {
+        if (!navigator.geolocation) return;
         const token = ++attempt;
-        if (!navigator.geolocation) {
-            if (validZip(stored)) useZip(stored);
-            else status.textContent = "Enter your ZIP to see distances.";
-            return;
-        }
-        control.disabled = true;
-        status.textContent = "Finding your location…";
         navigator.geolocation.getCurrentPosition(({coords}) => {
             if (token !== attempt) return;
             const point = [coords.latitude,coords.longitude];
-            if (!pointOK(point)) {control.disabled=false; status.textContent="Enter your ZIP to see distances.";return;}
-            apply(point, "Estimated straight-line distances from your location.");
-            control.textContent = "Refresh location";
-        }, () => {
-            if (token !== attempt) return;
-            control.disabled = false;
-            if (validZip(stored)) useZip(stored);
-            else status.textContent = "Location unavailable. Enter your ZIP to show distances.";
-        }, {timeout:10000,maximumAge:300000});
+            if (pointOK(point)) apply(point);
+        }, () => {}, {timeout:10000,maximumAge:300000});
     }
-    control.addEventListener("click", locate);
-    form.addEventListener("submit", e => {e.preventDefault(); useZip(zipInput.value.trim());});
     new MutationObserver(records => {
         if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches(selector) || n.querySelector(selector))))) scan();
     }).observe(document.body,{childList:true,subtree:true});
-    const explicit = control.dataset.explicitZip || "";
+    const explicit = script.dataset.explicitZip || "";
     if (validZip(explicit)) useZip(explicit);
-    else if (validZip(stored)) useZip(stored);
+    else if (validZip(stored)) useZip(stored, true);
     else if (navigator.permissions) {
         const token = attempt;
         navigator.permissions.query({name:"geolocation"}).then(p => {
-            if (token !== attempt) return;
-            if (p.state === "denied") status.textContent = "Location blocked. Enter your ZIP to show distances.";
-            else locate();
+            if (token === attempt && p.state !== "denied") locate();
         }).catch(() => {if(token === attempt) locate();});
     } else locate();
 })();

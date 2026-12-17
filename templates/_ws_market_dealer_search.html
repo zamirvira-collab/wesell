@@ -236,7 +236,7 @@
                     "div","ws-inventory-meta",car.dealer_name
                 ));
 
-                const distance = element("div","ws-inventory-meta","Set location" + (car.city ? " · " + car.city : ""));
+                const distance = element("div","ws-inventory-meta",car.city || "");
                 distance.dataset.wsDistanceId = String(car.id);
                 distance.dataset.wsCity = car.city || "";
                 info.append(distance);
