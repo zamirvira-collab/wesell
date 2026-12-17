@@ -39,7 +39,7 @@ class PricingTests(unittest.TestCase):
     def test_fee_caps_and_confirmation(self):
         for override in [dict(doc_cents="85.01"),dict(bpa="0"),
                          dict(smog_cents="50.01"),dict(certificate_cents="1"),
-                         dict(filing_cents="33.01"),dict(confirmed=""),
+                         dict(filing_cents="37.01"),dict(confirmed=""),
                          dict(other_cents="5"),dict(doc_cents="NaN"),dict(doc_cents=""),
                          dict(filing_cents="-1")]:
             with self.subTest(override=override), self.assertRaises(ValueError):
@@ -172,6 +172,32 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(ev["fee_cents"]["certificate_cents"],0)
         off=effective_quote(self.auto_row(),policy=self.auto_policy(),excluded=True)
         self.assertTrue(all(value is None for value in off["fee_cents"].values()))
+
+    def test_2026_combined_filing_limit(self):
+        _, _, fees, _ = validate(self.settings(filing_cents="37"))
+        self.assertEqual(fees["filing_cents"],3700)
+        with self.assertRaisesRegex(ValueError,"Electronic filing exceeds the permitted limit of"):
+            validate(self.settings(filing_cents="37.01"))
+        with self.assertRaisesRegex(ValueError,"eligible DMV BPA"):
+            validate(self.settings(bpa="0",doc_cents="70",filing_cents="37"))
+        with self.assertRaisesRegex(ValueError,"Document processing exceeds"):
+            validate(self.settings(doc_cents="85.01"))
+        result=effective_quote(self.auto_row(),policy=self.auto_policy(filing_cents=3700,smog_cents=0,certificate_cents=0))
+        self.assertEqual(result["total_cents"],1007200)
+
+    def test_schema_migrates_both_filing_constraints(self):
+        from wesell_transparent_pricing import init_schema
+        class Conn:
+            def __init__(self): self.calls=[]
+            def execute(self, sql): self.calls.append(sql)
+        conn=Conn()
+        init_schema(conn)
+        sql=" ".join(conn.calls)
+        self.assertIn("DROP CONSTRAINT IF EXISTS wesell_vehicle_pricing_filing_cents_check",sql)
+        self.assertIn("DROP CONSTRAINT IF EXISTS wesell_dealer_auto_pricing_filing_cents_check",sql)
+        self.assertIn("ADD CONSTRAINT ws_vehicle_filing_max_3700",sql)
+        self.assertIn("ADD CONSTRAINT ws_auto_filing_max_3700",sql)
+        self.assertNotIn("BETWEEN 0 AND 3300",sql)
 
 
 if __name__ == "__main__":

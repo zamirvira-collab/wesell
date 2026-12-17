@@ -17,7 +17,7 @@
         {% endfor %}
       </dl>
       <div class="ws-fee-total"><span>Advertised total</span><strong>{{ ws_money(fee_quote.total_cents) }}</strong></div>
-      <p class="ws-fee-info">The dealership confirms that this total includes its required dealer charges. Government-required taxes and registration charges are additional where applicable. Optional products and financing costs are not included.</p>
+      <p class="ws-fee-info">The dealership confirms that this total includes its required dealer charges. Taxes and any government registration charges not already itemized are additional where applicable. Optional products and financing costs are not included.</p>
     {% elif fee_quote.partial %}
       {% if fee_quote.base_cents is not none %}
       <dl class="ws-fee-lines">

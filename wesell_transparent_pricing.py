@@ -3,6 +3,11 @@ from decimal import Decimal
 from datetime import date
 import re
 
+# California DMV BPA fee schedule, 2026: $30 service fee + $7 DMV
+# transaction fee, when actually charged and eligible to be passed through.
+# Recheck the schedule when it changes; the amount is not a default charge.
+FILING_MAX_CENTS = 3700
+
 FEE_FIELDS = (
     ("doc_cents", "Document processing"),
     ("smog_cents", "Smog inspection"),
@@ -23,7 +28,7 @@ def init_schema(conn):
             doc_cents INTEGER NOT NULL CHECK (doc_cents BETWEEN 0 AND 8500),
             smog_cents INTEGER NOT NULL CHECK (smog_cents BETWEEN 0 AND 5000),
             certificate_cents INTEGER NOT NULL CHECK (certificate_cents IN (0,825)),
-            filing_cents INTEGER NOT NULL CHECK (filing_cents BETWEEN 0 AND 3300),
+            filing_cents INTEGER NOT NULL CONSTRAINT ws_vehicle_filing_max_3700 CHECK (filing_cents BETWEEN 0 AND 3700),
             other_cents INTEGER NOT NULL CHECK (other_cents BETWEEN 0 AND 10000000),
             other_label TEXT NOT NULL DEFAULT '',
             bpa BOOLEAN NOT NULL,
@@ -53,7 +58,7 @@ def init_schema(conn):
             doc_cents INTEGER NOT NULL CHECK (doc_cents BETWEEN 0 AND 8500),
             smog_cents INTEGER NOT NULL CHECK (smog_cents BETWEEN 0 AND 5000),
             certificate_cents INTEGER NOT NULL CHECK (certificate_cents IN (0,825)),
-            filing_cents INTEGER NOT NULL CHECK (filing_cents BETWEEN 0 AND 3300),
+            filing_cents INTEGER NOT NULL CONSTRAINT ws_auto_filing_max_3700 CHECK (filing_cents BETWEEN 0 AND 3700),
             other_cents INTEGER NOT NULL CHECK (other_cents BETWEEN 0 AND 10000000),
             other_label TEXT NOT NULL DEFAULT '',
             bpa BOOLEAN NOT NULL,
@@ -63,6 +68,26 @@ def init_schema(conn):
             CHECK (other_cents=0 OR length(other_label)>0)
         )
     """)
+    # Existing databases retain their CREATE TABLE checks until explicitly
+    # migrated. init_db serializes these changes under its transaction lock.
+    for table, old_constraint, new_constraint in (
+        ("wesell_vehicle_pricing", "wesell_vehicle_pricing_filing_cents_check", "ws_vehicle_filing_max_3700"),
+        ("wesell_dealer_auto_pricing", "wesell_dealer_auto_pricing_filing_cents_check", "ws_auto_filing_max_3700"),
+    ):
+        conn.execute(f"""
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = '{table}'::regclass AND conname = '{new_constraint}'
+                ) THEN
+                    ALTER TABLE {table} DROP CONSTRAINT IF EXISTS {old_constraint};
+                    ALTER TABLE {table} ADD CONSTRAINT {new_constraint}
+                        CHECK (filing_cents BETWEEN 0 AND {FILING_MAX_CENTS});
+                END IF;
+            END;
+            $$;
+        """)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS wesell_auto_pricing_exclusions (
             vehicle_id INTEGER PRIMARY KEY REFERENCES vehicles(id) ON DELETE CASCADE,
@@ -89,12 +114,12 @@ def money(cents):
     return f"${cents // 100:,}" + (f".{cents % 100:02d}" if cents % 100 else "")
 
 
-def parse_cents(value, limit):
+def parse_cents(value, limit, label="Fee"):
     if not re.fullmatch(r"[0-9]{1,7}(?:\.[0-9]{1,2})?", str(value or "")):
         raise ValueError("Enter each actual fee (0 if not applicable), with up to two decimal places.")
     cents = int(Decimal(value) * 100)
     if cents > limit:
-        raise ValueError("A fee exceeds the permitted limit.")
+        raise ValueError(f"{label} exceeds the permitted limit of {money(limit)}.")
     return cents
 
 
@@ -103,8 +128,10 @@ def validate(form):
     if mode not in {"add", "included"} or form.get("confirmed") != "1":
         raise ValueError("Confirm the fee amounts and source price treatment before publishing.")
     bpa = form.get("bpa") == "1"
-    limits = (8500 if bpa else 7000, 5000, 825, 3300, 10000000)
-    fees = {key: parse_cents(form.get(key), limit) for (key, _), limit in zip(FEE_FIELDS, limits)}
+    limits = (8500 if bpa else 7000, 5000, 825, FILING_MAX_CENTS, 10000000)
+    fees = {key: parse_cents(form.get(key), limit, label) for (key, label), limit in zip(FEE_FIELDS, limits)}
+    if fees["filing_cents"] and not bpa:
+        raise ValueError("Electronic filing requires an eligible DMV BPA agreement.")
     if fees["certificate_cents"] not in (0, 825):
         raise ValueError("Use $8.25 for the actual smog certificate or $0 if not charged.")
     label = (form.get("other_label") or "").strip()

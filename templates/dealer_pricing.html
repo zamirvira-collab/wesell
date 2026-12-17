@@ -41,9 +41,10 @@
       </label>
       <p><label><input type="checkbox" name="bpa" value="1" {% if auto_policy and auto_policy.bpa %}checked{% endif %}> Eligible DMV private-industry-partner agreement</label></p>
       <div class="pricing-grid">
-        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" value="{{ '%.2f'|format(auto_policy[field]/100) if auto_policy else '' }}" placeholder="0.00"></label>{% endfor %}
+        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} value="{{ '%.2f'|format(auto_policy[field]/100) if auto_policy else '' }}" placeholder="0.00"></label>{% endfor %}
         <label>Description of other required charges<input maxlength="120" name="other_label" value="{{ auto_policy.other_label if auto_policy else '' }}" placeholder="Only if applicable"></label>
       </div>
+      <p class="ws-fee-note"><strong>Electronic filing:</strong> For eligible 2026 transactions, up to $37 combined ($30 service fee plus the actual $7 DMV transaction fee). Enter only your actual permitted charge. Do not charge this fee if you use a registration service or cannot complete electronic filing. Do not count the DMV transaction fee twice.</p>
       <p><strong>Smog:</strong> Set an amount only if it is charged on eligible used gasoline/hybrid vehicles. Known exempt vehicles get no smog charge. Ambiguous or missing vehicle data is flagged instead of guessing. Use the individual controls below for exceptions, including vehicles where smog was not charged or different fees apply.</p>
       <button type="submit" name="action" value="auto_policy" class="pricing-save">Save automatic pricing</button>
     </section>
@@ -95,10 +96,11 @@
       </label>
       <p><label><input type="checkbox" name="bpa" value="1"> Dealership has an eligible DMV private-industry-partner agreement (up to $85 document fee).</label></p>
       <div class="pricing-grid">
-        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" placeholder="0.00" required></label>{% endfor %}
+        {% for field, name in fee_fields %}<label>{{ name }} ($)<input type="number" step="0.01" min="0" name="{{ field }}" {% if field == "filing_cents" %}max="37"{% endif %} placeholder="0.00" required></label>{% endfor %}
         <label>Description of other required charges<input maxlength="120" name="other_label" placeholder="Only if applicable"></label>
       </div>
       <p><label><input type="checkbox" name="confirmed" value="1" required> I confirm these are all mandatory dealer charges actually payable by any customer for every selected vehicle, that the feed-price treatment is correct, and that fees are eligible under California law. I will review changes before advertising a revised price.</label></p>
+      <p class="ws-fee-note"><strong>Electronic filing:</strong> Up to $37 combined for eligible 2026 transactions, only to the extent actually charged. Do not charge it if you use a registration service or cannot complete electronic filing.</p>
       <p>Government taxes and registration costs paid directly by the customer are not part of this dealer-fee breakdown.</p>
       <button type="submit" name="action" value="save" class="pricing-save">Confirm &amp; publish pricing</button>
       <button type="submit" name="action" value="clear" formnovalidate>Remove selected individual overrides</button>
