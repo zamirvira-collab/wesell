@@ -4,20 +4,6 @@
 {% block title %}{{ dealer.name }} Inventory | WE-SELL{% endblock %}
 
 {% block content %}
-{% if wesell_dealership_rating_summary is defined %}
-  {% set ws_summary = wesell_dealership_rating_summary(dealer.id) %}
-  <section aria-label="Dealership customer rating" style="max-width:1280px;margin:12px auto;padding:0 18px">
-    {% if ws_summary.total %}
-      <strong>{{ '%.1f'|format(ws_summary.average) }} out of 5</strong> ·
-      <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">{{ ws_summary.total }}
-      verified purchase {{ 'review' if ws_summary.total == 1 else 'reviews' }}</a>
-    {% else %}
-      <small>No verified purchase reviews yet</small>
-    {% endif %}
-  </section>
-{% endif %}
-
-
 <style>
 :root {
     --ws-navy: #071d38;
@@ -49,7 +35,7 @@
         ),
         linear-gradient(135deg, #06172d, #123e64);
     color: white;
-    padding: 28px 24px 55px;
+    padding: 22px 24px 28px;
 }
 
 .showroom-container {
@@ -64,7 +50,7 @@
     color: #c9d8e8;
     text-decoration: none;
     font-size: 14px;
-    margin-bottom: 35px;
+    margin-bottom: 20px;
 }
 
 .showroom-back:hover {
@@ -72,10 +58,10 @@
 }
 
 .dealer-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
     align-items: center;
-    gap: 24px;
-    flex-wrap: wrap;
+    gap: 22px;
 }
 
 .dealer-logo {
@@ -94,82 +80,84 @@
 }
 
 .dealer-info {
-    flex: 1;
-    min-width: 240px;
-}
-
-.dealer-eyebrow {
-    color: var(--ws-gold);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 9px;
-}
-
-.dealer-info h1 {
-    font-size: clamp(30px, 4vw, 48px);
-    line-height: 1.15;
-    margin: 0 0 13px;
-    color: white;
-}
-
-.dealer-contact-details {
-    display: grid;
-    gap: 7px;
-}
-
-.dealer-address,
-.dealer-contact-line {
-    color: #c8d6e7;
-    font-size: 14px;
-    line-height: 1.7;
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.dealer-contact-line strong {
+.dealer-info h1 {
+    font-size: clamp(28px, 3.5vw, 42px);
+    line-height: 1.15;
+    margin: 0 0 8px;
     color: white;
-    font-weight: 700;
 }
 
+.dealer-address,.dealer-rating {
+    color: #d5e0eb;
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.dealer-rating {margin-top:6px;font-size:13px}
+.dealer-rating a {text-decoration:underline;text-underline-offset:3px}
 .dealer-logo img {
     width:100%;
     height:100%;
     object-fit:contain;
-    padding:9px;
+    padding:6px;
     border-radius:inherit;
 }
+.showroom-details {
+    max-width:1250px;
+    margin:22px auto 0;
+    padding:0 22px;
+}
+.showroom-details-panel {
+    background:white;
+    border:1px solid var(--ws-border);
+    border-radius:16px;
+    padding:20px 22px;
+    box-shadow:0 4px 18px rgba(5,28,55,.04);
+}
+.showroom-details-panel h2 {font-size:20px;margin:0 0 16px;color:var(--ws-navy)}
 .dealer-contact-groups {
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
-    gap:8px 20px;
-    max-width:690px;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+    gap:12px;
+    align-items:stretch;
 }
 .dealer-contact-group {
     min-width:0;
-    display:grid;
-    gap:2px;
-    padding:7px 0;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:14px 16px;
+    background:#f5f8fb;
+    border:1px solid #e3e9f0;
+    border-radius:10px;
 }
-.dealer-contact-group strong {color:#fff;font-size:14px}
-.dealer-contact-line a {color:#dce9f6;text-decoration:underline;text-underline-offset:3px}
-.dealer-contact-line a:hover {color:#fff}
-.dealer-contact-line a:focus-visible {outline:2px solid #ffc400;outline-offset:3px}
-.dealer-contact-group .dealer-contact-line {line-height:1.55}
-.dealer-contact-line .dealer-contact-label {font-size:12px;color:#c8d6e7;margin-right:4px}
+.dealer-contact-group h3 {color:var(--ws-navy);font-size:15px;margin:0 0 3px;letter-spacing:0}
+.dealer-contact-line {font-size:14px;line-height:1.45;color:#173047;overflow-wrap:anywhere}
+.dealer-contact-line a {color:#174c7d;text-decoration:underline;text-underline-offset:3px}
+.dealer-contact-line a:hover {color:#071d38}
+.dealer-contact-line a:focus-visible {outline:2px solid #174c7d;outline-offset:3px}
+.dealer-contact-label {font-size:12px;color:#516477;display:block;margin:0 0 2px}
+.dealer-hours,.dealer-description {white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.55;margin:0;color:#304b62}
+.dealer-description-block {margin-top:16px;padding-top:16px;border-top:1px solid var(--ws-border)}
+.dealer-description-block h3 {font-size:16px;margin:0 0 6px;color:var(--ws-navy)}
+.showroom-details-panel h2 + .dealer-description-block {margin-top:0;padding-top:0;border-top:0}
 
 .dealer-actions {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 25px;
+    margin-top: 20px;
 }
 
 .dealer-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 23px;
+    padding: 11px 18px;
     border-radius: 11px;
     text-decoration: none;
     font-size: 14px;
@@ -200,14 +188,14 @@
     background: rgba(255,255,255,.09);
     border: 1px solid rgba(255,255,255,.15);
     border-radius: 17px;
-    padding: 23px 32px;
+    padding: 16px 24px;
     text-align: center;
-    min-width: 155px;
+    min-width: 140px;
 }
 
 .dealer-summary strong {
     display: block;
-    font-size: 38px;
+    font-size: 32px;
     color: var(--ws-gold);
 }
 
@@ -218,7 +206,7 @@
 
 .inventory-wrap {
     max-width: 1250px;
-    margin: 38px auto 0;
+    margin: 26px auto 0;
     padding: 0 22px;
 }
 
@@ -562,12 +550,13 @@
 
 @media (max-width: 720px) {
     .showroom-hero {
-        padding: 25px 18px 40px;
+        padding: 18px 16px 24px;
     }
 
     .dealer-header {
-        align-items: flex-start;
-        gap: 17px;
+        grid-template-columns: auto minmax(0,1fr);
+        align-items: center;
+        gap: 14px;
     }
 
     .dealer-logo {
@@ -578,9 +567,22 @@
     }
 
     .dealer-summary {
-        margin-left: 0;
-        width: 100%;
+        grid-column:1/-1;
+        margin-left:0;
+        width:100%;
+        padding:9px 14px;
+        display:flex;
+        gap:10px;
+        align-items:center;
+        justify-content:center;
     }
+    .dealer-summary strong {font-size:23px}
+    .dealer-actions {gap:8px;margin-top:14px}
+    .dealer-action {padding:10px 12px;font-size:13px}
+    .showroom-details {padding:0 16px;margin-top:16px}
+    .showroom-details-panel {padding:16px}
+    .dealer-contact-groups {grid-template-columns:1fr}
+
 
     .inventory-layout {
         grid-template-columns: 1fr;
@@ -637,15 +639,7 @@
 
                 <div class="dealer-info">
 
-                    <div class="dealer-eyebrow">
-                        WE-SELL Dealership Showroom
-                    </div>
-
                     <h1>{{ dealer.name }}</h1>
-
-                    <!-- DEALERSHIP CONTACT INFORMATION -->
-
-                    <div class="dealer-contact-details">
 
                         <div class="dealer-address">
                             &#128205;
@@ -661,11 +655,23 @@
                             {% endif %}
                         </div>
 
-                        {% if showroom_contacts is defined %}
-                            {% include "_ws_showroom_contacts.html" %}
-                        {% endif %}
+                    {% if wesell_dealership_rating_summary is defined %}
+                      {% set ws_summary = wesell_dealership_rating_summary(dealer.id) %}
+                      {% if ws_summary.total %}
+                        <div class="dealer-rating" aria-label="Dealership customer rating">
+                          <strong>{{ '%.1f'|format(ws_summary.average) }} out of 5</strong> ·
+                          <a href="{{ url_for('wesell_public_dealer_reviews', dealer_id=dealer.id) }}">{{ ws_summary.total }}
+                          verified purchase {{ 'review' if ws_summary.total == 1 else 'reviews' }}</a>
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                </div>
 
-                    </div>
+                <div class="dealer-summary">
+                    <strong>{{ total }}</strong>
+                    <span>Available Vehicles</span>
+                </div>
+            </div>
 
                     <!-- SHOWROOM ACTION BUTTONS -->
 
@@ -700,36 +706,34 @@
 
                     </div>
 
-                </div>
+        </div>
+    </section>
 
-                <div class="dealer-summary">
-
-                    <strong>{{ total }}</strong>
-
-                    <span>Available Vehicles</span>
-
-                </div>
-
+    {% set has_contact_details = showroom_contacts is defined and (showroom_contacts.departments or showroom_contacts.website) %}
+    {% if has_contact_details or (showroom and (showroom.description or showroom.hours)) %}
+      <section class="showroom-details" aria-labelledby="ws-showroom-details">
+        <div class="showroom-details-panel">
+          <h2 id="ws-showroom-details">Dealership information</h2>
+          {% if has_contact_details or (showroom and showroom.hours) %}
+            <div class="dealer-contact-groups">
+              {% if has_contact_details %}{% include "_ws_showroom_contacts.html" %}{% endif %}
+              {% if showroom and showroom.hours %}
+                <section class="dealer-contact-group" aria-label="Business hours">
+                  <h3>Business hours</h3>
+                  <p class="dealer-hours">{{ showroom.hours }}</p>
+                </section>
+              {% endif %}
             </div>
-
+          {% endif %}
+          {% if showroom and showroom.description %}
+            <div class="dealer-description-block">
+              <h3>About {{ dealer.name }}</h3>
+              <p class="dealer-description">{{ showroom.description }}</p>
+            </div>
+          {% endif %}
         </div>
-
-    </section>
-{% if showroom and (showroom.description or showroom.hours) %}
-    <section aria-labelledby="ws-showroom-about" style="max-width:1280px;margin:24px auto;padding:0 18px;color:#173047">
-      <div style="border:1px solid #d8e4ed;border-radius:14px;padding:20px;display:grid;gap:12px;background:#fff">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <h2 id="ws-showroom-about" style="margin:0">About {{ dealer.name }}</h2>
-        </div>
-        {% if showroom.description %}<p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.description }}</p>{% endif %}
-        {% if showroom.hours %}
-          <div><h3 style="margin:0 0 4px">Business hours</h3><p style="margin:0;white-space:pre-line;overflow-wrap:anywhere">{{ showroom.hours }}</p></div>
-        {% endif %}
-      </div>
-    </section>
-{% endif %}
-
-
+      </section>
+    {% endif %}
 
     <!-- INVENTORY CONTENT -->
 

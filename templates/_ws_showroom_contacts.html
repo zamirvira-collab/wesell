@@ -1,21 +1,17 @@
-{% if showroom_contacts.departments %}
-<div class="dealer-contact-groups" aria-label="Dealership departments">
-    {% for department in showroom_contacts.departments %}
-    <section class="dealer-contact-group" aria-label="{{ department.label }} contact">
-        <strong>{{ department.label }}</strong>
-        {% if department.email %}
-        <div class="dealer-contact-line"><span class="dealer-contact-label">Email:</span> <a href="{{ department.email.href }}">{{ department.email.text }}</a></div>
-        {% endif %}
-        {% if department.phone %}
-        <div class="dealer-contact-line"><span class="dealer-contact-label">Phone:</span> <a href="{{ department.phone.href }}">{{ department.phone.text }}</a></div>
-        {% endif %}
-    </section>
-    {% endfor %}
-</div>
-{% endif %}
-{% if showroom_contacts.general %}
-<div class="dealer-contact-line"><strong>General email:</strong> <a href="{{ showroom_contacts.general.href }}">{{ showroom_contacts.general.text }}</a></div>
-{% endif %}
+{% for department in showroom_contacts.departments %}
+<section class="dealer-contact-group" aria-label="{{ department.label }} contact">
+    <h3>{{ department.label }}</h3>
+    {% if department.phone %}
+    <div class="dealer-contact-line"><span class="dealer-contact-label">Phone</span><a href="{{ department.phone.href }}">{{ department.phone.text }}</a></div>
+    {% endif %}
+    {% if department.email %}
+    <div class="dealer-contact-line"><span class="dealer-contact-label">Email</span><a href="{{ department.email.href }}">{{ department.email.text }}</a></div>
+    {% endif %}
+</section>
+{% endfor %}
 {% if showroom_contacts.website %}
-<div class="dealer-contact-line"><strong>Website:</strong> <a href="{{ showroom_contacts.website }}" target="_blank" rel="nofollow noopener noreferrer">Visit dealership website ↗</a></div>
+<section class="dealer-contact-group" aria-label="Dealership website">
+    <h3>Website</h3>
+    <div class="dealer-contact-line"><a href="{{ showroom_contacts.website }}" target="_blank" rel="nofollow noopener noreferrer">Visit dealership website ↗</a></div>
+</section>
 {% endif %}
