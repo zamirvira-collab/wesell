@@ -109,22 +109,92 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
         JOIN wesell_dealership_ratings r ON r.lead_id=l.id
         WHERE l.dealer_id=? AND l.status='sold_verified'
     """,(v["dealer_id"],)).fetchone()
-    related = conn.execute("""
-        SELECT v.id,v.year,v.make,v.model,v.trim,
-               v.price,v.mileage,v.image_url,
-               d.name AS dealer_name
-        FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
-        WHERE v.active=1 AND d.approved=1
-          AND v.condition IN ('new','used')
-          AND v.id<>? AND v.price>0
-        ORDER BY
-          CASE WHEN v.dealer_id=? THEN 0 ELSE 1 END,
-          CASE WHEN LOWER(v.make)=LOWER(?)
-            AND LOWER(v.model)=LOWER(?) THEN 0 ELSE 1 END,
-          ABS(CAST(v.price AS BIGINT)-?),v.id DESC
-        LIMIT 8
-    """,(v["id"],v["dealer_id"],v["make"],
-          v["model"],v["price"])).fetchall()
+    advertisements = conn.execute("""
+        WITH inventory AS (
+            SELECT v.id,v.dealer_id,v.year,v.make,v.model,
+                   v.trim,v.price,v.mileage,v.image_url,
+                   v.condition,v.vin,d.name AS dealer_name,
+                   LOWER(COALESCE(
+                       NULLIF(to_jsonb(v)->>'body_style',''),
+                       NULLIF(to_jsonb(v)->>'body_type',''),
+                       NULLIF(to_jsonb(v)->>'body_class',''),
+                       v.trim,''
+                   )) AS body_text
+            FROM vehicles v JOIN dealers d ON d.id=v.dealer_id
+            WHERE v.active=1 AND d.approved=1
+              AND v.price>0
+              AND v.condition IN ('new','used')
+        ),
+        classified AS (
+            SELECT *,
+                CASE
+                    WHEN body_text ~ 'pickup|pick-up|truck' THEN 'truck'
+                    WHEN body_text ~ 'sport utility|suv|crossover|multipurpose' THEN 'suv'
+                    WHEN body_text ~ 'sedan|saloon' THEN 'sedan'
+                    WHEN body_text ~ 'hatchback' THEN 'hatchback'
+                    WHEN body_text ~ 'minivan|mini-van' THEN 'minivan'
+                    WHEN body_text ~ 'convertible|cabriolet' THEN 'convertible'
+                    WHEN body_text ~ 'coupe' THEN 'coupe'
+                    WHEN body_text ~ 'wagon' THEN 'wagon'
+                    WHEN body_text ~ 'van' THEN 'van'
+                    ELSE ''
+                END AS body
+            FROM inventory
+        ),
+        target AS (
+            SELECT * FROM classified WHERE id=?
+        ),
+        scored AS (
+            SELECT c.*,
+                CASE WHEN c.dealer_id=t.dealer_id
+                     THEN 1 ELSE 0 END AS own_dealer,
+                CASE
+                    WHEN LOWER(c.make)=LOWER(t.make)
+                     AND LOWER(c.model)=LOWER(t.model) THEN 0
+                    WHEN c.body<>'' AND c.body=t.body THEN 1
+                    ELSE 2
+                END AS similarity,
+                CASE WHEN c.condition=t.condition
+                     THEN 0 ELSE 1 END AS condition_gap,
+                ABS(CAST(c.price AS BIGINT)-t.price) AS price_gap,
+                ABS(c.year-t.year) AS year_gap,
+                ABS(CAST(c.mileage AS BIGINT)-t.mileage) AS mileage_gap
+            FROM classified c CROSS JOIN target t
+            WHERE c.id<>t.id
+              AND TRIM(COALESCE(c.image_url,''))<>''
+              AND (
+                  TRIM(COALESCE(t.vin,''))=''
+                  OR UPPER(TRIM(COALESCE(c.vin,'')))
+                     <>UPPER(TRIM(t.vin))
+              )
+        ),
+        dealer_rank AS (
+            SELECT *,ROW_NUMBER() OVER (
+                PARTITION BY dealer_id
+                ORDER BY similarity,condition_gap,
+                    price_gap,year_gap,mileage_gap,id DESC
+            ) AS dealer_position
+            FROM scored
+            WHERE own_dealer=1 OR similarity<2
+        ),
+        ranked AS (
+            SELECT *,ROW_NUMBER() OVER (
+                PARTITION BY own_dealer
+                ORDER BY
+                    CASE WHEN own_dealer=0
+                         THEN dealer_position ELSE 1 END,
+                    similarity,condition_gap,
+                    price_gap,year_gap,mileage_gap,id DESC
+            ) AS display_position
+            FROM dealer_rank
+        )
+        SELECT * FROM ranked
+        WHERE display_position<=8
+        ORDER BY own_dealer,display_position
+    """,(v["id"],)).fetchall()
+
+    related = [r for r in advertisements if not r["own_dealer"]]
+    dealer_related = [r for r in advertisements if r["own_dealer"]]
     vin = (v.get("vin") or "").strip().upper()
     history, comparison = [], None
     if VIN.fullmatch(vin):
@@ -154,4 +224,4 @@ def build_context(conn, vehicle, identity_sql, equipment, flags):
     return dict(specs=specs(v,details), equipment=selected_labels(details.get("equipment"),equipment),
         flags=selected_labels(details.get("history_flags"),flags), history_url=safe_link(details.get("history_url")),
         nhtsa_stars=details.get("nhtsa_stars"),nhtsa_description=details.get("nhtsa_description"),
-        dealer=dealer,rating=rating,related=related,history=history,comparison=comparison,days=days)
+        dealer=dealer,rating=rating,related=related,dealer_related=dealer_related,history=history,comparison=comparison,days=days)
