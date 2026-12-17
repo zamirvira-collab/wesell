@@ -145,7 +145,23 @@
         scroll-margin-top: 100px;
     }
 }
+
+.ws-photo-inquiry {
+    display: none;
+}
+@media (max-width:800px) {
+    .ws-photo-inquiry {
+        display: block;
+        margin: 12px 0 16px;
+    }
+    .ws-photo-inquiry a {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+}
 </style>
+
 
 
 <div class="detailgrid ws-vehicle-detail">
@@ -246,6 +262,20 @@
 {% if ws_photos %}<span class="muted">{{ ws_photos|length }} vehicle photos</span>{% endif %}
 <button class="btn" id="ws-share" type="button">Share listing</button>
 </div>
+
+{% if not me or me.role == 'buyer' %}
+<div class="ws-photo-inquiry">
+{% if not me %}
+<a class="btn gold full" href="{{ url_for('register') }}">
+Create Account to Inquire →
+</a>
+{% else %}
+<a class="btn gold full" href="#ws-inquiry">
+Request an Appointment →
+</a>
+{% endif %}
+</div>
+{% endif %}
 <template id="ws-mobile-inquiry-anchor"></template>
 {% if listing_details %}{% include "_ws_vehicle_details.html" %}{% else %}<div class="panel"><h2>Vehicle details</h2><div class="specgrid"><div><small>Make</small><b>{{v.make}}</b></div><div><small>Model</small><b>{{v.model}}</b></div><div><small>Year</small><b>{{v.year}}</b></div><div><small>Mileage</small><b>{{'{:,}'.format(v.mileage)}} mi</b></div><div><small>VIN</small><b>{{v.vin or 'Ask dealership'}}</b></div><div><small>Trim</small><b>{{v.trim or '—'}}</b></div></div><p>{{v.description}}</p></div>{% endif %}</div><div class="ws-ad-column"><div class="panel" id="ws-inquiry"><div class="eyebrow blue">AVAILABLE TO INQUIRE</div><h1>{{v.year}} {{v.make}} {{v.model}} {{v.trim}}</h1><div class="price">${{'{:,}'.format(v.price)}}</div><p class="muted">{{v.dealer_name}} · {{v.city}}</p><hr><a class="btn" href="/ai-tools?vehicle={{ v.id }}">✦ Check price &amp; compare</a>{% if listing_details and v.price > 0 %}<p><a href="#ws-payment">Estimate monthly payment &amp; trade-in</a></p>{% endif %}<h3>Check availability or request a visit</h3><p>Send your request to WE-SELL. We will coordinate with the dealership before your appointment.</p>{% if me and me.role=='buyer' %}<form method="post" action="{{url_for('inquire',vid=v.id)}}">
       <!-- WESELL_DEALER_LEAD_EMAIL_V1 -->
