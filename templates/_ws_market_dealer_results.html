@@ -6,6 +6,34 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/market.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='wesell-market/dealer-search.css') }}">
+
+<style>
+.wm-shop-cards {
+    align-items: stretch;
+}
+.wm-shop-cards .wm-listing {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.wm-shop-cards .wm-listing-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.wm-shop-cards .wm-shop-price {
+    margin-top: auto;
+    padding-top: 8px;
+}
+.wm-shop-cards .wm-shop-detail {
+    margin-top: 12px;
+    min-height: 44px;
+}
+.wm-shop-distance {
+    color: #34566f;
+    font-size: 14px;
+}
+</style>
 <div class="wm-market wm-wrap wm-shop">
   <a href="{{ url_for('wesell_market_dealerships',condition=selected_condition) }}">← Start a new search</a>
   <header class="wm-shop-results-heading">
@@ -50,6 +78,12 @@
         <label>Sort by<select name="sort" form="wm-shop-filters">{% for key, label in [('recommended','Recommended'),('price-asc','Lowest price'),('price-desc','Highest price'),('mileage','Lowest mileage'),('year','Newest model year')] %}<option value="{{ key }}"{% if key == filters.sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
         <button type="submit" form="wm-shop-filters">Sort Results</button>
       </div>
+
+      {% if vehicles and not selected_zip %}
+        <p class="wm-shop-distance">Enter your ZIP code to see how far away each vehicle is.</p>
+      {% elif vehicles and selected_distance == 'nationwide' %}
+        <p class="wm-shop-distance">Choose a search radius to see estimated distances.</p>
+      {% endif %}
       <div class="wm-grid wm-shop-cards">
         {% for car in vehicles %}
           <article class="wm-listing">
@@ -59,7 +93,20 @@
             </a>
             <div class="wm-listing-info">
               <div class="wm-shop-listing-title"><h2>{{ car.year }} {{ car.make }} {{ car.model }} {{ car.trim or '' }}</h2></div>
-              <p>{{ '{:,}'.format(car.mileage) }} miles{% if car.city %} · {{ car.city }}{% endif %}</p>
+              <p>{{ '{:,}'.format(car.mileage) }} mi</p>
+              {% if car.city or car.id in vehicle_distances %}
+              <p class="wm-shop-distance">
+                {% if car.city %}{{ car.city }}{% endif %}
+                {% if car.id in vehicle_distances %}
+                  {% if car.city %} · {% endif %}
+                  {% if vehicle_distances[car.id] < 1 %}
+                    Est. under 1 mi away
+                  {% else %}
+                    Est. {{ '%.1f'|format(vehicle_distances[car.id]) }} mi away
+                  {% endif %}
+                {% endif %}
+              </p>
+              {% endif %}
               <p>{{ car.dealer_name }}</p>
               <strong class="wm-shop-price">${{ '{:,}'.format(car.price) }}</strong>
               <a class="wm-shop-detail" style="background:#f5b940;color:#132b43!important" href="{{ url_for('vehicle', vid=car.id, availability=1, _anchor='ws-inquiry') }}">Check Availability <span aria-hidden="true">→</span></a>

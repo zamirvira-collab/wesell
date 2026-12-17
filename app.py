@@ -1329,6 +1329,7 @@ def home():
 
 
 
+    vehicle_distances = {}
     origin = None
 
     if selected_zip and selected_distance != "nationwide":
@@ -1398,6 +1399,7 @@ def home():
                     if miles <= int(selected_distance):
 
                         nearby.append(vehicle)
+                        vehicle_distances[vehicle["id"]] = miles
 
 
 
@@ -1418,6 +1420,7 @@ def home():
         from flask import make_response
 
         context.update(results_page(context, selected_condition))
+        context["vehicle_distances"] = vehicle_distances
         response = make_response(render_template(
             "_ws_market_dealer_results.html", **context, makes=makes, q=q,
             selected_make=make, selected_zip=selected_zip,
