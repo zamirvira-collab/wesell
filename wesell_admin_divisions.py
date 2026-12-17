@@ -46,6 +46,8 @@ def route_allowed(rule, active, args, view_args):
     if first == "employees" and len(parts) == 1:
         return True  # division-scoped roster, existing corporate owner authentication required
     if first == "employees" and parts[1:] in (["<int:identifier>", "hr"], ["record-requests"],
+            ["time-attendance"], ["<int:identifier>", "time"], ["<int:identifier>", "time", "<int:sid>"],
+            ["<int:identifier>", "time", "requests", "<int:rid>"],
             ["lifecycle"], ["<int:identifier>", "lifecycle"], ["<int:identifier>", "lifecycle", "<int:case_id>"],
             ["<int:identifier>", "documents"], ["<int:identifier>", "documents", "<doc_id>", "action"],
             ["<int:identifier>", "documents", "<doc_id>", "download"], ["<int:identifier>", "documents", "<doc_id>", "history"]):

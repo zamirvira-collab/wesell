@@ -1,0 +1,23 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Time &amp; Attendance{% endblock %}
+{% block content %}
+{% include 'wesell/_time_style.html' %}
+<a href="{{ url_for('owner_portal.staff_home') }}">← Employee portal</a><h1 style="margin-top:16px">Time &amp; Attendance</h1>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+<section class="time-clock">
+{% if not current %}<h2>Clocked out</h2><p>Record your actual work start when you begin working.</p>
+{% elif active_break %}<h2>{{ 'On paid rest' if active_break.kind=='rest' else 'On meal break' }}</h2><p>Break started {{ display(active_break.start) }}</p>
+{% else %}<h2>Clocked in</h2><p>Shift started {{ display(current.start_at) }}</p>{% endif %}
+<form method="post" class="time-links"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="expected" value="{{ expected }}">
+{% if not current %}<button class="time-primary" name="action" value="in">Clock in</button>
+{% elif not active_break %}<button name="action" value="meal_start">Start meal break</button><button name="action" value="rest_start">Start paid rest</button><button class="time-primary" name="action" value="out">Clock out</button>
+{% elif active_break.kind=='rest' %}<button name="action" value="rest_end">End rest</button><button class="time-primary" name="action" value="rest_end_out">End rest &amp; clock out</button>
+{% else %}<button name="action" value="meal_end_duty_free">End meal — fully duty-free</button><button name="action" value="meal_end_worked">End meal — worked / interrupted</button><button name="action" value="meal_end_duty_free_out">Duty-free meal end &amp; clock out</button><button class="time-primary" name="action" value="meal_end_worked_out">Worked meal end &amp; clock out</button>{% endif %}
+</form>
+{% if active_break and active_break.kind!='rest' %}<p>Choose duty-free only if you were relieved of all duties and free to leave for the entire meal. Otherwise choose worked / interrupted.</p>{% endif %}
+</section>
+<section class="panel"><h2>Your weekly time report</h2>{% include 'wesell/_time_report.html' %}</section>
+<section class="panel"><h2>Your timecards</h2>{% include 'wesell/_time_shift_rows.html' %}</section>
+<section class="panel"><h2>Your correction requests</h2>{% include 'wesell/_time_request_rows.html' %}<div class="time-links" style="margin-top:12px">{% if requests_page>1 %}<a href="?week={{ week }}&amp;requests_page={{ requests_page-1 }}">Previous</a>{% endif %}<span>Page {{ requests_page }}</span>{% if requests_more %}<a href="?week={{ week }}&amp;requests_page={{ requests_page+1 }}">Next</a>{% endif %}</div></section>
+<section class="panel" id="correction"><h2>Report a missing shift</h2>{% include 'wesell/_time_proposal.html' %}<p class="time-muted">For missed or incorrect punches, open the timecard and propose a correction instead. If your time is disputed or the portal is unavailable, contact Administration to report actual hours worked.</p></section>
+{% endblock %}

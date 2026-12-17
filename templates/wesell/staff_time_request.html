@@ -1,0 +1,11 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Your time correction{% endblock %}
+{% block content %}
+{% include 'wesell/_time_style.html' %}
+<a href="{{ url_for('owner_portal.time_staff_home') }}">← Time &amp; Attendance</a><h1 style="margin-top:16px">Correction request {{ r.id }}</h1>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+<p>{{ reasons[r.reason] }} · {{ request_states[r.status] }}</p>
+{% if r.shift_id %}<p><a href="{{ url_for('owner_portal.time_staff_shift',sid=r.shift_id) }}">View timecard</a></p>{% endif %}
+<div class="time-layout"><section class="panel"><h2>Time record at submission</h2>{% if previous %}{% set data=previous %}{% include 'wesell/_time_snapshot.html' %}{% else %}<p>No timecard was recorded.</p>{% endif %}</section><section class="panel"><h2>Proposed corrected record</h2>{% set data=proposed %}{% include 'wesell/_time_snapshot.html' %}</section></div>
+{% if r.status!='pending' %}<section class="panel"><h2>Recorded decision</h2><p>{{ request_states[r.status] }} · {{ display(r.reviewed_at) }}</p>{% if r.decision_reason %}<p>{{ denial[r.decision_reason] }}</p><p>If the record remains incorrect, submit a new correction or contact Administration.</p>{% endif %}</section>{% endif %}
+{% endblock %}

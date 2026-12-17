@@ -1,0 +1,2 @@
+<h2>Original clock punches</h2><div class="time-punches">{% for p in punches %}<div><strong>{{ punch_labels[p.kind] }}</strong><p>{{ display(p.happened_at) }} · {{ p.happened_at }}</p></div>{% else %}<p>No original clock punches; this timecard was created through a reviewed correction.</p>{% endfor %}</div>
+<h2 style="margin-top:20px">Review history</h2><div class="time-punches">{% for e in events %}<div><strong>{{ e.action|replace('_',' ')|capitalize }}</strong><p>{{ display(e.created_at) }}</p></div>{% else %}<p>No review events yet.</p>{% endfor %}</div>

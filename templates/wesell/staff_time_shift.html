@@ -1,0 +1,11 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Your timecard{% endblock %}
+{% block content %}
+{% include 'wesell/_time_style.html' %}
+<a href="{{ url_for('owner_portal.time_staff_home',week=shift_week) }}">← Time &amp; Attendance</a><h1 style="margin-top:16px">Timecard {{ shift.id }}</h1>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+<section class="panel"><h2>Current time record</h2>{% include 'wesell/_time_shift_details.html' %}</section>
+<section class="panel"><h2>Correction history</h2>{% include 'wesell/_time_request_rows.html' %}<div class="time-links" style="margin-top:12px">{% if requests_page>1 %}<a href="?requests_page={{ requests_page-1 }}">Previous</a>{% endif %}<span>Page {{ requests_page }}</span>{% if requests_more %}<a href="?requests_page={{ requests_page+1 }}">Next</a>{% endif %}</div></section>
+{% if pending %}<p class="notice">A correction is awaiting review. If additional time needs to be reported before it is resolved, contact Administration.</p>{% else %}<section class="panel" id="correction"><h2>Request a correction</h2>{% include 'wesell/_time_proposal.html' %}</section>{% endif %}
+<section class="panel">{% include 'wesell/_time_audit.html' %}</section>
+{% endblock %}

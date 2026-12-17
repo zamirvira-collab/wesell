@@ -34,6 +34,8 @@ def init_schema(conn):
     init_documents(conn)
     from wesell_hr_lifecycle import init_schema as init_lifecycle
     init_lifecycle(conn)
+    from wesell_hr_time import init_schema as init_time
+    init_time(conn)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS wesell_hr_profiles (
             employee_id BIGINT PRIMARY KEY REFERENCES wesell_employee_roster(id),
@@ -300,6 +302,8 @@ def register_routes(portal, db, owner_required, csrf, verify_csrf):
     register_documents(portal, db, owner_required, csrf, verify_csrf)
     from wesell_hr_lifecycle import register_routes as register_lifecycle
     register_lifecycle(portal, db, owner_required, csrf, verify_csrf)
+    from wesell_hr_time import register_routes as register_time
+    register_time(portal, db, owner_required, csrf, verify_csrf)
 
     @portal.route("/employees/<int:identifier>/hr", methods=["GET", "POST"])
     @owner_required

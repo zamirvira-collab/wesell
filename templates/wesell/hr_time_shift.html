@@ -1,0 +1,13 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Review timecard{% endblock %}
+{% block content %}
+{% include 'wesell/_time_style.html' %}
+<div class="hr-heading"><div><h1>Timecard {{ shift.id }}</h1><p>{{ roster.name }} · {{ 'Open' if not shift.end_at else 'Reviewed' if shift.reviewed_at else 'Awaiting review' }}</p></div><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.time_admin_employee',identifier=roster.id,week=shift_week) }}">Employee time</a></div>
+<section class="hr-panel"><h2>Current time record</h2>{% include 'wesell/_time_shift_details.html' %}</section>
+<section class="hr-panel"><h2>Timesheet review</h2>{% if pending %}<p class="time-alert">A correction is under review. Resolve the request before approving this timecard.</p>{% endif %}
+{% if shift.reviewed_at or (shift.end_at and not pending) %}<form method="post" class="time-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="expected_revision" value="{{ shift.revision }}"><input type="hidden" name="action" value="{{ 'reopen' if shift.reviewed_at else 'review' }}"><label class="time-confirm"><input type="checkbox" name="confirm" value="yes" required>{{ 'Reopen this timecard for further review.' if shift.reviewed_at else 'I reviewed this timecard and its actual recorded time. This is not a payroll authorization or legal overtime determination.' }}</label><button>{{ 'Reopen review' if shift.reviewed_at else 'Mark timecard reviewed' }}</button></form>{% elif not shift.end_at %}<p>Timecard remains open until the employee clocks out or a correction is accepted.</p>{% endif %}
+</section>
+<section class="hr-panel"><h2>Correction history</h2>{% include 'wesell/_time_request_rows.html' %}<div class="hr-page">{% if requests_page>1 %}<a href="?requests_page={{ requests_page-1 }}">Previous</a>{% endif %}<span>Page {{ requests_page }}</span>{% if requests_more %}<a href="?requests_page={{ requests_page+1 }}">Next</a>{% endif %}</div></section>
+{% if not pending %}<section class="hr-panel" id="correction"><h2>Propose a time correction</h2>{% include 'wesell/_time_proposal.html' %}</section>{% endif %}
+<section class="hr-panel">{% include 'wesell/_time_audit.html' %}</section>
+{% endblock %}

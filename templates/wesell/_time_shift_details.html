@@ -1,0 +1,8 @@
+<div class="time-stats">
+<div class="time-stat">Recorded work<strong>{{ duration(shift.totals.recorded) if shift.totals else 'In progress' }}</strong></div>
+<div class="time-stat">Duty-free meals excluded<strong>{{ duration(shift.totals.meal) if shift.totals else '—' }}</strong></div>
+<div class="time-stat">Paid rest included<strong>{{ duration(shift.totals.rest) if shift.totals else '—' }}</strong></div></div>
+{% if shift.meal_review %}<p class="time-alert">One or more short or interrupted meals remain included in recorded work for review.</p>{% endif %}
+{% if shift.meal_timing_review %}<p class="time-alert">Meal timing or number of recorded duty-free meals needs review. This is an indicator, not a compliance finding.</p>{% endif %}
+{% set data=shift.data %}{% include 'wesell/_time_snapshot.html' %}
+<p class="time-muted">{{ 'Initially recorded by clock punches' if shift.source=='clock' else 'Created from an accepted missing-shift correction' }}. {% if shift.reviewed_at %}Reviewed {{ display(shift.reviewed_at) }}.{% else %}Not yet reviewed.{% endif %}</p>

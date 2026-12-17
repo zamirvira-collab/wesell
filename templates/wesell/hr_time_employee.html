@@ -1,0 +1,10 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Employee time &amp; attendance{% endblock %}
+{% block content %}
+{% include 'wesell/_time_style.html' %}
+<div class="hr-heading"><div><h1>Time &amp; Attendance</h1><p>{{ roster.name }}{% if roster.archived_at %} · Archived roster entry{% endif %}</p></div><div class="time-links"><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id) }}">HR profile</a><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.time_admin_queue') }}">All timecards</a></div></div>
+<section class="hr-panel"><h2>Weekly time report</h2>{% include 'wesell/_time_report.html' %}</section>
+<section class="hr-panel"><h2>Timecards in this reporting week</h2>{% include 'wesell/_time_shift_rows.html' %}</section>
+<section class="hr-panel"><h2>Correction requests</h2>{% include 'wesell/_time_request_rows.html' %}<div class="hr-page">{% if requests_page>1 %}<a href="?week={{ week }}&amp;requests_page={{ requests_page-1 }}">Previous</a>{% endif %}<span>Page {{ requests_page }}</span>{% if requests_more %}<a href="?week={{ week }}&amp;requests_page={{ requests_page+1 }}">Next</a>{% endif %}</div></section>
+<section class="hr-panel" id="correction"><h2>Record a missing shift</h2><p class="time-muted">Submit a correction for review rather than inserting an unverified timecard. The employee can see the decision in their own portal while they have access.</p>{% include 'wesell/_time_proposal.html' %}</section>
+{% endblock %}
