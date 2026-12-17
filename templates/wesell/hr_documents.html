@@ -1,0 +1,23 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Employment documents{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>Employment Documents</h1><p>{{ roster.name }} · {{ roster.email }}</p></div><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id) }}">Back to employee profile</a></div>
+<section class="hr-panel"><h2>Document vault</h2>
+{% if ready %}<p class="hr-notice">Upload a private PDF for the HR file or prepare a document for employee signature. Signature drafts remain private until issued. Use approved, security-scanned PDFs; do not upload identity, tax, medical or payroll documents.</p>
+<form class="hr-form" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="hr-fields"><label>Document title<input name="title" maxlength="120" required placeholder="Employment agreement"></label><label>Category<select name="kind" required>{% for k,v in kinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Purpose<select name="purpose"><option value="file">Private HR file</option><option value="signature">Prepare for employee signature</option></select></label><label>PDF file (maximum 5 MB, 100 pages)<input type="file" name="pdf" accept=".pdf,application/pdf" required></label></div>
+<button>Save document</button></form>
+{% else %}<p class="hr-notice">The encrypted document vault is not configured.</p>{% endif %}
+{% if not signing %}<p class="hr-notice">Electronic signature publication is disabled.</p>{% endif %}
+</section>
+<section class="hr-panel"><h2>Document register</h2><div class="hr-table"><table><thead><tr><th>Document</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for doc in docs %}<tr><td><strong>{{ doc.title }}</strong><small>{{ kinds[doc.kind] }} · {{ doc.filename }}</small><small>Added {{ doc.created_at }}</small></td><td><span class="hr-tag {{ 'green' if doc.status=='signed' else 'amber' if doc.status=='pending' else '' }}">{{ statuses[doc.status] }}</span></td><td>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a href="{{ url_for('owner_portal.employee_document_download',identifier=roster.id,doc_id=doc.id) }}">PDF</a><a href="{{ url_for('owner_portal.employee_document_history',identifier=roster.id,doc_id=doc.id) }}">History</a>
+{% if doc.status=='signed' %}<a href="{{ url_for('owner_portal.employee_document_download',identifier=roster.id,doc_id=doc.id,package=1) }}">Signed record ZIP</a>{% endif %}
+{% if doc.status=='draft' and signing and not roster.archived_at %}<form method="post" action="{{ url_for('owner_portal.employee_document_action',identifier=roster.id,doc_id=doc.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="action" value="publish">Issue for signature</button></form>{% endif %}
+{% if doc.status in ('draft','pending') %}<form method="post" action="{{ url_for('owner_portal.employee_document_action',identifier=roster.id,doc_id=doc.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="hr-secondary" name="action" value="cancel">Cancel</button></form>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="3">No documents in this employee’s file.</td></tr>{% endfor %}</tbody></table></div>
+<div class="hr-page">{% if page>1 %}<a href="{{ url_for('owner_portal.employee_documents',identifier=roster.id,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.employee_documents',identifier=roster.id,page=page+1) }}">Next</a>{% endif %}</div>
+<p class="hr-notice">Issuing a document makes it available in the employee’s own portal. No email is sent automatically. Signed files cannot be replaced or edited; the receipt is tied to the original PDF.</p></section>
+{% endblock %}

@@ -178,6 +178,7 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
     register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
     from wesell_hr import register_routes as register_hr_routes, summary as hr_totals, today as hr_today
     register_hr_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
+    from wesell_hr_documents import signing_enabled
     @portal.route("/employees", methods=["GET","POST"])
     @owner_required
     def employee_management():
@@ -208,7 +209,7 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
             """, (division,)).fetchall()
         response = make_response(render_template("wesell/employee_management.html",
             rows=rows[:PAGE_SIZE],more=len(rows)>PAGE_SIZE,summary=summary,history=history,hr_summary=hr_summary,
-            roles=ROLES,scope=ROLE_SCOPE,query=query,role=role,state=state,page=page,csrf=owner_csrf()))
+            roles=ROLES,scope=ROLE_SCOPE,query=query,role=role,state=state,page=page,csrf=owner_csrf(),hr_signing=signing_enabled()))
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Referrer-Policy"]="no-referrer"
         return response

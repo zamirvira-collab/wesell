@@ -1,0 +1,10 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Employment documents{% endblock %}
+{% block content %}
+<a href="{{ url_for('owner_portal.staff_home') }}">← Employee portal</a><h1 style="margin-top:16px">Employment Documents</h1>
+<p>Review documents issued to you, sign electronically if you choose, and retain copies.</p>
+<section class="panel"><div class="table"><table><thead><tr><th>Document</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for doc in docs %}<tr><td><strong>{{ doc.title }}</strong><br><span class="muted">{{ kinds[doc.kind] }} · {{ doc.published_at }}</span></td><td>{{ statuses[doc.status] }}</td><td><a class="btn" href="{{ url_for('owner_portal.staff_document',doc_id=doc.id) }}">{{ 'Review document' if doc.status=='pending' else 'View record' }}</a></td></tr>
+{% else %}<tr><td colspan="3">No employment documents have been issued to you.</td></tr>{% endfor %}
+</tbody></table></div><div class="flex" style="margin-top:15px">{% if page>1 %}<a href="{{ url_for('owner_portal.staff_documents',page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.staff_documents',page=page+1) }}">Next</a>{% endif %}</div></section>
+{% endblock %}

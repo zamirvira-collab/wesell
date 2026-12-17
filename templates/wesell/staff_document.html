@@ -1,0 +1,19 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Review employment document{% endblock %}
+{% block content %}
+<a href="{{ url_for('owner_portal.staff_documents') }}">← Employment documents</a>
+<h1 style="margin-top:16px">{{ doc.title }}</h1><p>{{ status }}</p>
+{% for message in get_flashed_messages() %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+<section class="panel"><h2>Original document</h2><p>{{ doc.filename }}</p><a class="btn" href="{{ url_for('owner_portal.staff_document_download',doc_id=doc.id) }}">Download PDF</a>
+<details style="margin-top:14px"><summary>Document integrity reference</summary><p class="muted" style="overflow-wrap:anywhere">SHA-256: {{ doc.pdf_sha256 }}</p></details>
+{% if doc.status=='signed' %}<p class="success">Signed {{ doc.signed_at }}. Keep a copy of your document and signature receipt.</p><a class="btn" href="{{ url_for('owner_portal.staff_document_download',doc_id=doc.id,package=1) }}">Download signed record ZIP</a>{% endif %}</section>
+{% if doc.status=='pending' %}
+<section class="panel"><h2>Confirm electronic signature</h2><p>Download and read the complete document before signing. Use a new authenticator code rather than the code you used to sign in.</p>
+<form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pdf_sha256" value="{{ doc.pdf_sha256 }}"><input type="hidden" name="action" value="sign">
+<label>Full name ({{ employee.name }})<input name="typed_name" maxlength="120" required autocomplete="name"></label>
+<label style="display:flex;align-items:flex-start;gap:10px;font-weight:normal"><input style="width:auto;margin-top:4px" type="checkbox" required name="consent" value="yes"><span>{{ consent }}</span></label>
+<label>Employee account password<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+<label>New 6-digit authenticator code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label><button>Sign document</button></form></section>
+<section class="panel"><h2>Prefer another signing method?</h2><p>You can decline electronic signing and contact Administration to arrange another method. This does not record a signature.</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" name="action" value="decline">Decline electronic signing</button></form></section>
+{% endif %}
+{% endblock %}

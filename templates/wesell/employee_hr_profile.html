@@ -1,7 +1,7 @@
 {% extends "wesell/hr_base.html" %}
 {% block title %}Employee HR record{% endblock %}
 {% block content %}
-<div class="hr-heading"><div><h1>{{ roster.name }}</h1><p>{{ roles[roster.role] }} · {{ roster.email }}</p></div><div><span class="hr-tag{% if not roster.archived_at %} green{% endif %}">{{ 'Archived roster entry' if roster.archived_at else 'Current roster entry' }}</span>{% if roster.role in ('sales','finance') and not roster.archived_at %} <a class="hr-button hr-secondary" href="{{ url_for('owner_portal.staff_access',identifier=roster.id) }}">Manage login access</a>{% endif %}</div></div>
+<div class="hr-heading"><div><h1>{{ roster.name }}</h1><p>{{ roles[roster.role] }} · {{ roster.email }}</p></div><div><span class="hr-tag{% if not roster.archived_at %} green{% endif %}">{{ 'Archived roster entry' if roster.archived_at else 'Current roster entry' }}</span> <a class="hr-button" href="{{ url_for('owner_portal.employee_documents',identifier=roster.id) }}">Employment documents</a>{% if (hr_signing or roster.role in ('sales','finance')) and not roster.archived_at %} <a class="hr-button hr-secondary" href="{{ url_for('owner_portal.staff_access',identifier=roster.id) }}">Manage login access</a>{% endif %}</div></div>
 <div class="hr-grid">
 <div>
 <section class="hr-panel"><h2>Employment profile</h2>

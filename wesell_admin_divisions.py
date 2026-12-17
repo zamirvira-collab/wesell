@@ -45,7 +45,9 @@ def route_allowed(rule, active, args, view_args):
         return tab in TABS[active] and section in SECTIONS[active] and (not section or tab == "overview")
     if first == "employees" and len(parts) == 1:
         return True  # division-scoped roster, existing corporate owner authentication required
-    if first == "employees" and parts[1:] in (["<int:identifier>", "hr"], ["record-requests"]):
+    if first == "employees" and parts[1:] in (["<int:identifier>", "hr"], ["record-requests"],
+            ["<int:identifier>", "documents"], ["<int:identifier>", "documents", "<doc_id>", "action"],
+            ["<int:identifier>", "documents", "<doc_id>", "download"], ["<int:identifier>", "documents", "<doc_id>", "history"]):
         return active == CARS
     if first in ("staff", "staff-access"):
         return active == CARS  # individual staff routes enforce separate authorization

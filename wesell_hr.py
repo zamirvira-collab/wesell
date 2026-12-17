@@ -30,6 +30,8 @@ PAGE_SIZE = 40
 
 
 def init_schema(conn):
+    from wesell_hr_documents import init_schema as init_documents
+    init_documents(conn)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS wesell_hr_profiles (
             employee_id BIGINT PRIMARY KEY REFERENCES wesell_employee_roster(id),
@@ -292,6 +294,8 @@ def private_response(template, **context):
 
 def register_routes(portal, db, owner_required, csrf, verify_csrf):
     from wesell_admin_employees import ROLES
+    from wesell_hr_documents import register_routes as register_documents, signing_enabled
+    register_documents(portal, db, owner_required, csrf, verify_csrf)
 
     @portal.route("/employees/<int:identifier>/hr", methods=["GET", "POST"])
     @owner_required
@@ -317,7 +321,7 @@ def register_routes(portal, db, owner_required, csrf, verify_csrf):
             request_page=request_page, record_page=record_page,
             more_requests=len(requests)>PAGE_SIZE, more_records=len(records)>PAGE_SIZE,
             request_types=REQUEST_TYPES, record_types=RECORD_TYPES, employment_types=EMPLOYMENT_TYPES,
-            roles=ROLES, today=today().isoformat(), csrf=csrf())
+            roles=ROLES, today=today().isoformat(), csrf=csrf(), hr_signing=signing_enabled())
 
     @portal.get("/employees/record-requests")
     @owner_required

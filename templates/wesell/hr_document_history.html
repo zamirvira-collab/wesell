@@ -1,0 +1,7 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Document history{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>{{ doc.title }}</h1><p>{{ roster.name }} · {{ statuses[doc.status] }}</p></div><a class="hr-button hr-secondary" href="{{ url_for('owner_portal.employee_documents',identifier=roster.id) }}">Back to documents</a></div>
+<section class="hr-panel"><h2>Document integrity</h2><p>{{ doc.filename }}</p><p>Original PDF SHA-256</p><code style="overflow-wrap:anywhere">{{ doc.pdf_sha256 }}</code>{% if doc.signed_at %}<p>Signed {{ doc.signed_at }}</p><a href="{{ url_for('owner_portal.employee_document_download',identifier=roster.id,doc_id=doc.id,package=1) }}">Download signed record ZIP</a>{% endif %}</section>
+<section class="hr-panel"><h2>Recent activity</h2><div class="hr-events">{% for e in events %}<div class="hr-event"><strong>{{ e.action|replace('_',' ')|capitalize }}</strong> · {{ 'Corporate administrator' if e.actor=='owner' else 'Employee' }}<small>{{ e.created_at }}</small></div>{% else %}<p>No activity recorded.</p>{% endfor %}</div></section>
+{% endblock %}

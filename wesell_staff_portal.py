@@ -32,15 +32,32 @@ PAGE = 40
 STAFF_PASSWORD_METHOD = "pbkdf2:sha256:1000000"
 
 
-def mfa_cipher():
+def _cipher_for(name):
     try:
-        return Fernet(os.environ.get("WESELL_STAFF_MFA_KEY", "").encode("ascii"))
+        return Fernet(os.environ.get(name, "").encode("ascii"))
     except (ValueError, TypeError):
         return None
 
 
+def mfa_cipher():
+    # Preserve any existing staff key. HR-only deployments use an independent key.
+    if os.environ.get("WESELL_STAFF_MFA_KEY"):
+        return _cipher_for("WESELL_STAFF_MFA_KEY")
+    return _cipher_for("WESELL_HR_MFA_KEY")
+
+
 def enabled():
-    return os.environ.get("WESELL_STAFF_PORTAL_ENABLED") == "1" and mfa_cipher() is not None
+    # Business access remains opt-in and is not enabled by HR signing configuration.
+    return os.environ.get("WESELL_STAFF_PORTAL_ENABLED") == "1" and _cipher_for("WESELL_STAFF_MFA_KEY") is not None
+
+
+def hr_access_enabled():
+    from wesell_hr_documents import signing_enabled
+    return signing_enabled() and mfa_cipher() is not None
+
+
+def access_enabled():
+    return enabled() or hr_access_enabled()
 
 
 def totp(secret, counter):
@@ -167,7 +184,7 @@ def roster_record(conn, identifier, lock=False):
 
 
 def valid_roster(row):
-    return row and row["archived_at"] is None and row["role"] in POLICY
+    return row and row["archived_at"] is None and ((enabled() and row["role"] in POLICY) or hr_access_enabled())
 
 
 def employee_for_session(conn, lock=False):
@@ -180,10 +197,10 @@ def employee_for_session(conn, lock=False):
     return conn.execute("""
         SELECT r.id,r.name,r.email,r.role FROM wesell_employee_roster r
         JOIN wesell_staff_accounts a ON a.employee_id=r.id
-        WHERE r.division='cars' AND r.archived_at IS NULL AND r.role IN ('sales','finance')
+        WHERE r.division='cars' AND r.archived_at IS NULL AND ((? AND r.role IN ('sales','finance')) OR ?)
         AND EXISTS (SELECT 1 FROM wesell_staff_mfa m WHERE m.employee_id=r.id AND m.enrollment_hash IS NULL AND m.last_counter>=0)
         AND a.enabled=1 AND a.session_hash=? AND a.session_expires>?
-    """ + (" FOR UPDATE OF r,a" if lock else ""), (digest(token),stamp(now()))).fetchone()
+    """ + (" FOR UPDATE OF r,a" if lock else ""), (enabled(),hr_access_enabled(),digest(token),stamp(now()))).fetchone()
 
 
 def staff_csrf():
@@ -231,6 +248,10 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
         if g.get("ws_admin_division")!="cars" or not enabled():
             abort(404)
 
+    def require_login_cars():
+        if g.get("ws_admin_division")!="cars" or not access_enabled():
+            abort(404)
+
     @portal.route("/staff-access/<int:identifier>", methods=["GET","POST"])
     @owner_required
     def staff_access(identifier):
@@ -248,7 +269,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
                     revoke(conn,identifier)
                     audit(conn,identifier,"access_revoked","Corporate administrator revoked employee access.")
                 else:
-                    require_cars()
+                    require_login_cars()
                     if not valid_roster(roster):
                         abort(403)
                     if action=="invite":
@@ -260,6 +281,8 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
                             (identifier,digest(code),stamp(now()+timedelta(hours=24))))
                         audit(conn,identifier,"invite_issued","Corporate administrator issued one-time activation code.")
                     elif action in ("assign","unassign"):
+                        if not enabled() or roster["role"] not in POLICY:
+                            abort(403)
                         dealer_id = request.form.get("dealer_id",type=int)
                         if not dealer_id or not conn.execute("SELECT id FROM dealers WHERE id=?",(dealer_id,)).fetchone():
                             abort(404)
@@ -279,7 +302,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
             history = conn.execute("""SELECT action,detail,created_at FROM wesell_staff_activity
                 WHERE employee_id=? ORDER BY id DESC LIMIT 50""",(identifier,)).fetchall()
         return private("wesell/staff_access.html",roster=roster,account=account,code=code,assigned=assigned,
-                       dealers=dealers,query=query,history=history,ready=enabled() and valid_roster(roster),csrf=owner_csrf())
+                       dealers=dealers,query=query,history=history,ready=bool(valid_roster(roster)),business_ready=enabled() and roster["role"] in POLICY and not roster["archived_at"],csrf=owner_csrf())
 
     @portal.route("/staff/payment-reviews", methods=["GET","POST"])
     @owner_required
@@ -387,7 +410,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
 
     @portal.route("/staff/activate", methods=["GET","POST"])
     def staff_activate():
-        require_cars()
+        require_login_cars()
         message = ""
         pending = session.get("ws_staff_enrollment")
         if isinstance(pending, str) and 32 <= len(pending) <= 128:
@@ -449,7 +472,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
 
     @portal.route("/staff/login", methods=["GET","POST"])
     def staff_login():
-        require_cars()
+        require_login_cars()
         message = ""
         if request.method=="POST":
             verify_staff_csrf()
@@ -482,7 +505,7 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
 
     @portal.post("/staff/logout")
     def staff_logout():
-        require_cars()
+        require_login_cars()
         verify_staff_csrf()
         with db() as conn:
             employee=employee_for_session(conn,True)
@@ -494,12 +517,12 @@ def register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_c
 
     @portal.get("/staff/")
     def staff_home():
-        require_cars()
+        require_login_cars()
         with db() as conn:
             employee=employee_for_session(conn)
         if not employee:
             return redirect(url_for("owner_portal.staff_login"))
-        return private("wesell/staff_home.html",employee=employee,options=POLICY[employee["role"]],labels=LABELS,csrf=staff_csrf())
+        return private("wesell/staff_home.html",employee=employee,options=POLICY.get(employee["role"],{}) if enabled() else {},labels=LABELS,hr_documents=hr_access_enabled(),business_enabled=enabled(),csrf=staff_csrf())
 
     @portal.route("/staff/work/<section>",methods=["GET","POST"])
     def staff_work(section):
