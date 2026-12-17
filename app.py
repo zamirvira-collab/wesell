@@ -4344,7 +4344,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
             <select name="status" id="inventory-status">{% for key, label in [('', 'All listings'), ('active','Active'), ('inactive','Inactive'), ('missing','Missing description')] %}<option value="{{ key }}"{% if selected == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             <button>Search</button>
             {% if selected or search %}<a href="{{ url_for('dealer_dashboard', view='inventory') }}">Clear</a>{% endif %}
-            {% if dealer.approved %}<a class="button ws-public-inventory-button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}">View Public Inventory <span aria-hidden="true">→</span></a>{% endif %}
+            {% if dealer.approved %}<a class="button ws-public-inventory-button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View Public Inventory <span aria-hidden="true">→</span></a>{% endif %}
           </form>
           <div class="panel">
           {% if rows %}
@@ -4402,7 +4402,7 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
 
       {% elif tab == 'settings' %}
         <div class="page-head"><div><h1>Dealership Settings</h1><p>Manage what shoppers see and where new inquiry alerts go.</p></div>
-          {% if dealer.approved %}<a class="button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}">View public inventory</a>{% endif %}
+          {% if dealer.approved %}<a class="button" href="{{ url_for('dealer_inventory', dealer_id=dealer.id) }}" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">View public inventory</a>{% endif %}
         </div>
         <section class="panel edit-form">
           <h2>Pricing &amp; fees</h2><p>Confirm mandatory charges and whether inventory prices already include them.</p>
