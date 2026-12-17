@@ -1,0 +1,22 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('owner_portal.staff_home') }}">← Employee overview</a>
+<h1>{{ label }}</h1><p>{{ 'Work access' if mode=='work' else 'View only' }} · Assigned dealerships only</p>
+<div class="grid"><section class="panel"><h2>Dealerships</h2>
+<form class="fields" method="get"><label>Search assigned dealerships<input name="q" value="{{ query }}" maxlength="120"></label><button>Search</button></form>
+<ul>{% for d in dealers %}<li><a href="{{ url_for('owner_portal.staff_work',section=section,dealer_id=d.id,q=query,page=page) }}">{{ d.name }}</a> <span class="muted">{{ d.city }}</span></li>{% else %}<li>No assigned dealerships found.</li>{% endfor %}</ul>
+<div class="flex">{% if page>1 %}<a href="{{ url_for('owner_portal.staff_work',section=section,q=query,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.staff_work',section=section,q=query,page=page+1) }}">Next</a>{% endif %}</div></section>
+<div><section class="panel">{% if dealer %}<h2>{{ dealer.name }}</h2><p>{{ dealer.city }}</p>
+<p><strong>Approval status:</strong> {{ 'Approved' if dealer.approved else 'Rejected' if dealer.rejected_at else 'Revoked' if dealer.revoked_at else 'Pending' }}</p>
+{% if not dealer.approved %}<p>{{ dealer.rejection_reason or 'No specific reason recorded. Contact the responsible department.' }}</p>{% endif %}
+{% if section in ('finance','payments') %}<h2>Invoices</h2><div class="table"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead><tbody>{% for invoice in invoices %}<tr><td>{{ invoice.number }}</td><td>${{ '%.2f'|format(invoice.amount_cents/100) }}</td><td>{{ invoice.due_on }}</td><td>{{ invoice.status|capitalize }}</td></tr>{% else %}<tr><td colspan="4">No invoices recorded.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if section in ('sales','agreements') %}<h2>Agreements</h2><div class="table"><table><thead><tr><th>Agreement</th><th>Term</th><th>Status</th></tr></thead><tbody>{% for agreement in agreements %}<tr><td>{{ agreement.title }}</td><td>{{ agreement.term_months }} months</td><td>{{ agreement.status|replace('_',' ')|title }}</td></tr>{% else %}<tr><td colspan="3">No agreements recorded.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if section=='compliance' %}<h2>Document review status</h2>{% for doc in documents %}<p>{{ doc.status|capitalize }}: {{ doc.count }}</p>{% else %}<p>No documents recorded.</p>{% endfor %}{% endif %}
+{% else %}<p>Select a dealership to view its records.</p>{% endif %}</section>
+{% if dealer and mode=='work' %}
+{% if section=='finance' %}<section class="panel"><h2>Create invoice</h2><form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><label>Invoice number<input name="number" required maxlength="50"></label><label>Description<input name="description" required maxlength="250"></label><label>Amount (USD)<input name="amount" required inputmode="decimal"></label><label>Issued date<input type="date" name="issued" required></label><label>Due date<input type="date" name="due" required></label><button name="action" value="invoice">Create open invoice</button></form><p class="muted">Payment verification, voiding and financial holds remain owner-only during this rollout.</p></section>{% endif %}
+<section class="panel"><h2>{{ 'Sales follow-up' if section=='sales' else 'Payment review notes' }}</h2><form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><label>Internal note<textarea name="note" maxlength="1000" required rows="4"></textarea></label><button name="action" value="note">Save note</button></form>{% if section=='sales' %}<p class="muted">Agreement creation and dispatch are not yet delegated.</p>{% endif %}
+{% for note in notes %}<p>{{ note.detail }} <small>{{ note.created_at }}</small></p>{% endfor %}</section>{% endif %}
+</div></div>
+{% endblock %}

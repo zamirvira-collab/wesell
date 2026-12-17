@@ -1,0 +1,157 @@
+import os
+import re
+import sqlite3
+import unittest
+from contextlib import contextmanager
+from functools import wraps
+from pathlib import Path
+from unittest.mock import patch
+
+from flask import Flask, Blueprint, abort, g, session, request
+from wesell_staff_portal import register_staff_routes, permission, invoice_fields
+from wesell_admin_divisions import route_allowed
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+class StaffPortalTests(unittest.TestCase):
+    def setUp(self):
+        self.conn=sqlite3.connect(":memory:")
+        self.conn.row_factory=sqlite3.Row
+        self.conn.create_function("STRPOS",2,lambda text,query:text.find(query)+1)
+        self.conn.executescript("""
+            CREATE TABLE wesell_employee_roster(id INTEGER PRIMARY KEY,division TEXT,name TEXT,email TEXT,role TEXT,archived_at TEXT);
+            INSERT INTO wesell_employee_roster VALUES(1,'cars','Sales Person','sales@example.test','sales',NULL);
+            INSERT INTO wesell_employee_roster VALUES(2,'cars','Finance Person','finance@example.test','finance',NULL);
+            INSERT INTO wesell_employee_roster VALUES(3,'travelers','Other Person','other@example.test','sales',NULL);
+            CREATE TABLE wesell_staff_accounts(employee_id INTEGER PRIMARY KEY,password_hash TEXT,
+                activation_hash TEXT UNIQUE,activation_expires TEXT,session_hash TEXT UNIQUE,session_expires TEXT,
+                failed_attempts INTEGER DEFAULT 0,locked_until TEXT,enabled INTEGER DEFAULT 0);
+            CREATE TABLE wesell_staff_dealers(employee_id INTEGER,dealer_id INTEGER,PRIMARY KEY(employee_id,dealer_id));
+            CREATE TABLE wesell_staff_activity(id INTEGER PRIMARY KEY,employee_id INTEGER,dealer_id INTEGER,
+                action TEXT,detail TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE dealers(id INTEGER PRIMARY KEY,name TEXT,city TEXT,approved INTEGER,rejected_at TEXT,revoked_at TEXT,rejection_reason TEXT);
+            INSERT INTO dealers VALUES(10,'Assigned Motors','San Diego',1,NULL,NULL,NULL);
+            INSERT INTO dealers VALUES(20,'Private Motors','San Diego',0,NULL,NULL,NULL);
+            CREATE TABLE wesell_dealer_invoices(id INTEGER PRIMARY KEY,dealer_id INTEGER,number TEXT,description TEXT,
+                amount_cents INTEGER,issued_on TEXT,due_on TEXT,status TEXT DEFAULT 'open',UNIQUE(dealer_id,number));
+            CREATE TABLE wesell_dealer_agreements(dealer_id INTEGER,title TEXT,term_months INTEGER,status TEXT,sent_at TEXT,owner_trashed_at TEXT);
+            CREATE TABLE wesell_dealer_documents(dealer_id INTEGER,status TEXT);
+        """)
+        self.flag=patch.dict(os.environ,{"WESELL_STAFF_PORTAL_ENABLED":"1"})
+        self.flag.start()
+        app=Flask(__name__,template_folder=str(ROOT/"templates"),static_folder=str(ROOT/"static"))
+        app.secret_key="test-only"
+        app.testing=True
+        bp=Blueprint("owner_portal",__name__,url_prefix="/we-sell-admin")
+        @bp.before_request
+        def set_division():
+            g.ws_admin_division="travelers" if request.host.startswith("travelers.") else "cars"
+        def owner_required(fn):
+            @wraps(fn)
+            def guard(*args,**kwargs):
+                if not session.get("we_sell_owner"):
+                    abort(403)
+                return fn(*args,**kwargs)
+            return guard
+        def verify_owner():
+            if request.form.get("csrf")!="owner-test":
+                abort(400)
+        @bp.get("/employees")
+        @owner_required
+        def employee_management():
+            return "owner"
+        register_staff_routes(bp,self.db,owner_required,lambda:"owner-test",verify_owner)
+        app.register_blueprint(bp)
+        self.app=app
+        self.client=app.test_client()
+
+    @contextmanager
+    def db(self):
+        try:
+            yield self
+            self.conn.commit()
+        except Exception:
+            self.conn.rollback()
+            raise
+
+    def execute(self,sql,params=()):
+        return self.conn.execute(sql.replace(" FOR UPDATE OF r,a","").replace(" FOR UPDATE",""),params)
+
+    def tearDown(self):
+        self.flag.stop()
+        self.conn.close()
+
+    def provision(self,identifier):
+        with self.client.session_transaction() as s:
+            s["we_sell_owner"]=True
+        url=f"/we-sell-admin/staff-access/{identifier}"
+        response=self.client.post(url,data={"action":"assign","dealer_id":"10","csrf":"owner-test"})
+        self.assertEqual(response.status_code,200)
+        response=self.client.post(url,data={"action":"invite","csrf":"owner-test"})
+        self.assertEqual(response.status_code,200)
+        code=re.search(rb'<div class="code">([^<]+)</div>',response.data).group(1).decode()
+        self.assertNotEqual(code,self.conn.execute("SELECT activation_hash FROM wesell_staff_accounts WHERE employee_id=?",(identifier,)).fetchone()[0])
+        with self.client.session_transaction() as s:
+            s.clear()
+            s["ws_staff_csrf"]="staff-test"
+        activate="/we-sell-admin/staff/activate"
+        password="Test only long password!"
+        self.assertEqual(self.client.post(activate,data={"code":code,"password":password,"csrf":"staff-test"}).status_code,303)
+        with self.client.session_transaction() as s:
+            s["ws_staff_csrf"]="staff-test"
+        self.assertIn(b"invalid or expired",self.client.post(activate,data={"code":code,"password":password,"csrf":"staff-test"}).data)
+        email="sales" if identifier==1 else "finance"
+        self.assertEqual(self.client.post("/we-sell-admin/staff/login",data={"email":email+"@example.test","password":password,"csrf":"staff-test"}).status_code,303)
+        with self.client.session_transaction() as s:
+            self.assertNotIn("we_sell_owner",s)
+            s["ws_staff_csrf"]="staff-test"
+
+    def test_sales_scope_and_read_only(self):
+        self.provision(1)
+        home=self.client.get("/we-sell-admin/staff/")
+        self.assertIn(b"Payment status",home.data)
+        self.assertNotIn(b"Administration",home.data)
+        self.assertEqual(self.client.get("/we-sell-admin/employees").status_code,403)
+        self.assertEqual(self.client.get("/we-sell-admin/staff-access/2").status_code,403)
+        for path in ("finance","administration","agreements"):
+            self.assertEqual(self.client.get("/we-sell-admin/staff/work/"+path).status_code,403)
+        sales="/we-sell-admin/staff/work/sales"
+        self.assertEqual(self.client.get(sales+"?dealer_id=20").status_code,404)
+        self.assertEqual(self.client.post(sales,data={"dealer_id":"10","action":"note","note":"Follow up","csrf":"wrong"}).status_code,400)
+        self.assertEqual(self.client.post(sales,data={"dealer_id":"10","action":"note","note":"Follow up","csrf":"staff-test"}).status_code,303)
+        self.assertEqual(self.client.post("/we-sell-admin/staff/work/payments",data={"dealer_id":"10","action":"note","note":"fake","csrf":"staff-test"}).status_code,403)
+        self.assertNotIn(b"Private Motors",self.client.get(sales).data)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM wesell_staff_activity WHERE action='sales_note'").fetchone()[0],1)
+
+    def test_finance_scope_and_revocation(self):
+        self.provision(2)
+        home=self.client.get("/we-sell-admin/staff/")
+        self.assertIn(b"Finance",home.data)
+        self.assertNotIn(b"Administration",home.data)
+        path="/we-sell-admin/staff/work/finance"
+        form={"action":"invoice","dealer_id":"10","number":"TEST-1","description":"Test invoice",
+              "amount":"100.50","issued":"2026-12-17","due":"2027-01-17","csrf":"staff-test"}
+        self.assertEqual(self.client.post(path,data={**form,"dealer_id":"20"}).status_code,404)
+        self.assertEqual(self.client.post(path,data=form).status_code,303)
+        self.assertEqual(self.client.post(path,data=form).status_code,409)
+        self.assertEqual(self.client.post(path,data={**form,"action":"paid"}).status_code,403)
+        invoice=self.conn.execute("SELECT amount_cents,status FROM wesell_dealer_invoices").fetchone()
+        self.assertEqual(tuple(invoice),(10050,"open"))
+        self.assertEqual(self.client.get("/we-sell-admin/staff/work/sales").status_code,403)
+        with self.app.test_client() as owner:
+            with owner.session_transaction() as s:s["we_sell_owner"]=True
+            self.assertEqual(owner.post("/we-sell-admin/staff-access/2",data={"action":"revoke","csrf":"owner-test"}).status_code,200)
+        self.assertEqual(self.client.get(path).status_code,302)
+
+    def test_feature_flag_and_division(self):
+        self.assertEqual(self.client.get("/we-sell-admin/staff/login",base_url="https://travelers.gowesell.com").status_code,404)
+        self.assertFalse(route_allowed("/we-sell-admin/staff/", "travelers",{},{}))
+        self.assertTrue(route_allowed("/we-sell-admin/staff/", "cars",{},{}))
+        with patch.dict(os.environ,{"WESELL_STAFF_PORTAL_ENABLED":"0"}):
+            self.assertEqual(self.client.get("/we-sell-admin/staff/login").status_code,404)
+        self.assertIsNone(permission("administration","finance"))
+
+    def test_invalid_invoice(self):
+        with self.assertRaises(ValueError):
+            invoice_fields({"number":"X","description":"X","amount":"-10","issued":"2026-12-17","due":"2026-12-18"})

@@ -31,6 +31,9 @@ class FixtureDB:
                 id INTEGER PRIMARY KEY, employee_id INTEGER, division TEXT, action TEXT,
                 detail TEXT, actor TEXT DEFAULT 'Corporate administrator',
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE wesell_staff_accounts(employee_id INTEGER PRIMARY KEY,enabled INTEGER,password_hash TEXT,
+                activation_hash TEXT,activation_expires TEXT,session_hash TEXT,session_expires TEXT,
+                failed_attempts INTEGER,locked_until TEXT);
             CREATE TABLE wesell_admin_security (id INTEGER PRIMARY KEY, session_version INTEGER);
             INSERT INTO wesell_admin_security VALUES (1,1);
         """)
@@ -99,6 +102,21 @@ class EmployeeTests(unittest.TestCase):
             self.assertEqual(len(list_employees(conn,"cars",page=2)),5)
             self.assertEqual(len(list_employees(conn,"cars",query="staff34@")),1)
             self.assertEqual(list_employees(conn,"cars",role="sales"),[])
+
+    def test_role_change_and_archive_revoke_login(self):
+        with self.fixture.db() as conn:
+            update_roster(conn,"cars","create",self.add)
+            identifier=list_employees(conn,"cars")[0]["id"]
+            conn.execute("""INSERT INTO wesell_staff_accounts(employee_id,enabled,password_hash,
+                activation_hash,session_hash) VALUES(?,1,'pw','invite','session')""",(identifier,))
+            update_roster(conn,"cars","update",{**self.add,"role":"sales","id":str(identifier)})
+            row=conn.execute("SELECT enabled,password_hash,activation_hash,session_hash FROM wesell_staff_accounts WHERE employee_id=?",(identifier,)).fetchone()
+            self.assertEqual(tuple(row),(0,None,None,None))
+            conn.execute("UPDATE wesell_staff_accounts SET enabled=1,session_hash='new' WHERE employee_id=?",(identifier,))
+            update_roster(conn,"cars","archive",{"id":str(identifier)})
+            update_roster(conn,"cars","restore",{"id":str(identifier)})
+            row=conn.execute("SELECT enabled,session_hash FROM wesell_staff_accounts WHERE employee_id=?",(identifier,)).fetchone()
+            self.assertEqual(tuple(row),(0,None))
 
     def test_owner_guard_and_csrf_on_mutation(self):
         # Run the unchanged production owner_required and CSRF functions with a

@@ -59,6 +59,8 @@ def init_schema(conn):
         CREATE INDEX IF NOT EXISTS wesell_employee_roster_history_division
             ON wesell_employee_roster_history (division, id DESC)
     """)
+    from wesell_staff_portal import init_schema as init_staff_schema
+    init_staff_schema(conn)
 
 
 def validate_fields(form):
@@ -145,6 +147,9 @@ def update_roster(conn, division, action, form):
             """, (name,email,role,identifier,division))
             detail = f"{previous['name']} ({previous['email']}, {ROLES[previous['role']]}) → {name} ({email}, {ROLES[role]})."
             event = "updated"
+            if email != previous["email"] or role != previous["role"]:
+                from wesell_staff_portal import revoke
+                revoke(conn, identifier)
         elif action in ("archive", "restore"):
             is_archived = previous["archived_at"] is not None
             if (action == "archive") == is_archived:
@@ -156,6 +161,8 @@ def update_roster(conn, division, action, form):
             """, (identifier,division))
             event = "archived" if action == "archive" else "restored"
             detail = f"{previous['name']} ({previous['email']}) {event}."
+            from wesell_staff_portal import revoke
+            revoke(conn, identifier)
         else:
             raise ValueError("Select a valid roster action.")
     conn.execute("""
@@ -165,6 +172,8 @@ def update_roster(conn, division, action, form):
 
 
 def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
+    from wesell_staff_portal import register_staff_routes
+    register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
     @portal.route("/employees", methods=["GET","POST"])
     @owner_required
     def employee_management():
@@ -177,7 +186,7 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
             except ValueError as exc:
                 flash(str(exc))
             else:
-                flash("Employee roster updated. No login permissions were granted.")
+                flash("Employee roster updated. Login access is managed separately.")
             return redirect(url_for("owner_portal.employee_management"), code=303)
         query = request.args.get("q","").strip()[:120]
         role = request.args.get("role","")

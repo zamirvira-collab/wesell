@@ -1,0 +1,18 @@
+{% extends "wesell/staff_base.html" %}
+{% block title %}Manage employee access{% endblock %}
+{% block account %}<a href="{{ url_for('owner_portal.employee_management') }}">Employee Management</a>{% endblock %}
+{% block content %}
+<h1>Employee access · {{ roster.name }}</h1><p>{{ roster.email }} · {{ roster.role|capitalize }}</p>
+{% if not ready %}<p class="notice">Employee activation is unavailable. This rollout must be enabled by the owner after security verification; only current Sales and Finance employees are supported.</p>{% endif %}
+<section class="panel"><h2>Sign-in access</h2><p>{{ 'Enabled' if account and account.enabled and not roster.archived_at else 'Disabled' }}</p>
+{% if code %}<p class="success">One-time activation code, valid for 24 hours. Share it privately with this employee. It will not be displayed again.</p><div class="code">{{ code }}</div><p><a href="{{ url_for('owner_portal.staff_activate') }}">Employee activation page</a></p>{% endif %}
+{% if ready %}<p><a href="{{ url_for('owner_portal.staff_login') }}">Employee sign-in page</a></p>{% endif %}
+<div class="flex">{% if ready %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="action" value="invite">Issue activation code (revokes prior access)</button></form>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" name="action" value="revoke">Revoke employee login</button></form></div></section>
+<section class="panel"><h2>Assigned dealerships</h2>
+{% for dealer in assigned %}<div class="flex"><strong>{{ dealer.name }}</strong><span class="muted">{{ dealer.city }}</span>{% if ready %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><button class="secondary" name="action" value="unassign">Remove assignment</button></form>{% endif %}</div>{% else %}<p>No dealerships assigned.</p>{% endfor %}
+{% if ready %}<form class="fields" method="get"><label>Find dealerships<input type="search" name="q" value="{{ query }}" maxlength="120" placeholder="Dealership name"></label><button>Search</button></form>
+{% for dealer in dealers %}<div class="flex"><strong>{{ dealer.name }}</strong><span>{{ dealer.city }}</span><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dealer_id" value="{{ dealer.id }}"><button class="secondary" name="action" value="assign">Assign</button></form></div>{% endfor %}{% endif %}
+</section>
+<section class="panel"><h2>Employee access &amp; work history</h2>{% for event in history %}<p><strong>{{ event.action|replace('_',' ')|capitalize }}</strong> · {{ event.detail }} <small>{{ event.created_at }}</small></p>{% else %}<p>No activity recorded.</p>{% endfor %}</section>
+{% endblock %}
