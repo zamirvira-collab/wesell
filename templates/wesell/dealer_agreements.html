@@ -30,7 +30,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
 @media(max-width:480px){.dealer-agreement-actions{flex-direction:column;align-items:flex-end;text-align:right}}
 </style>
 </head>
-<body>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 {% set owner = mode.startswith('owner') %}
 <header><strong>WE-SELL</strong><span>{{ 'Owner Portal' if owner else 'Dealership Portal' }}</span></header>
 <main>

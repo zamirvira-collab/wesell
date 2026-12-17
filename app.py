@@ -3967,10 +3967,11 @@ _WESELL_DELETION_ADMIN_HTML = """
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dealer deletion requests | WE-SELL</title>
 <style>
- body{font:1rem/1.55 system-ui,sans-serif;max-width:60rem;margin:24px auto;padding:0 18px;color:#102641}
+ body{font:1rem/1.55 system-ui,sans-serif;margin:0;color:#102641}main{max-width:60rem;margin:24px auto;padding:0 18px}
  article{border:1px solid #ccd9e5;border-radius:12px;padding:16px;margin:14px 0}
  button{font:inherit;margin-top:8px;padding:8px}.alert{font-weight:bold}
 </style>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 <main>
   <h1>Dealer deletion requests</h1>
   <p>Verify the requester and complete the requested scope before sending the completion email.

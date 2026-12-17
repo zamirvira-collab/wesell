@@ -48,7 +48,7 @@ dialog form{margin-top:22px}
 @media(max-width:450px){.shell{width:calc(100% - 24px);padding:23px 0 30px}.summary{grid-template-columns:1fr}.cta{max-width:100%}nav button{padding:7px 10px;font-size:14px}}
 </style>
 </head>
-<body>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 <main class="shell">
 <header><a class="back" href="{{ url_for('owner_portal.wesell_agreements_index', dealer=preview_dealer_id) }}">Back to Dealership Agreements</a><h1>Dealership agreement preview</h1><p>See the email the dealership receives at each step. Sample content only.</p></header>
 <nav aria-label="Email previews">

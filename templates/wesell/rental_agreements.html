@@ -23,6 +23,7 @@
   ul{padding-inline-start:22px} li{margin:8px 0} small{color:#425771}
   @media(max-width:680px){.fields{grid-template-columns:1fr}}
 </style>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 <header>WE-SELL / {{ 'Owner Portal' if owner else 'Rental Company Portal' }}</header>
 <main>
   {% if owner %}
