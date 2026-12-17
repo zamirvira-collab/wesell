@@ -1536,6 +1536,31 @@ def company_marketplace():
 
 
 
+@app.get("/vehicle/<int:vid>/research")
+def wesell_vehicle_research_data(vid):
+    from wesell_vehicle_research import research
+    from flask import jsonify
+    row = db().execute("""
+        SELECT v.year, v.make, v.model FROM vehicles v
+        JOIN dealers d ON d.id=v.dealer_id
+        WHERE v.id=? AND v.active=1 AND d.approved=1
+          AND v.condition IN ('new','used')
+    """, (vid,)).fetchone()
+    if not row:
+        abort(404)
+    kind = request.args.get("kind", "")
+    variant = request.args.get("variant", "")
+    if kind not in ("safety", "fuel", "recalls") or len(variant)>10 or (variant and not variant.isascii()) or (variant and not variant.isdigit()):
+        return jsonify(error="Invalid research request"), 400
+    try:
+        result = research(row, kind, variant)
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify(error="Government research unavailable"), 503
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/vehicle/<int:vid>")
 
 def vehicle(vid):

@@ -31,6 +31,7 @@
   <a href="#ws-history">History</a>
   <a href="#ws-pricing">Price insights</a>
   {% if v.price > 0 %}<a href="#ws-payment">Payment</a>{% endif %}
+  <a href="#ws-research">Vehicle insights</a>
   <a href="#ws-dealer">Dealership</a>
 </nav>
 <section class="panel" id="ws-specifications">
@@ -46,7 +47,7 @@
 {% endif %}
 {% if listing_details.nhtsa_stars %}
 <h3>Safety rating</h3>
-<p><strong>{{ listing_details.nhtsa_stars }}/5</strong> · NHTSA model rating</p>
+<p><strong>{{ listing_details.nhtsa_stars }}/5</strong> · Dealer-reported safety rating (not independently verified)</p>
 {% if listing_details.nhtsa_description %}<p>{{ listing_details.nhtsa_description }}</p>{% endif %}
 {% endif %}
 <p class="muted tiny">Specifications not supplied by the dealership are omitted. Confirm equipment before purchase.</p>
@@ -94,6 +95,7 @@
 {% elif not me %}<a href="{{ url_for('login') }}">Sign in to share an estimate with your inquiry</a>{% endif %}
 </section>
 {% endif %}
+{% include "_ws_vehicle_research.html" %}
 <section class="panel" id="ws-dealer">
 <h2>Meet the dealership</h2>
 {% if listing_details.dealer.has_logo %}<img src="{{ url_for('wesell_showroom_logo', dealer_id=v.dealer_id) }}" alt="" style="width:80px;height:80px;object-fit:contain;float:right">{% endif %}

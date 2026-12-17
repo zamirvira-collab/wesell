@@ -1,0 +1,23 @@
+<section class="panel" id="ws-research" data-url="{{ url_for('wesell_vehicle_research_data', vid=v.id) }}">
+<style>
+#ws-research .ws-research-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+#ws-research .ws-research-item{border:1px solid #c9d9dc;border-radius:12px;padding:14px;min-width:0}
+#ws-research .ws-research-item h3{margin:0 0 8px;font-size:1.05rem}
+#ws-research .ws-research-item p{margin:8px 0;overflow-wrap:anywhere}
+#ws-research select{width:100%;max-width:100%;margin:8px 0}
+#ws-research button{white-space:normal}
+#ws-research .ws-research-item a{display:inline-block;margin-top:6px}
+</style>
+<h2>WE-SELL Vehicle Insights</h2>
+<p class="muted">Independent research for the {{ v.year }} {{ v.make }} {{ v.model }}. Select the matching tested configuration where required.</p>
+<div class="ws-research-grid">
+<div class="ws-research-item"><h3>Safety ratings</h3><p class="muted tiny">Source: NHTSA</p><button class="btn" type="button" data-research="safety">Load safety ratings</button><select aria-label="NHTSA tested configuration" data-select="safety" hidden></select><p data-result="safety" role="status"></p><a href="https://www.nhtsa.gov/ratings" target="_blank" rel="noopener noreferrer">Official crash-test ratings ↗</a></div>
+<div class="ws-research-item"><h3>Fuel efficiency</h3><p class="muted tiny">Source: EPA / FuelEconomy.gov</p><button class="btn" type="button" data-research="fuel">Load fuel economy</button><select aria-label="EPA tested configuration" data-select="fuel" hidden></select><p data-result="fuel" role="status"></p><a href="https://www.fueleconomy.gov/" target="_blank" rel="noopener noreferrer">Official fuel economy ↗</a></div>
+<div class="ws-research-item"><h3>Safety recalls</h3><p class="muted tiny">Source: NHTSA</p><button class="btn" type="button" data-research="recalls">Load model recalls</button><p data-result="recalls" role="status"></p><a href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener noreferrer">Check this vehicle's VIN ↗</a></div>
+<div class="ws-research-item"><h3>Reliability &amp; repair costs</h3><p>Independent score not available yet.</p><a href="https://repairpal.com/reliability" target="_blank" rel="noopener noreferrer">Research RepairPal ↗</a></div>
+<div class="ws-research-item"><h3>Comfort, technology &amp; equipment</h3>{% if listing_details.equipment %}<ul class="ws-tags">{% for item in listing_details.equipment %}<li>{{ item }}</li>{% endfor %}</ul><p class="muted tiny">Dealer-reported equipment, not independently verified.</p>{% else %}<p>Equipment not supplied by dealership.</p>{% endif %}<a href="https://www.jdpower.com/cars" target="_blank" rel="noopener noreferrer">Research model reviews ↗</a></div>
+<div class="ws-research-item"><h3>Market value</h3>{% if listing_details.comparison %}<p><strong>${{ '{:,}'.format(listing_details.comparison.median) }}</strong> median asking price</p><p class="muted tiny">{{ listing_details.comparison.count }} qualifying WE-SELL listings; not an independent appraisal.</p>{% else %}<p>Insufficient comparable WE-SELL listings.</p>{% endif %}<p class="muted tiny">Independent market valuation not available yet.</p><a href="#ws-pricing">View listing price insights</a></div>
+</div>
+<p class="muted tiny">Model research does not establish the condition, equipment or open recall status of this individual vehicle. Confirm its VIN and configuration and arrange an independent inspection.</p>
+</section>
+<script src="{{ url_for('static',filename='wesell_vehicle_research.js') }}" defer></script>
