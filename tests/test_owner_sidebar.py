@@ -28,7 +28,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "dealership_policy_acceptance", "rental_agreements", "rental_agreement_edit",
             "compliance_documents", "insurance_policy_review", "screen_document",
             "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
-            "commission_report", "reports", "website_messages",
+            "commission_report", "reports", "website_messages", "employee_management",
         }
         for endpoint in endpoints:
             self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
@@ -61,7 +61,7 @@ class OwnerNavigationTests(unittest.TestCase):
                 html = render_template("wesell/_owner_sidebar.html")
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
                 self.assertIn(f'aria-current="page">{label}</a>', html)
-                for top in ("Overview", "Reports") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
+                for top in ("Overview", "Reports", "Employee Management") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
                     self.assertIn(top, html)
                 self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
 
@@ -75,6 +75,26 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
 
+    def test_populated_cars_overview(self):
+        with self.app.test_request_context("/dashboard?tab=overview&section=dealerships"):
+            g.ws_admin_division = "cars"
+            html = render_template_string(dashboard_template(), tab="overview", csrf="test",
+                stats={"dealers": 1000, "pending_dealers": 100, "sales": 5000,
+                       "leads": 20, "appointments": 3, "customers": 300},
+                dealership_overview={"counts": {"total": 1000, "approved": 800,
+                    "pending": 100, "revoked": 50, "rejected": 50},
+                    "finance": {"outstanding": 25000, "open_count": 3,
+                        "overdue_count": 1, "marked_paid": 20000},
+                    "recent": [{"id": 42, "name": "Sample Motors", "city": "San Diego",
+                        "created_at": "2026-12-17", "status": "Approved"}]},
+                billing_money=lambda cents: f"${cents/100:,.2f}")
+            for label in ("1,000", "5,000", "$250.00", "$200.00", "Sample Motors",
+                          "2026-12-17", "Search dealerships", "Recent registrations",
+                          "status=overdue", "dealer_id=42", "Review applications (100)"):
+                self.assertIn(label, html)
+            self.assertNotIn("Rental Companies", html)
+            self.assertIn('name="tab" value="dealers"', html)
+
     def test_optional_sidebar_only_on_authenticated_owner_pages(self):
         template = '{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}'
         with self.app.test_request_context("/wesell_agreements_index"):
@@ -86,7 +106,7 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.app_context():
             for name in ("dealer_file", "dealer_agreements", "dealer_documents",
                          "agreement_editor", "agreement_profile", "agreement_email_preview",
-                         "rental_agreements", "_owner_sidebar"):
+                         "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview"):
                 self.app.jinja_env.get_template(f"wesell/{name}.html")
 
 
