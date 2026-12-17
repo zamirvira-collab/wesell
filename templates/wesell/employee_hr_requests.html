@@ -1,0 +1,13 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Record request register{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>Employee Record Requests</h1><p>Track and follow up on requests for employment and payroll records.</p></div></div>
+<div class="hr-summary"><div class="hr-stat">Open requests<b>{{ summary.open_requests }}</b></div><div class="hr-stat">Past entered deadline<b>{{ summary.overdue_requests }}</b></div></div>
+<section class="hr-panel"><h2>Request register</h2><nav class="hr-tabs" aria-label="Request status">{% for key,label in [('open','Open'),('fulfilled','Fulfilled'),('all','All')] %}<a href="{{ url_for('owner_portal.employee_hr_requests',state=key) }}"{% if state==key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<p class="hr-notice">Deadlines are manually recorded; they are not legal calculations. Open an employee's HR file to record or fulfill a request.</p>
+<div class="hr-table"><table><thead><tr><th>Employee</th><th>Request type</th><th>Received</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
+{% for r in records %}<tr><td><a href="{{ url_for('owner_portal.employee_hr_profile',identifier=r.employee_id) }}"><strong>{{ r.name }}</strong></a><small>{{ roles[r.role] }}{% if r.archived_at %} · Archived{% endif %}</small></td><td>{{ request_types[r.kind] }}<small>#{{ r.id }}</small></td><td>{{ r.received_on }}</td><td>{{ r.due_on or 'Not set' }}</td><td>{% if r.completed_at %}<span class="hr-tag green">Fulfilled</span>{% elif r.due_on and r.due_on|string < today %}<span class="hr-tag red">Past deadline</span>{% else %}<span class="hr-tag amber">Open</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5"><p>No {{ 'matching' if state=='all' else state }} record requests.</p></td></tr>{% endfor %}</tbody></table></div>
+<div class="hr-page">{% if page>1 %}<a href="{{ url_for('owner_portal.employee_hr_requests',state=state,page=page-1) }}">Previous</a>{% endif %}<span>Page {{ page }}</span>{% if more %}<a href="{{ url_for('owner_portal.employee_hr_requests',state=state,page=page+1) }}">Next</a>{% endif %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Human Resources{% endblock %} | WE-SELL LLC</title>
+<style>
+:root{--navy:#102e43;--gold:#e7b76b;--ink:#17324a;--muted:#526579;--line:#dce4eb;--bg:#f2f5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:var(--ink)}
+a{color:#245b82;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2875ad;outline-offset:2px}
+.hr-header{background:var(--navy);color:#fff;padding:18px max(25px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hr-brand{display:grid;gap:2px;color:white;line-height:1.2}.hr-brand strong{font-size:24px;letter-spacing:-.035em}.hr-brand b{color:var(--gold);font-size:17px}.hr-brand small{color:#c6d6e0;font-size:12px}
+.hr-header form{margin:0}.hr-header button{background:transparent;border:1px solid #698091;color:white}
+main{max-width:1296px;margin:auto;padding:30px 28px 24px}
+.hr-back{display:inline-block;font-size:14px;font-weight:700;margin-bottom:20px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.2;letter-spacing:-.035em;margin:0}h2{font-size:19px;margin:0 0 14px;letter-spacing:-.015em}h3{font-size:15px;margin:0 0 9px}p{margin:5px 0;color:var(--muted)}
+.hr-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:0 0 24px}
+.hr-panel{background:white;border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px;min-width:0}
+.hr-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.hr-form{display:grid;gap:12px}.hr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{font-size:13px;font-weight:700;display:grid;gap:5px;min-width:0}
+input,select{border:1px solid #c9d5df;background:white;border-radius:7px;padding:10px 12px;color:var(--ink);font:inherit;min-width:0;width:100%}
+button,.hr-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:var(--navy);color:white;padding:10px 14px;cursor:pointer;font:700 13px/1.4 Arial,sans-serif;text-decoration:none}
+button:hover,.hr-button:hover{background:#294a60;text-decoration:none}.hr-secondary{background:#edf2f6;color:var(--ink)}.hr-secondary:hover{background:#e1eaf0;color:var(--ink)}
+.hr-form button{justify-self:start}.hr-notice{color:var(--muted);font-size:13px;line-height:1.5}.hr-flash{padding:12px 16px;border:1px solid #c8d9e9;background:#edf5fb;border-radius:8px;margin-bottom:16px}
+.hr-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}.hr-stat{background:#fff;border:1px solid var(--line);border-radius:9px;padding:17px;display:grid;gap:6px;color:var(--muted);font-size:13px}.hr-stat b{font-size:26px;color:var(--ink)}
+.hr-table{overflow-x:auto;scrollbar-width:thin}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:12px 10px;vertical-align:middle;border-bottom:1px solid #e6ecf1}th{background:#f5f8fa;color:var(--muted);font-size:12px;white-space:nowrap}td{overflow-wrap:anywhere}td:last-child form{margin:0}td small{display:block;color:var(--muted)}
+.hr-tag{display:inline-block;border-radius:5px;padding:4px 7px;font-size:12px;font-weight:700;background:#eaf0f5;color:#40596e;white-space:nowrap}.hr-tag.green{background:#e3f3ea;color:#1d6545}.hr-tag.amber{background:#fff2d8;color:#805409}.hr-tag.red{background:#fbe6e6;color:#96343b}
+.hr-events{display:grid;gap:12px}.hr-event{border-top:1px solid #e6ecf1;padding-top:11px;font-size:13px}.hr-event small{display:block;color:var(--muted)}
+.hr-footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:17px;margin-top:22px}
+.hr-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.hr-tabs a{padding:9px 12px;border-radius:6px;border:1px solid var(--line);font-weight:700}.hr-tabs a[aria-current]{background:var(--navy);color:#fff}
+.hr-page{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:850px){.hr-grid{grid-template-columns:minmax(0,1fr)}main{padding:25px 18px}.hr-panel{padding:17px}}
+@media(max-width:540px){.hr-fields{grid-template-columns:minmax(0,1fr)}.hr-table table{min-width:440px}.hr-header{padding:16px}}
+</style></head><body>
+<header class="hr-header"><a class="hr-brand" href="{{ url_for('owner_portal.dashboard') }}"><strong>WE-SELL <b>LLC</b></strong><small>Human Resources &amp; Employee Management</small></a><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form></header>
+<main>
+<a class="hr-back" href="{{ url_for('owner_portal.employee_management') }}">← Employee Management</a>
+{% for message in get_flashed_messages() %}<div class="hr-flash" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+<footer class="hr-footer">© 2026 WE-SELL LLC. Confidential employee administration.</footer>
+</main></body></html>

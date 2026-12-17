@@ -61,6 +61,8 @@ def init_schema(conn):
     """)
     from wesell_staff_portal import init_schema as init_staff_schema
     init_staff_schema(conn)
+    from wesell_hr import init_schema as init_hr_schema
+    init_hr_schema(conn)
 
 
 def validate_fields(form):
@@ -174,6 +176,8 @@ def update_roster(conn, division, action, form):
 def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
     from wesell_staff_portal import register_staff_routes
     register_staff_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
+    from wesell_hr import register_routes as register_hr_routes, summary as hr_totals, today as hr_today
+    register_hr_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf)
     @portal.route("/employees", methods=["GET","POST"])
     @owner_required
     def employee_management():
@@ -197,12 +201,13 @@ def register_routes(portal, db, owner_required, owner_csrf, verify_owner_csrf):
         with db() as conn:
             rows = list_employees(conn,division,query,role,state,page)
             summary = roster_summary(conn,division)
+            hr_summary = hr_totals(conn, division, hr_today()) if division == "cars" else None
             history = conn.execute("""
                 SELECT action,detail,actor,created_at FROM wesell_employee_roster_history
                 WHERE division=? ORDER BY id DESC LIMIT 50
             """, (division,)).fetchall()
         response = make_response(render_template("wesell/employee_management.html",
-            rows=rows[:PAGE_SIZE],more=len(rows)>PAGE_SIZE,summary=summary,history=history,
+            rows=rows[:PAGE_SIZE],more=len(rows)>PAGE_SIZE,summary=summary,history=history,hr_summary=hr_summary,
             roles=ROLES,scope=ROLE_SCOPE,query=query,role=role,state=state,page=page,csrf=owner_csrf()))
         response.headers["Cache-Control"]="private, no-store"
         response.headers["Referrer-Policy"]="no-referrer"

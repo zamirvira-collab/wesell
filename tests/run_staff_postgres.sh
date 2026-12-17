@@ -21,4 +21,5 @@ initdb -D "$work/data" -A trust --no-locale -E UTF8 >/dev/null
 pg_ctl -D "$work/data" -l "$work/server.log" -o "-h '' -k $work -p 55437" -w start
 createdb -h "$work" -p 55437 wesell_staff_test
 WESELL_TEST_PG_SOCKET="$work" WESELL_TEST_PG_PORT=55437 python -m unittest discover -s tests -p test_staff_portal.py -v
-echo "PostgreSQL staff portal verification passed."
+WESELL_TEST_PG_SOCKET="$work" WESELL_TEST_PG_PORT=55437 python -m unittest discover -s tests -p test_hr.py -v
+echo "PostgreSQL staff portal and HR verification passed."

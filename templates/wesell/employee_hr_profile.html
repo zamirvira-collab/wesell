@@ -1,0 +1,45 @@
+{% extends "wesell/hr_base.html" %}
+{% block title %}Employee HR record{% endblock %}
+{% block content %}
+<div class="hr-heading"><div><h1>{{ roster.name }}</h1><p>{{ roles[roster.role] }} · {{ roster.email }}</p></div><div><span class="hr-tag{% if not roster.archived_at %} green{% endif %}">{{ 'Archived roster entry' if roster.archived_at else 'Current roster entry' }}</span>{% if roster.role in ('sales','finance') and not roster.archived_at %} <a class="hr-button hr-secondary" href="{{ url_for('owner_portal.staff_access',identifier=roster.id) }}">Manage login access</a>{% endif %}</div></div>
+<div class="hr-grid">
+<div>
+<section class="hr-panel"><h2>Employment profile</h2>
+<form class="hr-form" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="save_profile">
+<div class="hr-fields">
+<label>Job title<input name="job_title" value="{{ profile.job_title|default('') }}" maxlength="120" placeholder="e.g. Sales Associate"></label>
+<label>Work location<input name="work_location" value="{{ profile.work_location|default('') }}" maxlength="120" placeholder="City, state or remote"></label>
+<label>Employment type<select name="employment_type">{% for key,label in employment_types.items() %}<option value="{{ key }}"{% if profile.employment_type|default('')==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Hire date<input name="hire_date" type="date" value="{{ profile.hire_date or '' }}"></label>
+<label>Separation date (if applicable)<input name="separation_date" type="date" value="{{ profile.separation_date or '' }}"></label>
+</div>
+<p class="hr-notice">Employment information is separate from account access. Do not enter medical information, government ID numbers or financial account details.</p>
+<button type="submit">Save employment profile</button>
+</form>
+</section>
+<section class="hr-panel"><h2>Personnel &amp; payroll record requests</h2>
+<p class="hr-notice">Track requests from current and former employees. Enter the appropriate deadline after reviewing the applicable requirements. Mark fulfilled only after the requested records have actually been provided.</p>
+<form class="hr-form" method="post" style="margin:14px 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="create_request">
+<div class="hr-fields"><label>Request type<select name="kind" required><option value="">Select request type</option>{% for k,v in request_types.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label><label>Date received<input type="date" name="received_on" value="{{ today }}" max="{{ today }}" required></label><label>Follow-up deadline (if known)<input type="date" name="due_on"></label></div>
+<button type="submit">Record request</button></form>
+<div class="hr-table"><table><thead><tr><th>Request</th><th>Received</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
+{% for r in requests %}<tr><td>{{ request_types[r.kind] }}<small>#{{ r.id }}</small></td><td>{{ r.received_on }}</td><td>{{ r.due_on or 'Not set' }}</td><td>{% if r.completed_at %}<span class="hr-tag green">Fulfilled</span><small>{{ r.completed_at }}</small><form method="post" style="margin-top:7px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reopen_request"><input type="hidden" name="record_id" value="{{ r.id }}"><button class="hr-secondary" type="submit">Reopen</button></form>{% else %}<span class="hr-tag{% if r.due_on and r.due_on|string < today %} red{% else %} amber{% endif %}">{{ 'Past deadline' if r.due_on and r.due_on|string < today else 'Open' }}</span><form method="post" style="margin-top:7px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="complete_request"><input type="hidden" name="record_id" value="{{ r.id }}"><button class="hr-secondary" type="submit">Mark fulfilled</button></form><details style="margin-top:7px"><summary>Edit deadline</summary><form method="post" class="hr-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="update_request_deadline"><input type="hidden" name="record_id" value="{{ r.id }}"><label>Deadline<input name="due_on" type="date" value="{{ r.due_on or '' }}"></label><button class="hr-secondary" type="submit">Save deadline</button></form></details>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4"><p>No record requests logged.</p></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="hr-page">{% if request_page>1 %}<a href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id,request_page=request_page-1,record_page=record_page) }}">Previous</a>{% endif %}<span>Page {{ request_page }}</span>{% if more_requests %}<a href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id,request_page=request_page+1,record_page=record_page) }}">Next</a>{% endif %}</div><p class="hr-notice"><a href="{{ url_for('owner_portal.employee_hr_requests',state='all') }}">View the company-wide record request register</a>.</p>
+</section>
+</div>
+<div>
+<section class="hr-panel"><h2>Employment records &amp; training</h2><p class="hr-notice">Log documents or training maintained outside this portal. A log entry is not a legal determination and does not upload or sign a document.</p>
+<form class="hr-form" method="post" style="margin:14px 0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="log_record">
+<label>Record type<select name="kind" required><option value="">Select record type</option>{% for k,v in record_types.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<div class="hr-fields"><label>Document or training date<input name="recorded_on" type="date" value="{{ today }}" max="{{ today }}" required></label><label>Next review (optional)<input name="review_on" type="date"></label></div><button type="submit">Log record</button>
+</form>
+<div class="hr-table"><table><thead><tr><th>Record</th><th>Review date</th><th>Action</th></tr></thead><tbody>
+{% for r in records %}<tr><td>{{ record_types[r.kind] }}<small>{{ r.recorded_on }}</small></td><td>{{ r.review_on or '—' }}</td><td>{% if r.voided_at %}<span class="hr-tag">Voided</span>{% else %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="void_record"><input type="hidden" name="record_id" value="{{ r.id }}"><button class="hr-secondary" type="submit">Void entry</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="3"><p>No records logged.</p></td></tr>{% endfor %}
+</tbody></table></div><div class="hr-page">{% if record_page>1 %}<a href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id,request_page=request_page,record_page=record_page-1) }}">Previous</a>{% endif %}<span>Page {{ record_page }}</span>{% if more_records %}<a href="{{ url_for('owner_portal.employee_hr_profile',identifier=roster.id,request_page=request_page,record_page=record_page+1) }}">Next</a>{% endif %}</div><p class="hr-notice">Voided entries remain in the history.</p>
+</section>
+<section class="hr-panel"><h2>Recent HR activity</h2><div class="hr-events">{% for e in history %}<div class="hr-event">{{ e.detail }}<small>{{ e.created_at }}</small></div>{% else %}<p>No HR activity recorded.</p>{% endfor %}</div></section>
+</div>
+</div>
+{% endblock %}
