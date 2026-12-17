@@ -19,8 +19,8 @@
           {% set fee_quote = ws_pricing(featured_car.id) %}
           {% set fee_vehicle = featured_car %}
           {% include "_ws_pricing_popup.html" %}
-          <p>{{ featured_car.city or featured_car.dealer_name }} · {{ '{:,}'.format(featured_car.mileage) }} miles</p>
-          <p class="ws-card-distance-featured" data-ws-distance-id="{{ featured_car.id }}"></p>
+          <p>{{ '{:,}'.format(featured_car.mileage) }} miles</p>
+          <p class="ws-card-distance-featured" data-ws-distance-id="{{ featured_car.id }}" data-ws-city="{{ featured_car.city or '' }}">Set location{% if featured_car.city %} · {{ featured_car.city }}{% endif %}</p>
           <a class="wm-featured-action" style="background:#f5b940;color:#132b43!important" href="{{ url_for('vehicle', vid=featured_car.id, availability=1, _anchor='ws-inquiry') }}">Check Availability <span aria-hidden="true">→</span></a>
         {% else %}
           <h4>What to Check Before Buying a Used Car</h4>

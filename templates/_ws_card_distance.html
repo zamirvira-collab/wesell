@@ -1,11 +1,19 @@
 <div class="ws-card-location-control">
   <button type="button" id="ws-use-card-location" data-explicit-zip="{{ selected_zip|default('', true) }}">Use my location</button>
-  <span id="ws-card-location-status" role="status">See how far away each vehicle is.</span>
+  <form id="ws-card-zip-form">
+    <label for="ws-card-zip">Your ZIP</label>
+    <input id="ws-card-zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" required>
+    <button type="submit">Show distances</button>
+  </form>
+  <span id="ws-card-location-status" role="status">Finding your location…</span>
 </div>
 <style>
-.ws-card-location-control {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0;color:#34566f;font-size:14px;}
-.ws-card-location-control #ws-use-card-location {background:none;border:0;color:#17618c;padding:6px 0;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer;box-shadow:none;}
-.ws-card-location-control #ws-use-card-location:focus-visible {outline:2px solid #17618c;outline-offset:3px;}
-.ws-card-distance-featured:empty {display:none;}
+.ws-card-location-control,.ws-card-location-control form{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.ws-card-location-control{margin:12px 0;color:#34566f;font-size:14px}
+.ws-card-location-control form{margin:0}
+.ws-card-location-control input{width:95px;min-width:0;padding:7px 8px;border:1px solid #aabac7;border-radius:7px;font:inherit}
+.ws-card-location-control button{background:none;border:0;color:#17618c;padding:6px 0;text-decoration:underline;font:inherit;font-weight:600;cursor:pointer;box-shadow:none}
+.ws-card-location-control button:focus-visible{outline:2px solid #17618c;outline-offset:3px}
+.ws-card-location-control button:disabled{opacity:.6;cursor:wait}
 </style>
-<script src="{{ url_for('static', filename='wesell-card-distance.js') }}?v=1" defer></script>
+<script src="{{ url_for('static', filename='wesell-card-distance.js') }}?v=2" defer></script>

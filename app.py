@@ -1785,6 +1785,18 @@ def ws_pricing_for(vid):
 app.jinja_env.globals.update(ws_pricing=ws_pricing_for, ws_money=ws_price_money)
 
 
+@app.get("/vehicle-distance/zip-point")
+def ws_distance_zip_point():
+    from flask import jsonify
+    code = request.args.get("zip", "")
+    if not re.fullmatch(r"[0-9]{5}", code):
+        return jsonify(point=None), 400
+    point = zip_coordinates(code)
+    response = jsonify(point=list(point) if point else None)
+    response.headers["Cache-Control"] = "no-store"
+    return response, 200 if point else 404
+
+
 @app.get("/vehicle/<int:vid>/location-point")
 def ws_vehicle_location_point(vid):
     from flask import jsonify
