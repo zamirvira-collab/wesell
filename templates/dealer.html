@@ -27,28 +27,10 @@
   .ws-more-tools-shell>.rail a{padding:6px 9px}
 }
 </style>
+{% include "_ws_dealer_sidebar_style.html" %}
 <div class="ws-more-tools-shell">
 {% set tab = "manage" %}
-<aside class="rail">
-    <div class="brand"><strong>WE-SELL</strong><span>Dealership Portal</span></div>
-    <nav aria-label="Dealership workspace">
-      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tools')] %}
-        <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </nav>
-    <nav class="account-nav" aria-label="Dealership account">
-        <small style="display:block;padding:4px 12px;color:#cbdbe7">Account</small>
-      {% if not g.get('wesell_staff') %}
-        <a href="{{ url_for('dealer_profile') }}">Dealership Settings</a>
-      {% endif %}
-      <a href="{{ url_for('wesell_dealer_delete_account') }}">Account deletion</a>
-      {% if not g.get('wesell_staff') %}
-        <a href="{{ url_for('wesell_dealer_team') }}"{% if tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
-        <a href="{{ url_for('wesell_dealer_billing') }}"{% if tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
-        <a href="{{ url_for('dealer_dashboard', view='manage') }}" aria-current="page">More dealer tools</a>
-      {% endif %}
-    </nav>
-  </aside>
+{% include "_ws_dealer_sidebar.html" %}
 <div class="ws-more-tools-content"><a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>
 
 

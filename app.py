@@ -4139,35 +4139,12 @@ input:not([type=hidden]),textarea,select{min-height:40px;padding:6px 9px;font:in
 .studio{display:grid;gap:14px;max-width:850px}.studio label{display:grid;gap:6px;font-weight:650}.studio textarea,.studio select{width:100%;min-width:0;padding:12px;border:1px solid #aebfce;border-radius:8px;font:inherit;background:white;color:inherit}
 @media(max-width:700px){.hero .portal-header-actions{width:100%;flex-wrap:nowrap}.hero .button{flex:1;padding:8px}.rail .brand img{max-height:46px;max-width:73px}.rail{gap:6px;padding:10px}.rail summary{padding:8px}.rail a{font-size:14px;padding:8px}.topbar{flex-wrap:wrap}}
 </style>
+{% include "_ws_dealer_sidebar_style.html" %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
-  <aside class="rail">
-    <div class="brand"><img src="{{ url_for('static', filename='wesell-brand-orange.png') }}" alt="WE-SELL" width="110" height="76" style="display:block;object-fit:contain;background:#fff;border-radius:8px;padding:6px;margin:0 0 8px"><span>Dealership Portal</span></div>
-    <nav aria-label="Dealership workspace">
-      {% for key, label in [('overview','Overview'), ('inventory','Inventory'), ('leads','Buyer leads'), ('reports','Reports'), ('ai','✦ AI Tools')] %}
-        <a href="{{ url_for('dealer_dashboard') if key == 'overview' else url_for('dealer_dashboard', view=key) }}"{% if tab == key or (tab == 'edit' and key == 'inventory') %} aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </nav>
-    <details{% if tab in ('billing','team','settings') %} open{% endif %}><summary>Account &amp; support</summary>
-    <nav class="account-nav"  aria-label="Dealership account">
-
-      {% if not g.get('wesell_staff') %}
-        <a href="{{ url_for('dealer_profile') }}"{% if tab == 'settings' %} aria-current="page"{% endif %}>Dealership Settings</a>
-      {% endif %}
-      <a href="{{ url_for('wesell_dealer_delete_account') }}">Account deletion</a>
-      {% if not g.get('wesell_staff') %}
-        <a href="{{ url_for('wesell_dealer_team') }}"{% if tab == 'team' %} aria-current="page"{% endif %}>Team Access</a>
-        <a href="{{ url_for('wesell_dealer_billing') }}"{% if tab == 'billing' %} aria-current="page"{% endif %}>Billing</a>
-        <a href="{{ url_for('wesell_dealer_agreements') }}">Agreements</a>
-        <a href="{{ url_for('dealer_dashboard', view='manage') }}">More dealer tools</a>
-      {% endif %}
-          <a href="{{ url_for('wesell_dealer_policies') }}">Dealership Policies</a>
-      <a href="{{ url_for('wesell_dealers_privacy') }}">WE-SELL Dealers Privacy Policy</a>
-      <a data-wesell-dealership-support href="mailto:dealerships@gowesell.com"><span>Dealership Support<br><small>dealerships@gowesell.com</small></span></a>
-    </nav></details>
-  </aside>
+  {% include "_ws_dealer_sidebar.html" %}
   <div>
     <header class="topbar">
       {% if tab == "edit" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard', view='inventory') }}">← Back to inventory</a>{% elif tab != "overview" %}<a style="display:inline-flex;align-items:center;min-height:44px;color:#174c7d;font:600 15px system-ui;text-decoration:none" href="{{ url_for('dealer_dashboard') }}">← Back to overview</a>{% endif %}
