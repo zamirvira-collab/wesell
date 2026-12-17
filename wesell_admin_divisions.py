@@ -41,6 +41,8 @@ def route_allowed(rule, active, args, view_args):
         tab = args.get("tab", "overview")
         section = args.get("section", "")
         return tab in TABS[active] and section in SECTIONS[active] and (not section or tab == "overview")
+    if first == "employees" and len(parts) == 1:
+        return True  # division-scoped roster, existing corporate owner authentication required
     if first in SHARED_ROUTES:
         return True
     if first == "reports":

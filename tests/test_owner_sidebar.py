@@ -28,7 +28,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "dealership_policy_acceptance", "rental_agreements", "rental_agreement_edit",
             "compliance_documents", "insurance_policy_review", "screen_document",
             "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
-            "commission_report", "reports", "website_messages",
+            "commission_report", "reports", "website_messages", "employee_management",
         }
         for endpoint in endpoints:
             self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
@@ -61,7 +61,7 @@ class OwnerNavigationTests(unittest.TestCase):
                 html = render_template("wesell/_owner_sidebar.html")
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
                 self.assertIn(f'aria-current="page">{label}</a>', html)
-                for top in ("Overview", "Reports") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
+                for top in ("Overview", "Reports", "Employee Management") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
                     self.assertIn(top, html)
                 self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
 
@@ -106,7 +106,7 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.app_context():
             for name in ("dealer_file", "dealer_agreements", "dealer_documents",
                          "agreement_editor", "agreement_profile", "agreement_email_preview",
-                         "rental_agreements", "_owner_sidebar"):
+                         "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview"):
                 self.app.jinja_env.get_template(f"wesell/{name}.html")
 
 

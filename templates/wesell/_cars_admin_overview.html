@@ -2,6 +2,8 @@
 {% set counts = overview.counts|default({}) %}
 {% set finance = overview.finance|default({}) %}
 {% set total = counts.total|default(0) %}
+{% set team = overview.team|default({}) %}
+{% set compliance = overview.compliance|default({}) %}
 {% set states = [('Approved', 'approved'), ('Pending', 'pending'), ('Rejected', 'rejected'), ('Revoked', 'revoked')] %}
 <style>
 .cars-admin-home{--ca-navy:#122f4a;--ca-text:#17324a;--ca-muted:#607487;--ca-line:#e2e9ef;color:var(--ca-text);min-width:0}
@@ -17,7 +19,7 @@
 .ca-search{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce5ec;border-radius:10px;padding:7px;margin-bottom:18px;max-width:100%}
 .ca-search input{min-width:0;flex:1;width:100%;padding:9px 11px;border:0;font:inherit;color:var(--ca-text);background:white}
 .ca-search input::placeholder{color:var(--ca-muted)}
-.ca-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ca-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .ca-metric{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:17px 16px 15px;border:1px solid var(--ca-line);border-radius:12px;background:white;box-shadow:0 2px 4px #132e4610;transition:border-color .16s}
 .ca-metric:hover{border-color:#8ba7bd}
 .ca-metric:first-child{background:#102f4c;border-color:#102f4c;color:white}
@@ -26,6 +28,14 @@
 .ca-value{font-size:clamp(24px,2.65vw,36px);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.045em;overflow-wrap:anywhere;margin:4px 0}
 .ca-metric-action{font-size:12px;color:#355975;font-weight:650;margin-top:auto}
 .ca-metric.attention .ca-value{color:#946008}
+.ca-attention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ca-attention-grid a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dce5ec;background:#f6f8fa;border-radius:8px;font-size:13px;font-weight:650;min-width:0}
+.ca-attention-grid a:hover{border-color:#8ba7bd}
+.ca-attention-grid strong{font-size:22px;line-height:1;color:#17324a;font-variant-numeric:tabular-nums}
+.ca-attention-grid a[data-attention="yes"]{background:#fff6e4;border-color:#f0d597;color:#7a541a}
+.ca-attention-grid a[data-attention="yes"] strong{color:#99610c}
+.ca-attention{margin-bottom:16px}
+@media(max-width:540px){.ca-attention-grid{grid-template-columns:1fr}}
 .ca-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 .ca-panel{background:white;border:1px solid var(--ca-line);border-radius:12px;padding:19px;min-width:0;box-shadow:0 2px 4px #132e4608}
 .ca-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:17px}
@@ -85,7 +95,18 @@
             <span class="ca-metric-label">{{ label }}</span><strong class="ca-value">{{ '{:,}'.format(stats[key]|default(0)) }}</strong><span class="ca-metric-action">{{ action }} →</span>
         </a>
         {% endfor %}
+        <a class="ca-metric" href="{{ url_for('owner_portal.employee_management') }}">
+            <span class="ca-metric-label">Employees on roster</span><strong class="ca-value">{{ '{:,}'.format(team.current_count|default(0)) }}</strong><span class="ca-metric-action">Manage employees →</span>
+        </a>
     </div>
+    <section class="ca-panel ca-attention" aria-labelledby="ca-attention-heading">
+        <div class="ca-panel-head"><h2 id="ca-attention-heading">Action center</h2></div>
+        <div class="ca-attention-grid">
+            <a href="{{ url_for('owner_portal.dashboard',tab='dealers',status='pending') }}" data-attention="{{ 'yes' if stats.pending_dealers|default(0) else 'no' }}"><strong>{{ '{:,}'.format(stats.pending_dealers|default(0)) }}</strong><span>Applications awaiting approval →</span></a>
+            <a href="{{ url_for('owner_portal.reports',key='invoices',status='overdue') }}" data-attention="{{ 'yes' if finance.overdue_count|default(0) else 'no' }}"><strong>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</strong><span>Overdue invoices →</span></a>
+            <a href="{{ url_for('owner_portal.wesell_dealer_documents_index') }}" data-attention="{{ 'yes' if compliance.pending_documents|default(0) else 'no' }}"><strong>{{ '{:,}'.format(compliance.pending_documents|default(0)) }}</strong><span>Documents awaiting review →</span></a>
+        </div>
+    </section>
     <div class="ca-columns">
         <section class="ca-panel" aria-labelledby="ca-status-heading">
             <div class="ca-panel-head"><h2 id="ca-status-heading">Dealership status</h2><a class="ca-link" href="{{ url_for('owner_portal.dashboard',tab='dealers') }}">Manage dealerships →</a></div>

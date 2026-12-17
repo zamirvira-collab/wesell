@@ -1,4 +1,5 @@
 """Read-only Cars Admin dashboard data; no billing or approval mutations."""
+from wesell_admin_employees import roster_summary
 
 
 def load_dealership_overview(conn, today):
@@ -25,4 +26,9 @@ def load_dealership_overview(conn, today):
                COALESCE(SUM(amount_cents) FILTER (WHERE status='paid'), 0) AS marked_paid
         FROM wesell_dealer_invoices
     """, (today,)).fetchone()
-    return {"counts": counts, "recent": recent, "finance": finance}
+    compliance = conn.execute("""
+        SELECT COUNT(*) AS pending_documents FROM wesell_dealer_documents WHERE status='pending'
+    """).fetchone()
+    team = roster_summary(conn, "cars")
+    return {"counts": counts, "recent": recent, "finance": finance,
+            "compliance": compliance, "team": team}

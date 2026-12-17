@@ -51,7 +51,7 @@ class AdminDivisionTests(unittest.TestCase):
 
     def test_shared_and_unknown_routes(self):
         for active in (CARS, TRAVELERS):
-            for route in ("", "login", "logout", "forgot-password", "reset-password/<token>", "reports"):
+            for route in ("", "login", "logout", "forgot-password", "reset-password/<token>", "reports", "employees"):
                 self.assertTrue(route_allowed("/we-sell-admin/" + route, active, {}, {}))
             self.assertFalse(route_allowed("/we-sell-admin/unknown", active, {}, {}))
             self.assertFalse(route_allowed("/we-sell-admin/", active, {"tab": "unknown"}, {}))

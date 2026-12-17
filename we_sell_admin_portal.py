@@ -2110,3 +2110,7 @@ def insurance_policy_review(doc_id):
 # WESELL_OWNER_REPORTS_V1
 from wesell_owner_reports import register_reports as _register_owner_reports
 _register_owner_reports(owner_portal, owner_required, rental_db, "SELECT c.id, c.company_name,\n                    COALESCE((SELECT SUM(r.commission_cents)\n                        FROM rental_referrals r\n                        WHERE r.company_id = c.id\n                        AND r.status = 'completed'\n                        AND upper(r.affiliate_id) NOT LIKE 'WESELL-TEST-%%'), 0) +\n                    COALESCE((SELECT SUM(b.commission_cents)\n                        FROM rental_reservations b\n                        JOIN rental_vehicles v ON v.id=b.vehicle_id\n                        WHERE v.company_id=c.id\n                        AND b.status IN ('confirmed','completed')\n                        AND b.is_test IS FALSE), 0) AS earned,\n                    COALESCE((SELECT SUM(p.amount_cents)\n                        FROM rental_commission_payments p\n                        WHERE p.company_id = c.id\n                        AND p.is_test = FALSE), 0) AS paid\n                FROM rental_companies c\n                ORDER BY c.company_name, c.id")
+
+# Corporate administrator-only employee directory. No employee login privileges.
+from wesell_admin_employees import register_routes as _register_employee_roster
+_register_employee_roster(owner_portal, rental_db, owner_required, csrf, verify_csrf)
