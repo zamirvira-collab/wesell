@@ -23,7 +23,7 @@ summary{cursor:pointer;margin-top:12px} li{margin:8px 0} li span{white-space:pre
 </style>
 </head>
 <body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
-<header><strong>WE-SELL</strong>Owner Portal</header>
+{% if not (g.get("ws_owner_sidebar") and g.get("ws_admin_division") != "travelers") %}<header><strong>WE-SELL</strong>Owner Portal</header>{% endif %}
 <main>
 <a href="{{ url_for('owner_portal.dashboard', tab='overview', section='dealerships') }}">Back to Dealerships</a>
 <h1>Dealership Documents</h1>

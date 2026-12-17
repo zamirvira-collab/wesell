@@ -33,7 +33,7 @@ small{display:block}.record{margin:0;padding:10px 0}.record+.record{border-top:1
 <body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
 {% set owner = mode.startswith('owner') %}
 {% if not owner and wesell_dealer_sidebar_page|default(false) %}{% include "_ws_dealer_standalone_sidebar.html" %}{% endif %}
-<header><strong>WE-SELL</strong><span>{{ 'Owner Portal' if owner else 'Dealership Portal' }}</span></header>
+{% if not (g.get("ws_owner_sidebar") and g.get("ws_admin_division") != "travelers") %}<header><strong>WE-SELL</strong><span>{{ 'Owner Portal' if owner else 'Dealership Portal' }}</span></header>{% endif %}
 <main>
 {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
 {% if mode == 'owner_list' %}

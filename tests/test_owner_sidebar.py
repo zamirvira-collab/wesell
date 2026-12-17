@@ -4,7 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
-from flask import Flask, g, render_template, render_template_string
+from flask import Flask, g, render_template, render_template_string, session
+from markupsafe import Markup
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,36 +36,100 @@ class OwnerNavigationTests(unittest.TestCase):
             self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
                                   view_func=lambda: "")
 
-    def test_sidebar_selection(self):
+    def test_sidebar_replaced_with_department_trail(self):
         routes = {
-            "/dashboard?tab=dealers": "Dealerships",
-            "/dashboard?tab=sales": "Sales inventory",
-            "/dashboard?tab=leads": "Inquiries &amp; appointments",
-            "/wesell_dealer_file": "Dealerships",
-            "/wesell_dealer_documents_index": "Dealerships",
-            "/wesell_agreements_index": "Dealership Agreements",
-            "/wesell_agreements_detail": "Dealership Agreements",
-            "/wesell_agreement_edit": "Dealership Agreements",
-            "/wesell_owner_dealer_billing": "Dealership Billing",
-            "/dealership_inventory_sync": "Dealership Sync",
-            "/dealership_policy_acceptance": "Policy Acceptance",
+            "/dashboard?tab=dealers": ("administration", "Dealerships"),
+            "/dashboard?tab=sales": ("sales", "Sales inventory"),
+            "/dashboard?tab=leads": ("sales", "Inquiries &amp; appointments"),
+            "/wesell_dealer_file": ("administration", "Dealership file"),
+            "/wesell_dealer_documents_index": ("compliance", "Dealership documents"),
+            "/wesell_agreements_index": ("sales", "Dealership agreements"),
+            "/wesell_agreements_detail": ("sales", "Dealership agreements"),
+            "/wesell_agreement_edit": ("sales", "Dealership agreements"),
+            "/wesell_owner_dealer_billing": ("finance", "Dealership billing"),
+            "/dealership_inventory_sync": ("technology", "Dealership sync"),
+            "/dealership_policy_acceptance": ("compliance", "Policy acceptance"),
+            "/dashboard?tab=customers": ("support", "Customers"),
+            "/website_messages": ("support", "Website messages"),
+            "/reports?key=invoices": ("finance", "Reports"),
+            "/staff_payment_reviews": ("finance", "Payment verification"),
+            "/staff_hold_requests": ("finance", "Payment holds"),
+            "/wesell_owner_dealer_account_deletions": ("administration", "Account deletion requests"),
+        }
+        for route, (department, label) in routes.items():
+            with self.subTest(route=route), self.app.test_request_context(route):
+                g.ws_admin_division = "cars"
+                session["owner_csrf"] = "fixture-owner-csrf"
+                html = render_template("wesell/_owner_sidebar.html")
+                self.assertNotIn('id="ws-owner-sidebar"', html)
+                self.assertEqual(html.count('id="ws-cars-admin-shell"'), 1)
+                self.assertIn(f'aria-current="page">{label}</span>', html)
+                self.assertIn(f'href="/dashboard?tab=overview&amp;section=department-{department}"', html)
+                self.assertIn('href="/dashboard">Department Directory</a>', html)
+                self.assertIn('method="post" action="/logout"', html)
+                self.assertIn('name="csrf" value="fixture-owner-csrf"', html)
+                self.assertNotIn("Rental Companies", html)
+
+    def test_travelers_retains_sidebar_selection(self):
+        for route, label in {
             "/rental_agreement_edit": "Rental Agreements",
             "/vehicle_rental_history": "Rental inventory",
             "/insurance_policy_review": "Company Verification",
             "/rental_inventory_sync": "Rental Sync",
-            "/dashboard?tab=customers": "Customers",
-            "/website_messages": "Website Messages",
-        }
-        for route, label in routes.items():
+        }.items():
             with self.subTest(route=route), self.app.test_request_context(route):
-                travel = route in ("/rental_agreement_edit", "/vehicle_rental_history", "/insurance_policy_review", "/rental_inventory_sync")
-                g.ws_admin_division = "travelers" if travel else "cars"
+                g.ws_admin_division = "travelers"
                 html = render_template("wesell/_owner_sidebar.html")
                 self.assertEqual(html.count('id="ws-owner-sidebar"'), 1)
                 self.assertIn(f'aria-current="page">{label}</a>', html)
-                for top in ("Overview", "Reports", "Employee Management") + (("Rental Companies",) if travel else ("Dealerships", "Customer Section")):
+                for top in ("Overview", "Reports", "Employee Management", "Rental Companies"):
                     self.assertIn(top, html)
-                self.assertNotIn("Dealerships" if travel else "Rental Companies", html)
+                self.assertNotIn("Dealerships", html)
+
+    def render_billing_fixture(self):
+        tree = ast.parse((ROOT / "app.py").read_text())
+        invoice_template = next(ast.literal_eval(node.value) for node in tree.body
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
+                and t.id == "_WESELL_OWNER_BILLING_HTML" for t in node.targets))
+        money = lambda cents: f"${cents/100:,.2f}"
+        session["owner_csrf"] = "fixture-owner-csrf"
+        g.ws_admin_division = "cars"
+        invoice_content = Markup(render_template_string(invoice_template,
+            dealers=[{"id": 1, "name": "Sample dealership"}], dealer_id=1,
+            invoices=[{"id": 3, "number": "INV-001", "amount_cents": 123400,
+                       "status": "open", "description": "Sample invoice", "due_on": "2026-12-31"}],
+            page=1, more=False, owner_csrf="fixture-owner-csrf", today="2026-12-17", money=money))
+        return render_template_string(dashboard_template(), tab="dealership_billing",
+            billing={"open_invoices": 1, "invoice_balance": 123400}, billing_money=money,
+            invoice_content=invoice_content, csrf="fixture-owner-csrf")
+
+    def test_billing_page_preserves_invoice_controls(self):
+        with self.app.test_request_context("/wesell_owner_dealer_billing"):
+            html = self.render_billing_fixture()
+            self.assertNotIn('id="ws-owner-sidebar"', html)
+            self.assertNotIn("WE-SELL Cars Admin", html)
+            self.assertEqual(html.count('id="ws-cars-admin-shell"'), 1)
+            self.assertIn('href="/reports?key=invoices">Invoice report</a>', html)
+            self.assertIn("$1,234.00", html)
+            for label in ("Open invoices", "Finance email", "Add invoice record", "INV-001",
+                          "View invoices", "Mark paid", "Void invoice record"):
+                self.assertIn(label, html)
+            for action in ("create", "paid", "void"):
+                self.assertIn(f'name="action" value="{action}"', html)
+            self.assertGreaterEqual(html.count('name="csrf" value="fixture-owner-csrf"'), 3)
+
+    def test_finance_owner_pages_use_corporate_header(self):
+        for template, route in (("staff_payment_reviews", "/staff_payment_reviews"),
+                                ("staff_hold_requests", "/staff_hold_requests")):
+            with self.app.test_request_context(route):
+                g.ws_admin_division = "cars"
+                g.ws_owner_sidebar = True
+                html = render_template("wesell/" + template + ".html",
+                    reviews=[], ready=True, status="pending", view="pending", page=1, more=False, csrf="test")
+                self.assertEqual(html.count('id="ws-cars-admin-shell"'), 1)
+                self.assertNotIn("Employee Portal</strong>", html)
+                self.assertIn('section=department-finance', html)
+                self.assertIn("Pending", html)
 
     def test_dashboard_workspace_content(self):
         for section, title, division in (("", "Department Directory", "cars"), ("dealerships", "Dealerships", "cars"),
@@ -74,7 +139,8 @@ class OwnerNavigationTests(unittest.TestCase):
                 html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
                 self.assertNotIn("Pending dealership approvals" if division == "travelers" else "Pending rental approvals", html)
                 self.assertIn(f'id="ws-workspace-title">{title}</h1>', html)
-                self.assertEqual(html.count('id="ws-owner-sidebar"'), 0 if division == "cars" and not section else 1)
+                self.assertEqual(html.count('id="ws-owner-sidebar"'), 0 if division == "cars" else 1)
+                self.assertEqual(html.count('id="ws-cars-admin-shell"'), 1 if division == "cars" and section else 0)
 
     def test_cars_home_department_links(self):
         with self.app.test_request_context("/dashboard"):
@@ -176,6 +242,9 @@ class OwnerNavigationTests(unittest.TestCase):
         with self.app.test_request_context("/wesell_agreements_index"):
             self.assertEqual(render_template_string(template), "")
             g.ws_owner_sidebar = True
+            g.ws_admin_division = "cars"
+            self.assertIn('id="ws-cars-admin-shell"', render_template_string(template))
+            g.ws_admin_division = "travelers"
             self.assertIn('id="ws-owner-sidebar"', render_template_string(template))
 
     def test_all_changed_templates_compile(self):
@@ -183,7 +252,7 @@ class OwnerNavigationTests(unittest.TestCase):
             for name in ("dealer_file", "dealer_agreements", "dealer_documents",
                          "agreement_editor", "agreement_profile", "agreement_email_preview",
                          "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview",
-                         "_cars_admin_departments"):
+                         "_cars_admin_departments", "_cars_admin_shell", "_travel_admin_sidebar", "staff_base"):
                 self.app.jinja_env.get_template(f"wesell/{name}.html")
 
 

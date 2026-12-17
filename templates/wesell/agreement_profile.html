@@ -13,7 +13,7 @@ button{border:0;border-radius:8px;width:fit-content;padding:9px 13px;background:
 .notice{padding:11px 14px;background:#e9f5ee;border-radius:8px}.error{background:#fff1eb;color:#822911}
 @media(max-width:680px){form{grid-template-columns:1fr}}
 </style></head>
-<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% elif wesell_dealer_sidebar_page|default(false) %}{% include "_ws_dealer_standalone_sidebar.html" %}{% endif %}<header>WE-SELL</header><main>
+<body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% elif wesell_dealer_sidebar_page|default(false) %}{% include "_ws_dealer_standalone_sidebar.html" %}{% endif %}{% if not (g.get("ws_owner_sidebar") and g.get("ws_admin_division") != "travelers") %}<header>WE-SELL</header>{% endif %}<main>
 <a href="{{ back }}">← Back to agreements</a><h1>{{ heading }}</h1><p>{{ description }}</p>
 {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
 {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}

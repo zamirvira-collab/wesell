@@ -887,6 +887,28 @@ ADMIN_DASHBOARD = """
 @media(max-width:390px){.owner-billing-card dl{grid-template-columns:minmax(0,1fr)}}
 
 .owner-invoices{margin-top:24px;max-width:980px}
+body:has(> #ws-cars-admin-shell) .shell{min-height:0}
+main.cars-work-main{max-width:1296px;padding:32px 28px 48px;min-width:0}
+.cars-work-main .ws-page-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 18px;margin:0 0 24px}
+.cars-work-main .ws-page-heading h1{font-size:clamp(26px,3vw,34px);font-weight:750;line-height:1.2;letter-spacing:-.035em;margin:0}
+.cars-work-main .ws-page-heading .btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#102e43;border:1px solid #cbd6e0;border-radius:7px;min-height:38px;font-size:13px}
+.cars-work-main .ws-page-heading .btn:hover{background:#eaf0f5}
+.cars-work-main .owner-billing-grid{grid-template-columns:minmax(0,1fr);margin-top:0}
+.cars-work-main .owner-billing-card{padding:22px 24px}
+.cars-work-main .owner-billing-card dl{margin:16px 0 0}
+.cars-work-main .owner-billing-card dl div{padding:16px 18px;background:#f5f8fa;border:1px solid #e4eaf0}
+.cars-work-main .owner-billing-card dd{font-size:clamp(25px,3vw,32px);color:#102e43;font-variant-numeric:tabular-nums}
+.cars-work-main .owner-invoices{max-width:none;margin-top:22px}
+.cars-work-main .owner-invoices form.invoice-picker,.cars-work-main .owner-invoices form.invoice-create,.cars-work-main .owner-invoices article{padding:20px 24px;border-radius:10px}
+.cars-work-main .owner-invoices button{background:#102e43;color:#fff;border:1px solid #102e43;border-radius:7px}
+.cars-work-main .owner-invoices button:hover{background:#294a60}
+.cars-work-main .owner-invoices button[value="void"]{background:#fff;color:#96343b;border-color:#e0bec2}
+.cars-work-main .owner-invoices > p:first-child{margin:0 0 12px;color:#526579}
+.cars-work-main .owner-invoices > p:first-child a{color:#245b82;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cars-work-main .owner-dealer-grid{max-width:none;grid-template-columns:minmax(270px,.9fr) minmax(330px,1.2fr)}
+@media(max-width:900px){.cars-work-main .owner-dealer-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){main.cars-work-main{padding:24px 16px 36px}.cars-work-main .owner-billing-card,.cars-work-main .owner-invoices form.invoice-picker,.cars-work-main .owner-invoices form.invoice-create,.cars-work-main .owner-invoices article{padding:16px}.cars-work-main .owner-billing-card dl div{padding:12px}}
+
 .owner-invoices h2{margin:24px 0 12px}
 .owner-invoices form.invoice-picker,.owner-invoices form.invoice-create,.owner-invoices article{
   margin:0 0 12px;background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:18px
@@ -913,18 +935,21 @@ ADMIN_DASHBOARD = """
 {% set directory_view = not travel_admin and tab == 'overview' and not workspace %}
 <div class="shell"><div>{% if directory_view %}
 <header class="dept-topbar"><a class="dept-brand" href="{{ url_for('owner_portal.dashboard') }}"><span>WE-SELL <b>LLC</b></span><small>Dealerships Admin Portal</small></a><div class="dept-account"><span>Administrator</span><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form></div></header>
-{% else %}<header><strong>{{ "WE-SELL Travelers Admin" if travel_admin else "WE-SELL Cars Admin" }}</strong><div><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button></form></div></header>{% endif %}<main{% if directory_view %} class="dept-main"{% endif %}>
+{% elif travel_admin %}<header><strong>WE-SELL Travelers Admin</strong><div><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button></form></div></header>{% endif %}<main{% if directory_view %} class="dept-main"{% elif not travel_admin %} class="cars-work-main"{% endif %}>
 {% for message in get_flashed_messages() %}<div class="msg"{% if message == 'Duplicate payment reference.' %} style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-weight:600;"{% endif %}>{{ message }}</div>{% endfor %}
 
 {% set report_key = {'dealers':'dealerships', 'sales':'sales', 'leads':'inquiries',
                      'dealership_billing':'invoices', 'rentals':'rentals', 'fleet':'fleet',
                      'payments':'commissions', 'billing':'payments', 'customers':'customers'}.get(tab) %}
-{% if report_key %}
+{% if report_key and (travel_admin or tab in ('rentals','fleet','payments','billing')) %}
 <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <a class="btn secondary" href="{{ url_for('owner_portal.reports', key=report_key) }}">{{ 'Invoice report' if report_key == 'invoices' else 'View report' }}</a>
 {% if tab == 'payments' %}<a class="btn secondary" href="{{ url_for('owner_portal.reports', key='payments') }}">Payment history report</a>{% endif %}
 </div>
 {% endif %}
+{% macro cars_heading(title, invoice=false) %}
+<div class="ws-page-heading"><h1>{{ title }}</h1>{% if report_key %}<a class="btn" href="{{ url_for('owner_portal.reports',key=report_key) }}">{{ 'Invoice report' if invoice else 'View report' }}</a>{% endif %}</div>
+{% endmacro %}
 {% if tab=='overview' %}
 {% if department %}
 {% include "wesell/_cars_admin_departments.html" %}
@@ -975,7 +1000,7 @@ document.getElementById('commission-payment-form').addEventListener('submit', fu
 
 
 {% elif tab == 'customers' %}
-<h1>Customers</h1>
+{{ cars_heading("Customers") }}
 <form class="customer-access-filter" method="get" action="{{ url_for('owner_portal.dashboard') }}" role="search">
   <input type="hidden" name="tab" value="customers">
   <label for="customer-query">Name or email</label>
@@ -1044,7 +1069,7 @@ document.getElementById('commission-payment-form').addEventListener('submit', fu
 {% elif tab == 'dealers' %}
 <!-- WESELL_DEALER_DIRECTORY_V2 -->
 
-<h1 class="owner-dealer-title">Dealerships</h1>
+{{ cars_heading("Dealerships") }}
 {% set directory_status = 'pending' if dealer_pending else none %}
 {% set selected_dealer = (rows|selectattr('id', 'equalto', request.args.get('dealer')|int)|first) if rows else none %}
 {% if rows and not selected_dealer %}{% set selected_dealer = rows[0] %}{% endif %}
@@ -1146,7 +1171,7 @@ document.getElementById('commission-payment-form').addEventListener('submit', fu
 
 
 {% elif tab == 'dealership_billing' %}
-<h1>Dealership Billing</h1>
+{{ cars_heading("Dealership Billing",true) }}
 <div class="owner-billing-grid">
   <section class="panel owner-billing-card" aria-labelledby="owner-billing-dealers">
     <h2 id="owner-billing-dealers">Dealership invoices</h2>
@@ -1193,7 +1218,7 @@ document.getElementById('commission-payment-form').addEventListener('submit', fu
     </form>
     {% endif %}
     </td></tr>{% else %}<tr><td colspan="7">No records on this page.</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<h1>{{ sections[tab][0] }}</h1><p>Read-only directory of marketplace records.</p><div class="panel table"><table><thead><tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}{% if tab=='fleet' %}<th>History</th>{% endif %}</tr></thead><tbody>{% for record in rows %}<tr>{% for value in record.values() %}<td>{% if tab=='fleet' and loop.index0==6 %}{% set status_style = {'available': ('Available','#dcfce7','#166534'), 'active': ('Available','#dcfce7','#166534'), 'reserved': ('Reserved','#fef3c7','#92400e'), 'rented': ('Rented','#dbeafe','#1e40af'), 'maintenance': ('Under Maintenance','#fee2e2','#991b1b'), 'unavailable': ('Unavailable','#e2e8f0','#475569'), 'archived': ('Archived','#f3e8ff','#6b21a8')}.get(value, (value|replace('_',' ')|title,'#e2e8f0','#475569')) %}<span style="display:inline-block;white-space:nowrap;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;background:{{ status_style[1] }};color:{{ status_style[2] }}">&#9679; {{ status_style[0] }}</span>{% else %}{{ value if value is not none else '' }}{% endif %}</td>{% endfor %}{% if tab=='fleet' %}<td><a class="btn secondary" href="{{ url_for('owner_portal.vehicle_rental_history',vehicle_id=record.id) }}">View History</a><br><a style="display:inline-block;margin-top:8px;color:#145d9e;font-weight:700" href="{{ url_for('owner_portal.rental_status_history',vehicle_id=record.id) }}">Status History</a></td>{% endif %}</tr>{% else %}<tr><td colspan="{{ columns|length + (1 if tab=='fleet' else 0) }}">No records on this page.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% else %}{% if travel_admin or tab=='fleet' %}<h1>{{ sections[tab][0] }}</h1>{% else %}{{ cars_heading(sections[tab][0]) }}{% endif %}<p>Read-only directory of marketplace records.</p><div class="panel table"><table><thead><tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}{% if tab=='fleet' %}<th>History</th>{% endif %}</tr></thead><tbody>{% for record in rows %}<tr>{% for value in record.values() %}<td>{% if tab=='fleet' and loop.index0==6 %}{% set status_style = {'available': ('Available','#dcfce7','#166534'), 'active': ('Available','#dcfce7','#166534'), 'reserved': ('Reserved','#fef3c7','#92400e'), 'rented': ('Rented','#dbeafe','#1e40af'), 'maintenance': ('Under Maintenance','#fee2e2','#991b1b'), 'unavailable': ('Unavailable','#e2e8f0','#475569'), 'archived': ('Archived','#f3e8ff','#6b21a8')}.get(value, (value|replace('_',' ')|title,'#e2e8f0','#475569')) %}<span style="display:inline-block;white-space:nowrap;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;background:{{ status_style[1] }};color:{{ status_style[2] }}">&#9679; {{ status_style[0] }}</span>{% else %}{{ value if value is not none else '' }}{% endif %}</td>{% endfor %}{% if tab=='fleet' %}<td><a class="btn secondary" href="{{ url_for('owner_portal.vehicle_rental_history',vehicle_id=record.id) }}">View History</a><br><a style="display:inline-block;margin-top:8px;color:#145d9e;font-weight:700" href="{{ url_for('owner_portal.rental_status_history',vehicle_id=record.id) }}">Status History</a></td>{% endif %}</tr>{% else %}<tr><td colspan="{{ columns|length + (1 if tab=='fleet' else 0) }}">No records on this page.</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% if tab not in ('overview', 'dealers', 'billing', 'dealership_billing') %}<div class="pagination">{% if page>1 %}<a class="btn secondary" href="{{ url_for('owner_portal.dashboard',tab=tab,page=page-1,**({'q':customer_query,'status':customer_status} if tab=='customers' else ({'status':'pending'} if tab=='dealers' and dealer_pending else {}))) }}">Previous</a>{% endif %}Page {{ page }}{% if more %}<a class="btn secondary" href="{{ url_for('owner_portal.dashboard',tab=tab,page=page+1,**({'q':customer_query,'status':customer_status} if tab=='customers' else ({'status':'pending'} if tab=='dealers' and dealer_pending else {}))) }}">Next</a>{% endif %}</div>{% endif %}
 </main></div></div></body></html>
 """

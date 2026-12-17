@@ -80,7 +80,7 @@ li{margin:8px 0}li span{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>{% if g.get("ws_owner_sidebar") %}{% include "wesell/_owner_sidebar.html" %}{% endif %}
-<header><strong>WE-SELL</strong>Owner Portal</header>
+{% if not (g.get("ws_owner_sidebar") and g.get("ws_admin_division") != "travelers") %}<header><strong>WE-SELL</strong>Owner Portal</header>{% endif %}
 <main>
 {% set sections = [('agreements', 'Agreements'), ('documents', 'Documents'), ('approval', 'Approval'), ('inventory', 'Sales inventory'), ('inquiries', 'Inquiries & appointments')] %}
 {% for id, label in sections %}<span id="{{ id }}" class="section-anchor" aria-hidden="true"></span>{% endfor %}

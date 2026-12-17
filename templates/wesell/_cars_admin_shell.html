@@ -1,0 +1,72 @@
+{# Shared presentation only. All linked routes keep their existing authorization. #}
+{% set ep = request.endpoint or '' %}
+{% set nav_tab = request.args.get('tab','overview') if ep=='owner_portal.dashboard' else '' %}
+{% set nav_section = request.args.get('section','') if nav_tab=='overview' else '' %}
+{% set departments = {'administration':'Administration','sales':'Sales','finance':'Finance','compliance':'Compliance','support':'Customer Support','technology':'Technology'} %}
+{% set route_map = {
+  'owner_portal.wesell_dealer_file': ('administration','Dealership file'),
+  'owner_portal.wesell_dealer_documents_index': ('compliance','Dealership documents'),
+  'owner_portal.wesell_owner_dealer_billing': ('finance','Dealership billing'),
+  'owner_portal.wesell_owner_dealer_account_deletions': ('administration','Account deletion requests'),
+  'owner_portal.dealership_policy_acceptance': ('compliance','Policy acceptance'),
+  'owner_portal.dealership_inventory_sync': ('technology','Dealership sync'),
+  'owner_portal.inventory_sync_status': ('technology','Dealership sync'),
+  'owner_portal.website_messages': ('support','Website messages'),
+  'owner_portal.staff_payment_reviews': ('finance','Payment verification'),
+  'owner_portal.staff_hold_requests': ('finance','Payment holds'),
+  'owner_portal.employee_management': ('administration','Employee management')
+} %}
+{% if ep=='owner_portal.dashboard' %}
+  {% set placement = {'dealers': ('administration','Dealerships'), 'sales': ('sales','Sales inventory'),
+  'leads': ('sales','Inquiries & appointments'), 'customers': ('support','Customers'),
+  'dealership_billing': ('finance','Dealership billing')}.get(nav_tab,
+  ('support','Customers') if nav_section=='customers' else ('administration','Dealership overview')) %}
+{% elif ep.startswith('owner_portal.wesell_agreement') %}
+  {% set placement = ('sales','Dealership agreements') %}
+{% elif ep=='owner_portal.reports' %}
+  {% set report_key = (request.view_args or {}).get('key') or key|default('') or request.args.get('key','') %}
+  {% set placement = ({'invoices':'finance','sales':'sales','agreements':'sales','inquiries':'sales','customers':'support','dealerships':'administration'}.get(report_key,'administration'),'Reports') %}
+{% else %}
+  {% set placement = route_map.get(ep, ('administration','Workspace')) %}
+{% endif %}
+{% set parent = placement[0] %}
+<style>
+/* No fixed rail: every desktop and mobile viewport uses the full width. */
+body:has(> #ws-cars-admin-shell){margin:0;padding:0;min-width:0;max-width:none;width:100%;background:#f2f5fa}
+#ws-cars-admin-shell{--ws-admin-ink:#102e43;--ws-admin-muted:#526579;--ws-admin-line:#dce4eb;box-sizing:border-box;width:100%;font:15px/1.4 Arial,sans-serif;color:var(--ws-admin-ink);position:relative;z-index:1}
+#ws-cars-admin-shell *{box-sizing:border-box}
+#ws-cars-admin-shell .ws-corporate-bar{display:block;background:#102e43;color:#fff;margin:0;padding:0;min-width:0;border:0;border-radius:0;box-shadow:none}
+#ws-cars-admin-shell .ws-corporate-inner{max-width:1296px;min-height:80px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 28px;flex-wrap:wrap}
+#ws-cars-admin-shell .ws-corporate-brand{display:grid;gap:4px;text-decoration:none;color:#fff;min-width:0;font:inherit;padding:0;margin:0;background:none;border:0}
+#ws-cars-admin-shell .ws-corporate-brand span{font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.035em}
+#ws-cars-admin-shell .ws-corporate-brand b{font-size:17px;font-weight:700;color:#e7b76b;margin-left:3px}
+#ws-cars-admin-shell .ws-corporate-brand small{font-size:12px;line-height:1.35;color:#c6d6e0;letter-spacing:.02em;margin:0}
+#ws-cars-admin-shell .ws-corporate-account{display:flex;gap:15px;align-items:center;flex-wrap:wrap;justify-content:flex-end;color:#edf4f8;font-size:13px}
+#ws-cars-admin-shell .ws-corporate-account form{display:block;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+#ws-cars-admin-shell .ws-signout{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#fff;border:1px solid #698091;border-radius:6px;padding:9px 14px;font:600 13px/1.35 Arial,sans-serif;min-height:36px;width:auto;margin:0;cursor:pointer}
+#ws-cars-admin-shell .ws-signout:hover{background:#294a60}
+#ws-cars-admin-shell .ws-admin-trail{display:block;background:#fff;border-bottom:1px solid var(--ws-admin-line);margin:0;padding:0;overflow:visible}
+#ws-cars-admin-shell .ws-admin-trail ol{display:flex;flex-wrap:wrap;align-items:center;gap:7px 11px;max-width:1296px;margin:0 auto;padding:13px 28px;list-style:none;min-width:0;color:var(--ws-admin-muted);font-size:13px}
+#ws-cars-admin-shell .ws-admin-trail li{display:flex;align-items:center;gap:11px;margin:0;min-width:0}
+#ws-cars-admin-shell .ws-admin-trail li+li::before{content:"/";color:#91a3b1;flex:none}
+#ws-cars-admin-shell .ws-admin-trail a{display:inline-block;text-decoration:none;color:#315b7c;font-weight:700;padding:2px 0;margin:0;background:none;border:0;border-radius:0;white-space:normal;line-height:1.4}
+#ws-cars-admin-shell .ws-admin-trail a:hover{color:#102e43;text-decoration:underline;background:none}
+#ws-cars-admin-shell .ws-admin-trail [aria-current=page]{color:#102e43;font-weight:650;overflow-wrap:anywhere}
+#ws-cars-admin-shell a:focus-visible,#ws-cars-admin-shell button:focus-visible{outline:3px solid #2875ad;outline-offset:3px}
+#ws-cars-admin-shell .ws-corporate-bar a:focus-visible,#ws-cars-admin-shell .ws-signout:focus-visible{outline-color:#e7b76b}
+@media(max-width:640px){ #ws-cars-admin-shell .ws-corporate-inner{min-height:68px;padding:14px 16px;gap:10px}#ws-cars-admin-shell .ws-corporate-brand span{font-size:22px}#ws-cars-admin-shell .ws-corporate-brand small{font-size:11px}#ws-cars-admin-shell .ws-corporate-account{gap:8px}#ws-cars-admin-shell .ws-admin-trail ol{padding:11px 16px;gap:6px 8px}#ws-cars-admin-shell .ws-admin-trail li{gap:8px}}
+@media print{ #ws-cars-admin-shell{display:none}body:has(> #ws-cars-admin-shell){background:#fff}}
+</style>
+<div id="ws-cars-admin-shell">
+  <header class="ws-corporate-bar">
+    <div class="ws-corporate-inner">
+      <a class="ws-corporate-brand" href="{{ url_for('owner_portal.dashboard') }}"><span>WE-SELL <b>LLC</b></span><small>Dealerships Admin Portal</small></a>
+      <div class="ws-corporate-account"><span>Administrator</span>
+        <form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ session.get('owner_csrf') or csrf|default('') }}"><button type="submit" class="ws-signout">Sign out</button></form>
+      </div>
+    </div>
+  </header>
+  <nav class="ws-admin-trail" aria-label="Breadcrumb">
+    <ol><li><a href="{{ url_for('owner_portal.dashboard') }}">Department Directory</a></li><li><a href="{{ url_for('owner_portal.dashboard',tab='overview',section='department-' ~ parent) }}">{{ departments[parent] }}</a></li><li><span aria-current="page">{{ placement[1] }}</span></li></ol>
+  </nav>
+</div>
