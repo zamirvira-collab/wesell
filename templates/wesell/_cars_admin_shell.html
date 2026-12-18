@@ -2,12 +2,12 @@
 {% set ep = request.endpoint or '' %}
 {% set nav_tab = request.args.get('tab','overview') if ep=='owner_portal.dashboard' else '' %}
 {% set nav_section = request.args.get('section','') if nav_tab=='overview' else '' %}
-{% set departments = {'administration':'Administration','sales':'Sales','finance':'Finance','compliance':'Compliance','support':'Customer Support','technology':'Technology'} %}
+{% set departments = {'administration':'Administration','sales':'Sales','finance':'Finance','compliance':'Compliance','support':'Customer Support','technology':'Technology','marketing':'Marketing','dealerships':'Dealerships'} %}
 {% set route_map = {
-  'owner_portal.wesell_dealer_file': ('administration','Dealership file'),
+  'owner_portal.wesell_dealer_file': ('dealerships','Dealership file'),
   'owner_portal.wesell_dealer_documents_index': ('compliance','Dealership documents'),
   'owner_portal.wesell_owner_dealer_billing': ('finance','Dealership billing'),
-  'owner_portal.wesell_owner_dealer_account_deletions': ('administration','Account deletion requests'),
+  'owner_portal.wesell_owner_dealer_account_deletions': ('dealerships','Account deletion requests'),
   'owner_portal.dealership_policy_acceptance': ('compliance','Policy acceptance'),
   'owner_portal.dealership_inventory_sync': ('technology','Dealership sync'),
   'owner_portal.inventory_sync_status': ('technology','Dealership sync'),
@@ -17,15 +17,15 @@
   'owner_portal.employee_management': ('administration','Employee management')
 } %}
 {% if ep=='owner_portal.dashboard' %}
-  {% set placement = {'dealers': ('administration','Dealerships'), 'sales': ('sales','Sales inventory'),
+  {% set placement = {'dealers': ('dealerships','Dealerships'), 'sales': ('sales','Sales inventory'),
   'leads': ('sales','Inquiries & appointments'), 'customers': ('support','Customers'),
   'dealership_billing': ('finance','Dealership billing')}.get(nav_tab,
-  ('support','Customers') if nav_section=='customers' else ('administration','Dealership overview')) %}
+  ('support','Customers') if nav_section=='customers' else ('dealerships','Dealership overview')) %}
 {% elif ep.startswith('owner_portal.wesell_agreement') %}
   {% set placement = ('sales','Dealership agreements') %}
 {% elif ep=='owner_portal.reports' %}
   {% set report_key = (request.view_args or {}).get('key') or key|default('') or request.args.get('key','') %}
-  {% set placement = ({'invoices':'finance','sales':'sales','agreements':'sales','inquiries':'sales','customers':'support','dealerships':'administration'}.get(report_key,'administration'),'Reports') %}
+  {% set placement = ({'invoices':'finance','sales':'sales','agreements':'sales','inquiries':'sales','customers':'support','dealerships':'dealerships'}.get(report_key,'administration'),'Reports') %}
 {% else %}
   {% set placement = route_map.get(ep, ('administration','Workspace')) %}
 {% endif %}

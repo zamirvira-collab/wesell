@@ -13,7 +13,8 @@ TABS = {
     TRAVELERS: frozenset(("overview", "rentals", "fleet", "payments", "billing")),
 }
 DEPARTMENT_SECTIONS = frozenset(("department-administration", "department-sales", "department-finance",
-                                 "department-compliance", "department-support", "department-technology"))
+                                 "department-compliance", "department-support", "department-technology",
+                                 "department-marketing", "department-dealerships"))
 SECTIONS = {CARS: frozenset(("", "dealerships", "customers")) | DEPARTMENT_SECTIONS,
             TRAVELERS: frozenset(("", "rentals"))}
 REPORT_KEYS = {

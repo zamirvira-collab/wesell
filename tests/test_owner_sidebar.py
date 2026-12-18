@@ -38,10 +38,10 @@ class OwnerNavigationTests(unittest.TestCase):
 
     def test_sidebar_replaced_with_department_trail(self):
         routes = {
-            "/dashboard?tab=dealers": ("administration", "Dealerships"),
+            "/dashboard?tab=dealers": ("dealerships", "Dealerships"),
             "/dashboard?tab=sales": ("sales", "Sales inventory"),
             "/dashboard?tab=leads": ("sales", "Inquiries &amp; appointments"),
-            "/wesell_dealer_file": ("administration", "Dealership file"),
+            "/wesell_dealer_file": ("dealerships", "Dealership file"),
             "/wesell_dealer_documents_index": ("compliance", "Dealership documents"),
             "/wesell_agreements_index": ("sales", "Dealership agreements"),
             "/wesell_agreements_detail": ("sales", "Dealership agreements"),
@@ -54,7 +54,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "/reports?key=invoices": ("finance", "Reports"),
             "/staff_payment_reviews": ("finance", "Payment verification"),
             "/staff_hold_requests": ("finance", "Payment holds"),
-            "/wesell_owner_dealer_account_deletions": ("administration", "Account deletion requests"),
+            "/wesell_owner_dealer_account_deletions": ("dealerships", "Account deletion requests"),
         }
         for route, (department, label) in routes.items():
             with self.subTest(route=route), self.app.test_request_context(route):
@@ -148,7 +148,8 @@ class OwnerNavigationTests(unittest.TestCase):
             html = render_template_string(dashboard_template(), tab="overview", stats={}, csrf="test")
             for key, title in (("administration", "Administration"), ("sales", "Sales"),
                                ("finance", "Finance"), ("compliance", "Compliance"),
-                               ("support", "Customer Support"), ("technology", "Technology")):
+                               ("support", "Customer Support"), ("technology", "Technology"),
+                               ("marketing", "Marketing"), ("dealerships", "Dealerships")):
                 self.assertIn(title, html)
                 self.assertIn(f'href="/dashboard?tab=overview&amp;section=department-{key}"', html)
             for label in ("WE-SELL <b>LLC</b>", "Dealerships Admin Portal", "Enter department",
@@ -158,7 +159,7 @@ class OwnerNavigationTests(unittest.TestCase):
                            'class="dept-action"', "Employee management", "Search dealerships", "AUTHORIZED ACCESS",
                            'id="ws-owner-sidebar"'):
                 self.assertNotIn(hidden, html)
-            self.assertEqual(html.count('class="dept-card"'), 6)
+            self.assertEqual(html.count('class="dept-card"'), 8)
 
     def test_directory_summary_uses_actual_database_counts(self):
         with self.app.test_request_context("/dashboard"):
@@ -171,7 +172,7 @@ class OwnerNavigationTests(unittest.TestCase):
                                  ("Employees", "8"), ("Buyer inquiries", "0"), ("Open invoices", "4")):
                 self.assertIn(f'<strong class="dept-summary-value">{value}</strong><span class="dept-summary-label">{label}</span>', html)
             self.assertLess(html.index('class="dept-summary"'), html.index('class="dept-grid"'))
-            self.assertEqual(html.count('class="dept-card"'), 6)
+            self.assertEqual(html.count('class="dept-card"'), 8)
 
     def test_department_workspaces_preserve_options_and_mailboxes(self):
         departments = {
@@ -188,6 +189,12 @@ class OwnerNavigationTests(unittest.TestCase):
                 "/wesell_dealer_documents_index", "/dealership_policy_acceptance"),
             "support": ("Customer Support", None, "/dashboard?tab=customers", "/website_messages", "/dashboard?tab=leads"),
             "technology": ("Technology", None, "/dealership_inventory_sync"),
+            "marketing": ("Marketing", None, "/dashboard?tab=overview&amp;section=dealerships",
+                "/reports?key=inquiries", "/dealerships/results", "/dealers/all"),
+            "dealerships": ("Dealerships", "dealerships@gowesell.com", "/dashboard?tab=dealers",
+                "/dashboard?tab=dealers&amp;status=pending", "/dashboard?tab=overview&amp;section=dealerships",
+                "/wesell_agreements_index", "/dashboard?tab=sales", "/wesell_dealer_documents_index",
+                "/dealership_policy_acceptance", "/wesell_owner_dealer_account_deletions"),
         }
         for key, (title, email, *links) in departments.items():
             with self.subTest(department=key), self.app.test_request_context(
@@ -214,8 +221,14 @@ class OwnerNavigationTests(unittest.TestCase):
                 if key == "sales":
                     for value in (16, 23, 27, 31):
                         self.assertIn(f"<strong>{value}</strong>", html)
-                if key == "administration":
+                if key in ("administration", "dealerships"):
                     self.assertIn("Search dealerships", html)
+                if key == "marketing":
+                    for value in (11, 31, 16):
+                        self.assertIn(f"<strong>{value}</strong>", html)
+                if key == "dealerships":
+                    for value in (17, 16, 2, 27):
+                        self.assertIn(f"<strong>{value}</strong>", html)
 
     def test_populated_cars_overview(self):
         with self.app.test_request_context("/dashboard?tab=overview&section=dealerships"):

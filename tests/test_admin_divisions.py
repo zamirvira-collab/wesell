@@ -50,6 +50,8 @@ class AdminDivisionTests(unittest.TestCase):
                 self.assertFalse(route_allowed(rule, other, args, view_args))
 
     def test_department_sections_cars_only(self):
+        self.assertIn("department-marketing", DEPARTMENT_SECTIONS)
+        self.assertIn("department-dealerships", DEPARTMENT_SECTIONS)
         for section in DEPARTMENT_SECTIONS:
             with self.subTest(section=section):
                 self.assertTrue(route_allowed("/we-sell-admin/", CARS, {"section": section}, {}))

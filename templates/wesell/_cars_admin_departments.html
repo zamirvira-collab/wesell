@@ -10,7 +10,9 @@
     ('department-finance','Finance','Financial operations, billing and payment management.'),
     ('department-compliance','Compliance','Regulatory requirements, verification and business approvals.'),
     ('department-support','Customer Support','Customer relations, assistance and service management.'),
-    ('department-technology','Technology','System infrastructure, integrations and information security.')
+    ('department-technology','Technology','System infrastructure, integrations and information security.'),
+    ('department-marketing','Marketing','Marketplace promotion, audience insights and buyer engagement.'),
+    ('department-dealerships','Dealerships','Dealership accounts, registrations, agreements and vehicle inventory.')
 ] %}
 <style>
 .dept-topbar{background:#102e43;color:white;padding:20px max(28px,calc((100% - 1240px)/2));min-height:80px;border:0;gap:20px}
@@ -36,7 +38,8 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 .dept-summary-label{font-size:13px;line-height:1.4;color:var(--dept-muted)}
 @media(max-width:850px){.dept-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}.dept-summary-item{padding:15px 18px}.dept-summary-item:nth-child(4){border-left:0}.dept-summary-item:nth-child(n+4){border-top:1px solid #e6ecf1}}
 @media(max-width:540px){.dept-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dept-summary-item{padding:14px 16px}.dept-summary-item:nth-child(3),.dept-summary-item:nth-child(5){border-left:0}.dept-summary-item:nth-child(4){border-left:1px solid #e6ecf1}.dept-summary-item:nth-child(n+3){border-top:1px solid #e6ecf1}.dept-summary-value{font-size:25px}}
-.dept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media(max-width:1100px){.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dept-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--dept-line);border-radius:10px;background:white;box-shadow:0 2px 5px #102e4308;color:var(--dept-navy);text-decoration:none;transition:border-color .16s,box-shadow .16s}
 .dept-card:hover{border-color:#8aa5b9;box-shadow:0 5px 16px #102e4312}
 .dept-card-title{display:flex;align-items:center;gap:12px;padding:19px 21px;background:var(--dept-navy);color:#fff;min-height:69px}
@@ -87,6 +90,8 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 {% elif kind=='department-compliance' %}<path d="M9 4H5v17h14V4h-4M9 3h6v4H9zM8 13l3 3 5-6"/>
 {% elif kind=='department-support' %}<path d="M3 13V11a9 9 0 0 1 18 0v2M3 12h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2zm-4 7c0 2-2 3-5 3"/>
 {% elif kind=='department-technology' %}<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M6 7h1m-1 10h1m4-10h7m-7 10h7"/>
+{% elif kind=='department-marketing' %}<path d="M3 10v4h5l11 5V5L8 10H3zm5 4 2 6h3l-2-5M21 9v6"/>
+{% elif kind=='department-dealerships' %}<path d="M3 21h18M4 21V8h16v13M3 8l2-4h14l2 4M7 17h10M7 17l1-4h8l1 4M7 17v2m10-2v2"/>
 {% elif kind=='mail' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
 {% elif kind=='building' %}<path d="M3 21h18M5 21V4h9v17m0-13h5v13M8 8h3m-3 4h3m-3 4h3m5-3h1m-1 3h1"/>
 {% elif kind=='messages' %}<path d="M3 4h13v10H8l-5 4V4zm15 4h3v13l-5-4h-5v-1"/>
@@ -146,6 +151,10 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
         {{ metric('Pending dealership approvals', stats.pending_dealers|default(none)) }}{{ metric('Documents awaiting review', compliance.pending_documents|default(none)) }}
     {% elif key == 'department-support' %}
         {{ metric('Registered customers', stats.customers|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}
+    {% elif key == 'department-marketing' %}
+        {{ metric('Registered buyers', stats.customers|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}{{ metric('Approved dealerships', counts.approved|default(none)) }}
+    {% elif key == 'department-dealerships' %}
+        {{ metric('Registered dealerships', stats.dealers|default(none)) }}{{ metric('Approved dealerships', counts.approved|default(none)) }}{{ metric('Pending registrations', stats.pending_dealers|default(none)) }}{{ metric('Vehicles in inventory', stats.sales|default(none)) }}
     {% endif %}
     </div>
     {% endif %}
@@ -181,11 +190,28 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
         {{ item('Buyer inquiries', 'View buyer inquiry records.', url_for('owner_portal.dashboard', tab='leads'), 'calendar') }}
     {% elif key == 'department-technology' %}
         {{ item('DealerCenter & inventory sync', 'Manage the DealerCenter integration and inventory synchronization.', url_for('owner_portal.dealership_inventory_sync'), 'department-technology') }}
+    {% elif key == 'department-marketing' %}
+        {{ item('Marketplace performance', 'Use marketplace activity and registration statistics to guide promotion.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
+        {{ item('Buyer inquiry report', 'Review inquiry activity and measure buyer interest.', url_for('owner_portal.reports', key='inquiries'), 'messages', stats.leads|default(none)) }}
+        {{ item('Public car listings', 'Review the marketplace listings customers can discover.', '/dealerships/results', 'car') }}
+        {{ item('Public dealership directory', 'Review approved dealership profiles on the customer website.', '/dealers/all', 'building') }}
+    {% elif key == 'department-dealerships' %}
+        {{ item('Registered dealerships', 'Manage all registered dealership accounts, their status and business files.', url_for('owner_portal.dashboard', tab='dealers'), 'building', stats.dealers|default(none)) }}
+        {{ item('Pending registrations', 'Review dealership applications waiting for approval.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'department-compliance', stats.pending_dealers|default(none), true) }}
+        {{ item('Dealership performance', 'Review dealership status, registrations and operating metrics.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
+        {{ item('Dealership agreements', 'View existing agreement records and documents.', url_for('owner_portal.wesell_agreements_index')) }}
+        {{ item('Vehicle inventory', 'View dealership vehicle listings and inventory status.', url_for('owner_portal.dashboard', tab='sales'), 'car', stats.sales|default(none)) }}
+        {{ item('Compliance documents', 'Review dealership business verification documents.', url_for('owner_portal.wesell_dealer_documents_index'), 'document', compliance.pending_documents|default(none), true) }}
+        {{ item('Policy acceptance', 'Check dealership policy acknowledgement records.', url_for('owner_portal.dealership_policy_acceptance'), 'department-compliance') }}
+        {{ item('Account deletion requests', 'Review dealership account deletion requests.', url_for('owner_portal.wesell_owner_dealer_account_deletions'), 'document') }}
     {% endif %}
     </div>
     {% if key == 'department-administration' %}
         <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search"><input type="hidden" name="tab" value="dealers"><input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city"><button type="submit">Search dealerships</button></form>
         {{ mailbox('Administration email', 'admin@gowesell.com') }}
+    {% elif key == 'department-dealerships' %}
+        <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search"><input type="hidden" name="tab" value="dealers"><input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city"><button type="submit">Search dealerships</button></form>
+        {{ mailbox('Dealerships email', 'dealerships@gowesell.com') }}
     {% elif key == 'department-sales' %}
         {{ mailbox('Sales Department email', 'dealerships@gowesell.com') }}
     {% elif key == 'department-finance' %}

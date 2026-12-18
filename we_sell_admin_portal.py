@@ -931,7 +931,7 @@ main.cars-work-main{max-width:1296px;padding:32px 28px 48px;min-width:0}
 {% set workspace_names = {"dealerships":"Dealerships", "rentals":"Rental Companies", "customers":"Customer Section"} %}
 {% set requested = request.args.get("section", "") %}
 {% set workspace = requested if tab == "overview" and requested in workspace_names else "" %}
-{% set department = requested if not travel_admin and tab == 'overview' and requested in ('department-administration','department-sales','department-finance','department-compliance','department-support','department-technology') else '' %}
+{% set department = requested if not travel_admin and tab == 'overview' and requested in ('department-administration','department-sales','department-finance','department-compliance','department-support','department-technology','department-marketing','department-dealerships') else '' %}
 {% set directory_view = not travel_admin and tab == 'overview' and not workspace %}
 <div class="shell"><div>{% if directory_view %}
 <header class="dept-topbar"><a class="dept-brand" href="{{ url_for('owner_portal.dashboard') }}"><span>WE-SELL <b>LLC</b></span><small>Dealerships Admin Portal</small></a><div class="dept-account"><span>Administrator</span><form method="post" action="{{ url_for('owner_portal.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form></div></header>
