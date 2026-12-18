@@ -10,7 +10,7 @@
     ('department-sales','Sales','Buyer inquiries, appointments and sales activity.'),
     ('department-finance','Finance','Financial operations, billing and payment management.'),
     ('department-compliance','Compliance','Business verification, documentation and policy compliance.'),
-    ('department-marketing','Marketing','Marketplace promotion, audience insights and buyer engagement.'),
+    ('department-marketing','Marketing','Marketing budgets, WE-SELL campaigns and paid advertising partnerships.'),
     ('department-support','Customer Support','Customer accounts, website messages and service management.'),
     ('department-technology','Technology','System infrastructure, integrations and information security.')
 ] %}
@@ -140,6 +140,14 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
     {% for key,title,description in departments if key == selected %}
     <a class="dept-back" href="{{ url_for('owner_portal.dashboard') }}">← Department Directory</a>
     <div class="dept-work-heading">{{ icon(key) }}<div><h1 id="ws-workspace-title">{{ title }} Department</h1><p>{{ description }}</p></div></div>
+    {% if key == 'department-marketing' and marketing_summary %}
+    <h2 class="dept-operations-title">Marketing finances · {{ marketing_summary.month }}</h2>
+    <div class="dept-metrics" aria-label="Monthly marketing finances">
+        {% for label,value in [('Monthly budget', marketing_summary.budget), ('Actual marketing spend', marketing_summary.spent), ('Remaining budget', marketing_summary.remaining), ('Advertising receipts', marketing_summary.received)] %}
+        <div class="dept-metric"><span>{{ label }}</span><strong{% if value is not none and value < 0 %} style="color:#a12b32"{% endif %}>{{ billing_money(value) if value is not none else 'Not set' }}</strong></div>
+        {% endfor %}
+    </div>
+    {% endif %}
     {% if key != 'department-technology' %}
     <div class="dept-metrics" aria-label="{{ title }} statistics">
     {% if key == 'department-administration' %}
@@ -195,6 +203,9 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
     {% elif key == 'department-technology' %}
         {{ item('DealerCenter & inventory sync', 'Manage the DealerCenter integration and inventory synchronization.', url_for('owner_portal.dealership_inventory_sync'), 'department-technology') }}
     {% elif key == 'department-marketing' %}
+        {{ item('Marketing budget', 'Set a monthly budget, review actual spend and remaining funds.', url_for('owner_portal.marketing_workspace',view='budget'), 'money') }}
+        {{ item('WE-SELL campaigns', 'Plan and track advertising channels, objectives, campaign status and spending.', url_for('owner_portal.marketing_workspace',view='campaigns'), 'department-marketing') }}
+        {{ item('Advertising partners', 'Manage external advertisers, placement requests, bookings and received revenue.', url_for('owner_portal.marketing_workspace',view='advertisers'), 'building') }}
         {{ item('Marketplace homepage', 'Review the customer-facing marketplace and promotional presentation.', '/', 'department-marketing') }}
         {{ item('Public car listings', 'Review the marketplace listings customers can discover.', '/dealerships/results', 'car') }}
         {{ item('Public dealership directory', 'Review dealership profiles as customers see them.', '/dealers/all', 'building') }}
@@ -209,6 +220,7 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
             {{ item('Technology', 'DealerCenter and inventory synchronization.', url_for('owner_portal.dashboard', tab='overview', section='department-technology'), 'department-technology') }}
             {{ item('Sales', 'Buyer inquiries and appointments.', url_for('owner_portal.dashboard', tab='overview', section='department-sales'), 'department-sales') }}
         {% else %}
+            {{ item('Finance', 'Review company billing and payment operations.', url_for('owner_portal.dashboard', tab='overview', section='department-finance'), 'department-finance') }}
             {{ item('Sales', 'Open the Sales department for buyer engagement reports.', url_for('owner_portal.dashboard', tab='overview', section='department-sales'), 'department-sales') }}
         {% endif %}
         </div>

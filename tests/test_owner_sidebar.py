@@ -30,7 +30,7 @@ class OwnerNavigationTests(unittest.TestCase):
             "compliance_documents", "insurance_policy_review", "screen_document",
             "rental_inventory_sync", "vehicle_rental_history", "rental_status_history",
             "commission_report", "reports", "website_messages", "employee_management", "staff_payment_reviews", "staff_hold_requests",
-            "wesell_owner_dealer_account_deletions",
+            "wesell_owner_dealer_account_deletions", "marketing_workspace",
         }
         for endpoint in endpoints:
             self.app.add_url_rule("/" + endpoint, endpoint="owner_portal." + endpoint,
@@ -58,6 +58,9 @@ class OwnerNavigationTests(unittest.TestCase):
             "/staff_payment_reviews": ("finance", "Payment verification"),
             "/staff_hold_requests": ("finance", "Payment holds"),
             "/wesell_owner_dealer_account_deletions": ("dealerships", "Account deletion requests"),
+            "/marketing_workspace": ("marketing", "Marketing budget"),
+            "/marketing_workspace?view=campaigns": ("marketing", "WE-SELL campaigns"),
+            "/marketing_workspace?view=advertisers": ("marketing", "Advertising partners"),
         }
         for route, (department, label) in routes.items():
             with self.subTest(route=route), self.app.test_request_context(route):
@@ -208,7 +211,8 @@ class OwnerNavigationTests(unittest.TestCase):
             "support": ("Customer Support", None, "/dashboard?tab=customers", "/website_messages", "/reports?key=customers"),
             "technology": ("Technology", None, "/dealership_inventory_sync"),
             "marketing": ("Marketing", None, "/", "/dealerships/results", "/dealers/all",
-                "/dashboard?tab=overview&amp;section=department-sales"),
+                "/marketing_workspace?view=budget", "/marketing_workspace?view=campaigns", "/marketing_workspace?view=advertisers",
+                "/dashboard?tab=overview&amp;section=department-finance", "/dashboard?tab=overview&amp;section=department-sales"),
             "dealerships": ("Dealerships", "dealerships@gowesell.com", "/dashboard?tab=dealers",
                 "/dashboard?tab=dealers&amp;status=pending", "/dashboard?tab=overview&amp;section=dealerships",
                 "/wesell_agreements_index", "/dashboard?tab=sales", "/wesell_owner_dealer_account_deletions",
@@ -290,7 +294,7 @@ class OwnerNavigationTests(unittest.TestCase):
             for name in ("dealer_file", "dealer_agreements", "dealer_documents",
                          "agreement_editor", "agreement_profile", "agreement_email_preview",
                          "rental_agreements", "_owner_sidebar", "employee_management", "_cars_admin_overview",
-                         "_cars_admin_departments", "_cars_admin_shell", "_travel_admin_sidebar", "staff_base"):
+                         "_cars_admin_departments", "_cars_admin_shell", "_travel_admin_sidebar", "staff_base", "marketing_workspace"):
                 self.app.jinja_env.get_template(f"wesell/{name}.html")
 
 

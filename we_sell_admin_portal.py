@@ -601,6 +601,7 @@ def dashboard():
     # WESELL_OWNER_BILLING_V1
     billing = None
     dealership_overview = None
+    marketing_summary = None
     payment_history = []
     with rental_db() as conn:
         if g.ws_admin_division == "travelers":
@@ -625,6 +626,10 @@ def dashboard():
             from wesell_admin_dashboard import load_dealership_overview
             dealership_overview = load_dealership_overview(
                 conn, datetime.now(ZoneInfo("America/Los_Angeles")).date())
+            if request.args.get("section") == "department-marketing":
+                from wesell_admin_marketing import current_month, summary
+                month = current_month()
+                marketing_summary = {**summary(conn, month), "month": month}
             if request.args.get("section") == "department-dealerships":
                 dealership_overview["signed_agreements"] = conn.execute(
                     "SELECT COUNT(*) AS count FROM wesell_dealer_agreements WHERE status='signed'"
@@ -753,6 +758,7 @@ def dashboard():
 
     return render_template_string(ADMIN_DASHBOARD,
         billing=billing, billing_money=billing_money, dealership_overview=dealership_overview,
+        marketing_summary=marketing_summary,
         dealer_pending=dealer_pending, dealer_query=dealer_query, dealer_history_id=dealer_history_id, dealer_history=dealer_history, dealer_legal_records=dealer_legal_records,
         customer_query=customer_query, customer_status=customer_status, history_id=history_id,
         customer_history=customer_history, customer_rules=('Fraud or impersonation', 'Harassment or threats', 'Spam or misuse', 'Other policy violation'), tab=tab, stats=stats,
@@ -2149,3 +2155,7 @@ _register_owner_reports(owner_portal, owner_required, rental_db, "SELECT c.id, c
 # Corporate administrator-only employee directory. No employee login privileges.
 from wesell_admin_employees import register_routes as _register_employee_roster
 _register_employee_roster(owner_portal, rental_db, owner_required, csrf, verify_csrf)
+
+
+from wesell_admin_marketing import register_routes as _register_marketing
+_register_marketing(owner_portal, rental_db, owner_required, csrf, verify_csrf)

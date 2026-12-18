@@ -23,7 +23,7 @@ REPORT_KEYS = {
 }
 CAR_ROUTES = frozenset(("agreements", "dealerships", "dealership-documents",
                         "dealership-billing", "dealer-account-deletions",
-                        "dealership-policy-acceptance", "customers", "website-messages"))
+                        "dealership-policy-acceptance", "customers", "website-messages", "marketing"))
 TRAVEL_ROUTES = frozenset(("rental-agreements", "rental-companies", "rental-vehicles",
                            "rental-records", "commission-payments", "commission-report", "documents"))
 SHARED_ROUTES = frozenset(("login", "logout", "forgot-password", "reset-password"))

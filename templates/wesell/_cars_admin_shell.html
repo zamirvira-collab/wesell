@@ -14,7 +14,8 @@
   'owner_portal.website_messages': ('support','Website messages'),
   'owner_portal.staff_payment_reviews': ('finance','Payment verification'),
   'owner_portal.staff_hold_requests': ('finance','Payment holds'),
-  'owner_portal.employee_management': ('administration','Employee management')
+  'owner_portal.employee_management': ('administration','Employee management'),
+  'owner_portal.marketing_workspace': ('marketing', {'budget':'Marketing budget','campaigns':'WE-SELL campaigns','advertisers':'Advertising partners'}.get(request.args.get('view','budget'),'Marketing'))
 } %}
 {% if ep=='owner_portal.dashboard' %}
   {% set placement = {'dealers': ('dealerships','Dealerships'), 'sales': ('dealerships','Vehicle inventory'),

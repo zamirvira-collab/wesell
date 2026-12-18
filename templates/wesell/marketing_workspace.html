@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing | WE-SELL Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#102e43;font:15px/1.5 Arial,sans-serif}
+main{max-width:1296px;margin:0 auto;padding:32px 28px 48px}
+h1{font-size:30px;letter-spacing:-.035em;margin:0}h2{font-size:20px;margin:0 0 16px}
+p{margin:6px 0;color:#526579}a{color:#285d83;text-decoration:none}
+a:hover{text-decoration:underline}button,input,select,textarea{font:inherit}
+.mkt-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.mkt-period{display:flex;align-items:end;gap:9px}.mkt-period label{font-size:13px;color:#526579}
+.mkt-tabs{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid #dce4eb;margin:0 0 24px}
+.mkt-tabs a{padding:12px 16px;color:#526579;font-weight:700;border-bottom:3px solid transparent}
+.mkt-tabs a[aria-current]{border-color:#102e43;color:#102e43}
+.mkt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.mkt-stat,.mkt-panel{background:white;border:1px solid #dce4eb;border-radius:10px;padding:20px;min-width:0}
+.mkt-stat span{display:block;color:#526579;font-size:13px}.mkt-stat strong{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.035em;overflow-wrap:anywhere;margin-top:10px}
+.mkt-over{color:#a12b32}.mkt-panel{margin:0 0 20px}
+.mkt-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.mkt-fields label{display:grid;gap:7px;font-weight:600;font-size:13px;align-content:start}
+.mkt-fields .wide{grid-column:1/-1}
+input,select,textarea{display:block;min-width:0;width:100%;border:1px solid #c7d4df;border-radius:6px;padding:10px 12px;background:#fff;color:#102e43}
+textarea{min-height:70px;resize:vertical}button,.mkt-btn{border:0;border-radius:6px;padding:11px 17px;background:#102e43;color:white;font-weight:700;cursor:pointer;white-space:nowrap}
+.mkt-actions{display:flex;gap:15px;align-items:center;margin-top:18px}
+.mkt-table{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #e5ebf0;vertical-align:top;overflow-wrap:anywhere}th{font-size:12px;color:#526579;text-transform:uppercase;font-weight:700}td small{display:block;color:#526579}.mkt-status{display:inline-block;background:#eef3f7;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:700}
+.mkt-flash{padding:12px 16px;margin:12px 0;background:#e9f1f8;border:1px solid #ccddea;border-radius:8px}
+.mkt-pagination{display:flex;gap:16px;margin-top:18px}.mkt-hint{font-size:13px}
+:focus-visible{outline:2px solid #2875ad;outline-offset:2px}
+@media(max-width:760px){main{padding:24px 16px}.mkt-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.mkt-panel{padding:16px}}
+@media(max-width:480px){.mkt-fields{grid-template-columns:1fr}.mkt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mkt-stat{padding:14px}.mkt-stat strong{font-size:22px}.mkt-tabs a{padding:10px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+{% include "wesell/_owner_sidebar.html" %}
+<main>
+{% set tabs = [('budget','Marketing budget'),('campaigns','WE-SELL campaigns'),('advertisers','Advertising partners')] %}
+<div class="mkt-head"><div><h1>{{ dict(tabs)[view] }}</h1><p>Monthly marketing operations · USD</p></div>
+<form class="mkt-period" method="get" action="{{ url_for('owner_portal.marketing_workspace') }}">
+<input type="hidden" name="view" value="{{ view }}"><label>Reporting month<input name="month" type="month" value="{{ month }}" min="2000-01" max="2099-12" required></label><button>View month</button>
+</form></div>
+<nav class="mkt-tabs" aria-label="Marketing workspaces">
+{% for key,label in tabs %}<a href="{{ url_for('owner_portal.marketing_workspace',view=key,month=month) }}"{% if key==view %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% for message in get_flashed_messages() %}<div class="mkt-flash" role="status">{{ message }}</div>{% endfor %}
+<div class="mkt-stats">
+{% if view=='advertisers' %}
+{% for label,value in [('Prospective advertisers',totals.prospects),('Booked advertising',money(totals.booked)),('Recorded receipts',money(totals.received))] %}
+<div class="mkt-stat"><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}
+{% else %}
+{% for label,value in [('Monthly budget',money(totals.budget)),('Planned campaign spend',money(totals.planned)),('Actual spend',money(totals.spent)),('Remaining budget',money(totals.remaining))] %}
+<div class="mkt-stat"><span>{{ label }}</span><strong{% if label=='Remaining budget' and totals.remaining is not none and totals.remaining < 0 %} class="mkt-over"{% endif %}>{{ value }}</strong></div>{% endfor %}
+{% endif %}
+</div>
+{% if view != 'advertisers' and totals.budget is not none and totals.planned > totals.budget %}<div class="mkt-flash" role="status">Planned campaign spending exceeds this month's budget by {{ money(totals.planned - totals.budget) }}.</div>{% endif %}
+{% if view == 'budget' %}
+<section class="mkt-panel"><h2>Set monthly marketing budget</h2>
+<form method="post" action="{{ url_for('owner_portal.marketing_workspace',view=view,month=month) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="mkt-fields"><label>Budget (USD)<input type="number" name="budget" min="0" max="100000000" step="0.01" value="{{ amount_input(totals.budget) if totals.budget is not none else '' }}" required></label>
+<label class="wide">Budget notes<textarea name="notes" maxlength="2000" placeholder="Objectives or budget allocation">{{ totals.notes }}</textarea></label></div>
+<div class="mkt-actions"><button>Save budget</button><a href="{{ url_for('owner_portal.marketing_workspace',view='campaigns',month=month) }}">Manage campaign spending</a></div>
+</form></section>
+<section class="mkt-panel"><h2>Advertising revenue</h2><div class="mkt-stats">
+<div class="mkt-stat"><span>Booked advertising</span><strong>{{ money(totals.booked) }}</strong></div><div class="mkt-stat"><span>Recorded receipts</span><strong>{{ money(totals.received) }}</strong></div></div>
+<a href="{{ url_for('owner_portal.marketing_workspace',view='advertisers',month=month) }}">Manage advertising partners</a><p class="mkt-hint">Revenue is tracked separately from marketing spending. These are manually recorded internal figures, not bank-verified payments.</p></section>
+{% else %}
+<section class="mkt-panel">
+<h2>{{ 'Edit record' if record.id else ('New WE-SELL campaign' if view=='campaigns' else 'New advertising opportunity') }}</h2>
+<form method="post" action="{{ url_for('owner_portal.marketing_workspace',view=view,month=month) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">{% if record.id %}<input type="hidden" name="id" value="{{ record.id }}">{% endif %}
+<div class="mkt-fields">
+{% if view=='campaigns' %}
+<label>Campaign name<input name="name" maxlength="120" value="{{ record.name|default('') }}" required></label>
+<label>Channel<select name="channel">{% for option in channels %}<option{% if record.channel==option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for option in campaign_states %}<option{% if record.status==option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Planned spend (USD)<input type="number" name="planned" min="0" max="100000000" step="0.01" value="{{ amount_input(record.planned_cents|default(0)) }}" required></label>
+<label>Actual spend (USD)<input type="number" name="spent" min="0" max="100000000" step="0.01" value="{{ amount_input(record.spent_cents|default(0)) }}" required></label>
+<label>Campaign objective<input name="objective" maxlength="250" value="{{ record.objective|default('') }}" placeholder="e.g. generate dealership registrations"></label>
+{% else %}
+<label>Advertiser / company<input name="company" maxlength="120" value="{{ record.company|default('') }}" required></label>
+<label>Contact name<input name="contact" maxlength="120" value="{{ record.contact|default('') }}"></label>
+<label>Email<input type="email" name="email" maxlength="254" value="{{ record.email|default('') }}"></label>
+<label>Platform<select name="platform">{% for option in sites %}<option{% if record.platform==option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Requested ad placement<input name="placement" maxlength="160" value="{{ record.placement|default('') }}" placeholder="e.g. homepage banner" required></label>
+<label>Pipeline status<select name="status">{% for option in ad_states %}<option{% if record.status==option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Quoted / booked amount (USD)<input type="number" name="quoted" min="0" max="100000000" step="0.01" value="{{ amount_input(record.quoted_cents|default(0)) }}" required></label>
+<label>Amount received (USD)<input type="number" name="received" min="0" max="100000000" step="0.01" value="{{ amount_input(record.received_cents|default(0)) }}" required></label>
+{% endif %}
+<label class="wide">Notes<textarea name="notes" maxlength="2000">{{ record.notes|default('') }}</textarea></label>
+</div>
+<div class="mkt-actions"><button>{{ 'Save changes' if record.id else ('Add campaign' if view=='campaigns' else 'Add advertiser') }}</button>{% if record.id %}<a href="{{ url_for('owner_portal.marketing_workspace',view=view,month=month) }}">Cancel editing</a>{% endif %}</div>
+<p class="mkt-hint">{{ 'Record amounts manually for the selected month. Saving does not buy advertising.' if view=='campaigns' else 'Record ad placement requests, negotiations and payments. Changing status does not publish any advertisements or charge the advertiser.' }}</p>
+</form></section>
+<section class="mkt-panel"><h2>{{ 'Campaign register' if view=='campaigns' else 'Advertising partner pipeline' }}</h2>
+{% if rows %}<div class="mkt-table"><table>
+{% if view=='campaigns' %}<thead><tr><th>Campaign / objective</th><th>Channel</th><th>Status</th><th>Planned</th><th>Spent</th><th></th></tr></thead><tbody>
+{% for row in rows %}<tr><td><strong>{{ row.name }}</strong><small>{{ row.objective }}</small></td><td>{{ row.channel }}</td><td><span class="mkt-status">{{ row.status }}</span></td><td>{{ money(row.planned_cents) }}</td><td>{{ money(row.spent_cents) }}</td><td><a href="{{ url_for('owner_portal.marketing_workspace',view=view,month=month,edit=row.id,page=page) }}">Edit</a></td></tr>{% endfor %}
+{% else %}<thead><tr><th>Company / contact</th><th>Placement</th><th>Status</th><th>Quoted / booked</th><th>Received</th><th></th></tr></thead><tbody>
+{% for row in rows %}<tr><td><strong>{{ row.company }}</strong><small>{{ row.contact }} {{ row.email }}</small></td><td>{{ row.platform }}<small>{{ row.placement }}</small></td><td><span class="mkt-status">{{ row.status }}</span></td><td>{{ money(row.quoted_cents) }}</td><td>{{ money(row.received_cents) }}</td><td><a href="{{ url_for('owner_portal.marketing_workspace',view=view,month=month,edit=row.id,page=page) }}">Edit</a></td></tr>{% endfor %}
+{% endif %}
+</tbody></table></div>{% else %}<p>No records for this month. Add one above to get started.</p>{% endif %}
+<div class="mkt-pagination">{% if page>1 %}<a href="{{ url_for('owner_portal.marketing_workspace',view=view,month=month,page=page-1) }}">← Previous</a>{% endif %}{% if more %}<a href="{{ url_for('owner_portal.marketing_workspace',view=view,month=month,page=page+1) }}">Next →</a>{% endif %}</div>
+</section>
+{% endif %}
+</main></body></html>
