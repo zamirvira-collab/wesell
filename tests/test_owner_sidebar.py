@@ -39,19 +39,22 @@ class OwnerNavigationTests(unittest.TestCase):
     def test_sidebar_replaced_with_department_trail(self):
         routes = {
             "/dashboard?tab=dealers": ("dealerships", "Dealerships"),
-            "/dashboard?tab=sales": ("sales", "Sales inventory"),
+            "/dashboard?tab=sales": ("dealerships", "Vehicle inventory"),
             "/dashboard?tab=leads": ("sales", "Inquiries &amp; appointments"),
             "/wesell_dealer_file": ("dealerships", "Dealership file"),
             "/wesell_dealer_documents_index": ("compliance", "Dealership documents"),
-            "/wesell_agreements_index": ("sales", "Dealership agreements"),
-            "/wesell_agreements_detail": ("sales", "Dealership agreements"),
-            "/wesell_agreement_edit": ("sales", "Dealership agreements"),
+            "/wesell_agreements_index": ("dealerships", "Dealership agreements"),
+            "/wesell_agreements_detail": ("dealerships", "Dealership agreements"),
+            "/wesell_agreement_edit": ("dealerships", "Dealership agreements"),
             "/wesell_owner_dealer_billing": ("finance", "Dealership billing"),
             "/dealership_inventory_sync": ("technology", "Dealership sync"),
             "/dealership_policy_acceptance": ("compliance", "Policy acceptance"),
             "/dashboard?tab=customers": ("support", "Customers"),
             "/website_messages": ("support", "Website messages"),
             "/reports?key=invoices": ("finance", "Reports"),
+            "/reports?key=sales": ("dealerships", "Reports"),
+            "/reports?key=agreements": ("dealerships", "Reports"),
+            "/reports?key=inquiries": ("sales", "Reports"),
             "/staff_payment_reviews": ("finance", "Payment verification"),
             "/staff_hold_requests": ("finance", "Payment holds"),
             "/wesell_owner_dealer_account_deletions": ("dealerships", "Account deletion requests"),
@@ -153,13 +156,32 @@ class OwnerNavigationTests(unittest.TestCase):
                 self.assertIn(title, html)
                 self.assertIn(f'href="/dashboard?tab=overview&amp;section=department-{key}"', html)
             for label in ("WE-SELL <b>LLC</b>", "Dealerships Admin Portal", "Enter department",
-                          "Dealership partnerships, agreements and sales operations.", "Sign out"):
+                          "Buyer inquiries, appointments and sales activity.", "Sign out"):
                 self.assertIn(label, html)
             for hidden in ("admin@gowesell.com", "dealerships@gowesell.com", "finance@gowesell.com",
                            'class="dept-action"', "Employee management", "Search dealerships", "AUTHORIZED ACCESS",
                            'id="ws-owner-sidebar"'):
                 self.assertNotIn(hidden, html)
             self.assertEqual(html.count('class="dept-card"'), 8)
+            order = ["administration", "dealerships", "sales", "finance", "compliance",
+                     "marketing", "support", "technology"]
+            positions = [html.index(f'section=department-{key}') for key in order]
+            self.assertEqual(positions, sorted(positions))
+
+    def test_report_directory_grouped_by_department(self):
+        tree = ast.parse((ROOT / "wesell_owner_reports.py").read_text())
+        groups = next(ast.literal_eval(node.value) for node in tree.body
+                      if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
+                         and t.id == "GROUPS" for t in node.targets))
+        self.assertEqual(dict(groups), {
+            "Dealerships": ("dealerships", "agreements", "sales"),
+            "Sales": ("inquiries",),
+            "Finance": ("invoices",),
+            "Customer Support": ("customers",),
+            "Rental Companies": ("rentals", "fleet", "compliance", "commissions", "payments"),
+        })
+        keys = [key for _, grouped in groups for key in grouped]
+        self.assertEqual(len(keys), len(set(keys)))
 
     def test_directory_summary_uses_actual_database_counts(self):
         with self.app.test_request_context("/dashboard"):
@@ -177,31 +199,31 @@ class OwnerNavigationTests(unittest.TestCase):
     def test_department_workspaces_preserve_options_and_mailboxes(self):
         departments = {
             "administration": ("Administration", "admin@gowesell.com", "/employee_management",
-                "/dashboard?tab=dealers", "/dashboard?tab=dealers&amp;status=pending",
-                "/wesell_owner_dealer_account_deletions", "/dashboard?tab=overview&amp;section=dealerships",
                 "/reports", "https://travelers.gowesell.com/we-sell-admin/"),
-            "sales": ("Sales", "dealerships@gowesell.com", "/wesell_agreements_index",
-                "/dashboard?tab=sales", "/dashboard?tab=leads", "/reports?key=sales"),
+            "sales": ("Sales", "dealerships@gowesell.com", "/dashboard?tab=leads", "/reports?key=inquiries"),
             "finance": ("Finance", "finance@gowesell.com", "/wesell_owner_dealer_billing",
                 "/staff_payment_reviews", "/staff_hold_requests", "/reports?key=invoices&amp;status=open",
                 "/reports?key=invoices&amp;status=overdue", "/reports?key=invoices&amp;status=paid"),
-            "compliance": ("Compliance", None, "/dashboard?tab=dealers&amp;status=pending",
-                "/wesell_dealer_documents_index", "/dealership_policy_acceptance"),
-            "support": ("Customer Support", None, "/dashboard?tab=customers", "/website_messages", "/dashboard?tab=leads"),
+            "compliance": ("Compliance", None, "/wesell_dealer_documents_index", "/dealership_policy_acceptance"),
+            "support": ("Customer Support", None, "/dashboard?tab=customers", "/website_messages", "/reports?key=customers"),
             "technology": ("Technology", None, "/dealership_inventory_sync"),
-            "marketing": ("Marketing", None, "/dashboard?tab=overview&amp;section=dealerships",
-                "/reports?key=inquiries", "/dealerships/results", "/dealers/all"),
+            "marketing": ("Marketing", None, "/", "/dealerships/results", "/dealers/all",
+                "/dashboard?tab=overview&amp;section=department-sales"),
             "dealerships": ("Dealerships", "dealerships@gowesell.com", "/dashboard?tab=dealers",
                 "/dashboard?tab=dealers&amp;status=pending", "/dashboard?tab=overview&amp;section=dealerships",
-                "/wesell_agreements_index", "/dashboard?tab=sales", "/wesell_dealer_documents_index",
-                "/dealership_policy_acceptance", "/wesell_owner_dealer_account_deletions"),
+                "/wesell_agreements_index", "/dashboard?tab=sales", "/wesell_owner_dealer_account_deletions",
+                "/reports?key=dealerships", "/reports?key=agreements", "/reports?key=sales",
+                "/dashboard?tab=overview&amp;section=department-finance",
+                "/dashboard?tab=overview&amp;section=department-compliance",
+                "/dashboard?tab=overview&amp;section=department-technology",
+                "/dashboard?tab=overview&amp;section=department-sales"),
         }
         for key, (title, email, *links) in departments.items():
             with self.subTest(department=key), self.app.test_request_context(
                 "/dashboard?tab=overview&section=department-" + key):
                 g.ws_admin_division = "cars"
                 html = render_template_string(dashboard_template(), tab="overview", csrf="test",
-                    stats={"dealers": 17, "sales": 27, "leads": 31, "customers": 11, "pending_dealers": 2},
+                    stats={"dealers": 17, "sales": 27, "leads": 31, "appointments": 5, "customers": 11, "pending_dealers": 2},
                     dealership_overview={"counts": {"approved": 16}, "signed_agreements": 23,
                                          "finance": {"open_count": 3, "overdue_count": 1}})
                 self.assertIn(f'id="ws-workspace-title">{title} Department</h1>', html)
@@ -219,15 +241,18 @@ class OwnerNavigationTests(unittest.TestCase):
                     else:
                         self.assertNotIn(address, html)
                 if key == "sales":
-                    for value in (16, 23, 27, 31):
+                    for value in (31, 5):
                         self.assertIn(f"<strong>{value}</strong>", html)
-                if key in ("administration", "dealerships"):
+                if key == "dealerships":
                     self.assertIn("Search dealerships", html)
+                    self.assertIn("Related departments", html)
+                else:
+                    self.assertNotIn("Search dealerships", html)
                 if key == "marketing":
                     for value in (11, 31, 16):
                         self.assertIn(f"<strong>{value}</strong>", html)
                 if key == "dealerships":
-                    for value in (17, 16, 2, 27):
+                    for value in (17, 16, 2, 27, 23):
                         self.assertIn(f"<strong>{value}</strong>", html)
 
     def test_populated_cars_overview(self):
@@ -245,7 +270,7 @@ class OwnerNavigationTests(unittest.TestCase):
                 billing_money=lambda cents: f"${cents/100:,.2f}")
             for label in ("1,000", "5,000", "$250.00", "$200.00", "Sample Motors",
                           "2026-12-17", "Search dealerships", "Recent registrations",
-                          "status=overdue", "dealer_id=42", "Review applications (100)"):
+                          "section=department-finance", "dealer_id=42", "Review applications (100)"):
                 self.assertIn(label, html)
             self.assertNotIn("Rental Companies", html)
             self.assertIn('name="tab" value="dealers"', html)

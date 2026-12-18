@@ -17,15 +17,15 @@
   'owner_portal.employee_management': ('administration','Employee management')
 } %}
 {% if ep=='owner_portal.dashboard' %}
-  {% set placement = {'dealers': ('dealerships','Dealerships'), 'sales': ('sales','Sales inventory'),
+  {% set placement = {'dealers': ('dealerships','Dealerships'), 'sales': ('dealerships','Vehicle inventory'),
   'leads': ('sales','Inquiries & appointments'), 'customers': ('support','Customers'),
   'dealership_billing': ('finance','Dealership billing')}.get(nav_tab,
   ('support','Customers') if nav_section=='customers' else ('dealerships','Dealership overview')) %}
 {% elif ep.startswith('owner_portal.wesell_agreement') %}
-  {% set placement = ('sales','Dealership agreements') %}
+  {% set placement = ('dealerships','Dealership agreements') %}
 {% elif ep=='owner_portal.reports' %}
   {% set report_key = (request.view_args or {}).get('key') or key|default('') or request.args.get('key','') %}
-  {% set placement = ({'invoices':'finance','sales':'sales','agreements':'sales','inquiries':'sales','customers':'support','dealerships':'dealerships'}.get(report_key,'administration'),'Reports') %}
+  {% set placement = ({'invoices':'finance','sales':'dealerships','agreements':'dealerships','inquiries':'sales','customers':'support','dealerships':'dealerships'}.get(report_key,'administration'),'Reports') %}
 {% else %}
   {% set placement = route_map.get(ep, ('administration','Workspace')) %}
 {% endif %}

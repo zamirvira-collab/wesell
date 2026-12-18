@@ -5,14 +5,14 @@
 {% set team = overview.team|default({}) %}
 {% set selected = department|default('') %}
 {% set departments = [
-    ('department-administration','Administration','Corporate governance, personnel and dealership management.'),
-    ('department-sales','Sales','Dealership partnerships, agreements and sales operations.'),
+    ('department-administration','Administration','Corporate governance, employee management and company-wide reports.'),
+    ('department-dealerships','Dealerships','Dealership accounts, registrations, agreements and vehicle inventory.'),
+    ('department-sales','Sales','Buyer inquiries, appointments and sales activity.'),
     ('department-finance','Finance','Financial operations, billing and payment management.'),
-    ('department-compliance','Compliance','Regulatory requirements, verification and business approvals.'),
-    ('department-support','Customer Support','Customer relations, assistance and service management.'),
-    ('department-technology','Technology','System infrastructure, integrations and information security.'),
+    ('department-compliance','Compliance','Business verification, documentation and policy compliance.'),
     ('department-marketing','Marketing','Marketplace promotion, audience insights and buyer engagement.'),
-    ('department-dealerships','Dealerships','Dealership accounts, registrations, agreements and vehicle inventory.')
+    ('department-support','Customer Support','Customer accounts, website messages and service management.'),
+    ('department-technology','Technology','System infrastructure, integrations and information security.')
 ] %}
 <style>
 .dept-topbar{background:#102e43;color:white;padding:20px max(28px,calc((100% - 1240px)/2));min-height:80px;border:0;gap:20px}
@@ -59,6 +59,7 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
 .dept-metric span{font-size:13px;color:var(--dept-muted)}
 .dept-metric strong{font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .dept-operations-title{margin:0 0 12px!important}
+.dept-related-title{margin:26px 0 12px!important}
 .dept-operations,.dept-mail{background:white;border:1px solid var(--dept-line);border-radius:10px;overflow:hidden}
 .dept-action{display:flex;align-items:center;gap:15px;padding:18px 20px;min-height:77px;color:var(--dept-navy)}
 .dept-action+.dept-action{border-top:1px solid #e6ecf1}
@@ -142,19 +143,19 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
     {% if key != 'department-technology' %}
     <div class="dept-metrics" aria-label="{{ title }} statistics">
     {% if key == 'department-administration' %}
-        {{ metric('Dealerships', stats.dealers|default(none)) }}{{ metric('Employees', team.current_count|default(none)) }}{{ metric('New registrations', stats.pending_dealers|default(none)) }}
+        {{ metric('Employees', team.current_count|default(none)) }}
+    {% elif key == 'department-dealerships' %}
+        {{ metric('Registered dealerships', stats.dealers|default(none)) }}{{ metric('Approved dealerships', counts.approved|default(none)) }}{{ metric('Pending registrations', stats.pending_dealers|default(none)) }}{{ metric('Vehicles in inventory', stats.sales|default(none)) }}{{ metric('Signed agreements', overview.signed_agreements|default(none)) }}
     {% elif key == 'department-sales' %}
-        {{ metric('Approved dealerships', counts.approved|default(none)) }}{{ metric('Signed agreements', overview.signed_agreements|default(none)) }}{{ metric('Listed vehicles', stats.sales|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}
+        {{ metric('Buyer inquiries', stats.leads|default(none)) }}{{ metric('Confirmed appointments', stats.appointments|default(none)) }}
     {% elif key == 'department-finance' %}
         {{ metric('Open invoices', finance.open_count|default(none)) }}{{ metric('Overdue invoices', finance.overdue_count|default(none)) }}
     {% elif key == 'department-compliance' %}
-        {{ metric('Pending dealership approvals', stats.pending_dealers|default(none)) }}{{ metric('Documents awaiting review', compliance.pending_documents|default(none)) }}
+        {{ metric('Documents awaiting review', compliance.pending_documents|default(none)) }}
     {% elif key == 'department-support' %}
-        {{ metric('Registered customers', stats.customers|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}
+        {{ metric('Registered customers', stats.customers|default(none)) }}
     {% elif key == 'department-marketing' %}
         {{ metric('Registered buyers', stats.customers|default(none)) }}{{ metric('Buyer inquiries', stats.leads|default(none)) }}{{ metric('Approved dealerships', counts.approved|default(none)) }}
-    {% elif key == 'department-dealerships' %}
-        {{ metric('Registered dealerships', stats.dealers|default(none)) }}{{ metric('Approved dealerships', counts.approved|default(none)) }}{{ metric('Pending registrations', stats.pending_dealers|default(none)) }}{{ metric('Vehicles in inventory', stats.sales|default(none)) }}
     {% endif %}
     </div>
     {% endif %}
@@ -162,17 +163,21 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
     <div class="dept-operations">
     {% if key == 'department-administration' %}
         {{ item('Employee management', 'Manage the corporate employee roster and staff access.', url_for('owner_portal.employee_management'), 'people', team.current_count|default(none)) }}
-        {{ item('Dealership directory', 'View dealership accounts and business details.', url_for('owner_portal.dashboard', tab='dealers'), 'department-administration', stats.dealers|default(none)) }}
-        {{ item('New registrations', 'Review pending dealership registrations.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'document', stats.pending_dealers|default(none), true) }}
-        {{ item('Account deletion requests', 'Review dealership account deletion requests.', url_for('owner_portal.wesell_owner_dealer_account_deletions'), 'document') }}
-        {{ item('Business performance', 'Review marketplace performance and operational statistics.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
-        {{ item('Reports', 'Access business reports and records.', url_for('owner_portal.reports'), 'report') }}
+        {{ item('Company reports', 'Access the central report directory, organized by department.', url_for('owner_portal.reports'), 'report') }}
         {{ item('Switch to Travelers Admin', 'Open the separate WE-SELL Travelers administration portal.', 'https://travelers.gowesell.com/we-sell-admin/', 'department-administration') }}
-    {% elif key == 'department-sales' %}
+    {% elif key == 'department-dealerships' %}
+        {{ item('Registered dealerships', 'Manage dealership accounts, approval status and individual business files.', url_for('owner_portal.dashboard', tab='dealers'), 'building', stats.dealers|default(none)) }}
+        {{ item('Pending registrations', 'Review dealership applications waiting for approval.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'department-compliance', stats.pending_dealers|default(none), true) }}
+        {{ item('Dealership performance', 'Review dealership status, registrations and operating metrics.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
         {{ item('Dealership agreements', 'Manage signed, pending and expiring dealership agreements.', url_for('owner_portal.wesell_agreements_index')) }}
-        {{ item('Sales inventory', 'Monitor dealership vehicle listings and inventory.', url_for('owner_portal.dashboard', tab='sales'), 'car', stats.sales|default(none)) }}
+        {{ item('Vehicle inventory', 'View dealership vehicle listings and inventory status.', url_for('owner_portal.dashboard', tab='sales'), 'car', stats.sales|default(none)) }}
+        {{ item('Account deletion requests', 'Review dealership account deletion requests.', url_for('owner_portal.wesell_owner_dealer_account_deletions'), 'document') }}
+        {{ item('Dealership approvals report', 'Review dealership registration and approval records.', url_for('owner_portal.reports', key='dealerships'), 'report') }}
+        {{ item('Agreement report', 'Review dealership agreement records.', url_for('owner_portal.reports', key='agreements'), 'report') }}
+        {{ item('Inventory report', 'Review vehicle listings, prices and visibility.', url_for('owner_portal.reports', key='sales'), 'report') }}
+    {% elif key == 'department-sales' %}
         {{ item('Inquiries & appointments', 'Manage buyer leads and scheduled appointments.', url_for('owner_portal.dashboard', tab='leads'), 'calendar', stats.leads|default(none)) }}
-        {{ item('Sales report', 'Review dealership performance and sales activity.', url_for('owner_portal.reports', key='sales'), 'report') }}
+        {{ item('Inquiry & appointment report', 'Review buyer inquiries and confirmed appointments by dealership.', url_for('owner_portal.reports', key='inquiries'), 'report') }}
     {% elif key == 'department-finance' %}
         {{ item('Dealership billing', 'Manage dealership invoices and billing records.', url_for('owner_portal.wesell_owner_dealer_billing'), 'money') }}
         {{ item('Payment verification', 'Review submitted payment verification records.', url_for('owner_portal.staff_payment_reviews'), 'money') }}
@@ -181,33 +186,34 @@ main.dept-main{max-width:1296px;margin:auto;padding:40px 28px 24px}
         {{ item('Overdue invoices', 'Review outstanding invoices past their due date.', url_for('owner_portal.reports', key='invoices', status='overdue'), 'document', finance.overdue_count|default(none), true) }}
         {{ item('Paid invoices', 'View recorded paid invoices.', url_for('owner_portal.reports', key='invoices', status='paid'), 'document') }}
     {% elif key == 'department-compliance' %}
-        {{ item('Dealership approval', 'Review dealership applications and approval status.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'department-administration') }}
         {{ item('Documents awaiting review', 'Verify dealership compliance documents.', url_for('owner_portal.wesell_dealer_documents_index'), 'document', compliance.pending_documents|default(none), true) }}
         {{ item('Policy acceptance', 'Review dealership policy acknowledgement records.', url_for('owner_portal.dealership_policy_acceptance'), 'department-compliance') }}
     {% elif key == 'department-support' %}
         {{ item('Registered customers', 'Manage registered customer accounts.', url_for('owner_portal.dashboard', tab='customers'), 'people', stats.customers|default(none)) }}
         {{ item('Website messages', 'Review messages submitted through the website.', url_for('owner_portal.website_messages'), 'mail') }}
-        {{ item('Buyer inquiries', 'View buyer inquiry records.', url_for('owner_portal.dashboard', tab='leads'), 'calendar') }}
+        {{ item('Customer account report', 'Review the customer account summary.', url_for('owner_portal.reports', key='customers'), 'report') }}
     {% elif key == 'department-technology' %}
         {{ item('DealerCenter & inventory sync', 'Manage the DealerCenter integration and inventory synchronization.', url_for('owner_portal.dealership_inventory_sync'), 'department-technology') }}
     {% elif key == 'department-marketing' %}
-        {{ item('Marketplace performance', 'Use marketplace activity and registration statistics to guide promotion.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
-        {{ item('Buyer inquiry report', 'Review inquiry activity and measure buyer interest.', url_for('owner_portal.reports', key='inquiries'), 'messages', stats.leads|default(none)) }}
+        {{ item('Marketplace homepage', 'Review the customer-facing marketplace and promotional presentation.', '/', 'department-marketing') }}
         {{ item('Public car listings', 'Review the marketplace listings customers can discover.', '/dealerships/results', 'car') }}
-        {{ item('Public dealership directory', 'Review approved dealership profiles on the customer website.', '/dealers/all', 'building') }}
-    {% elif key == 'department-dealerships' %}
-        {{ item('Registered dealerships', 'Manage all registered dealership accounts, their status and business files.', url_for('owner_portal.dashboard', tab='dealers'), 'building', stats.dealers|default(none)) }}
-        {{ item('Pending registrations', 'Review dealership applications waiting for approval.', url_for('owner_portal.dashboard', tab='dealers', status='pending'), 'department-compliance', stats.pending_dealers|default(none), true) }}
-        {{ item('Dealership performance', 'Review dealership status, registrations and operating metrics.', url_for('owner_portal.dashboard', tab='overview', section='dealerships'), 'report') }}
-        {{ item('Dealership agreements', 'View existing agreement records and documents.', url_for('owner_portal.wesell_agreements_index')) }}
-        {{ item('Vehicle inventory', 'View dealership vehicle listings and inventory status.', url_for('owner_portal.dashboard', tab='sales'), 'car', stats.sales|default(none)) }}
-        {{ item('Compliance documents', 'Review dealership business verification documents.', url_for('owner_portal.wesell_dealer_documents_index'), 'document', compliance.pending_documents|default(none), true) }}
-        {{ item('Policy acceptance', 'Check dealership policy acknowledgement records.', url_for('owner_portal.dealership_policy_acceptance'), 'department-compliance') }}
-        {{ item('Account deletion requests', 'Review dealership account deletion requests.', url_for('owner_portal.wesell_owner_dealer_account_deletions'), 'document') }}
+        {{ item('Public dealership directory', 'Review dealership profiles as customers see them.', '/dealers/all', 'building') }}
     {% endif %}
     </div>
+    {% if key == 'department-dealerships' or key == 'department-marketing' %}
+        <h2 class="dept-related-title">Related departments</h2>
+        <div class="dept-operations">
+        {% if key == 'department-dealerships' %}
+            {{ item('Finance', 'Billing, invoices, payment verification and payment holds.', url_for('owner_portal.dashboard', tab='overview', section='department-finance'), 'department-finance') }}
+            {{ item('Compliance', 'Verification documents and policy acceptance.', url_for('owner_portal.dashboard', tab='overview', section='department-compliance'), 'department-compliance') }}
+            {{ item('Technology', 'DealerCenter and inventory synchronization.', url_for('owner_portal.dashboard', tab='overview', section='department-technology'), 'department-technology') }}
+            {{ item('Sales', 'Buyer inquiries and appointments.', url_for('owner_portal.dashboard', tab='overview', section='department-sales'), 'department-sales') }}
+        {% else %}
+            {{ item('Sales', 'Open the Sales department for buyer engagement reports.', url_for('owner_portal.dashboard', tab='overview', section='department-sales'), 'department-sales') }}
+        {% endif %}
+        </div>
+    {% endif %}
     {% if key == 'department-administration' %}
-        <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search"><input type="hidden" name="tab" value="dealers"><input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city"><button type="submit">Search dealerships</button></form>
         {{ mailbox('Administration email', 'admin@gowesell.com') }}
     {% elif key == 'department-dealerships' %}
         <form class="dept-search" action="{{ url_for('owner_portal.dashboard') }}" method="get" role="search"><input type="hidden" name="tab" value="dealers"><input type="search" name="q" maxlength="120" aria-label="Search dealerships by name or city" placeholder="Search dealerships by name or city"><button type="submit">Search dealerships</button></form>

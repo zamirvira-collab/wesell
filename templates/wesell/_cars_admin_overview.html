@@ -22,7 +22,7 @@
 .ca-search{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce5ec;border-radius:10px;padding:7px;margin-bottom:18px;max-width:100%}
 .ca-search input{min-width:0;flex:1;width:100%;padding:9px 11px;border:0;font:inherit;color:var(--ca-text);background:white}
 .ca-search input::placeholder{color:var(--ca-muted)}
-.ca-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ca-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .ca-metric{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:17px 16px 15px;border:1px solid var(--ca-line);border-radius:12px;background:white;box-shadow:0 2px 4px #132e4610;transition:border-color .16s}
 .ca-metric:hover{border-color:#8ba7bd}
 .ca-metric:first-child{background:#102f4c;border-color:#102f4c;color:white}
@@ -57,7 +57,7 @@
 .ca-status strong{margin-left:auto;color:var(--ca-text);font-size:15px;font-variant-numeric:tabular-nums}
 .ca-money{font-size:clamp(25px,3vw,35px);letter-spacing:-.04em;font-weight:750;line-height:1.15;margin:5px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ca-finance-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--ca-line);padding-top:12px}
-.ca-finance-foot a{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 9px;background:#f4f7fa;border-radius:7px;color:#32536d;font-size:12px}
+.ca-finance-foot .ca-finance-summary{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 9px;background:#f4f7fa;border-radius:7px;color:#32536d;font-size:12px}
 .ca-finance-foot b{font-size:clamp(14px,1.5vw,19px);overflow-wrap:anywhere;color:var(--ca-text);font-variant-numeric:tabular-nums}
 .ca-finance-foot .ca-overdue b{color:#a34724}
 .ca-recent{padding:0;overflow:hidden}
@@ -75,15 +75,15 @@
 .ca-tools a:last-child{border:0;padding-bottom:0}
 .ca-tools a:hover{color:#126297;text-decoration:underline}
 .cars-admin-home :is(a,button,input):focus-visible{outline:2px solid #2875ad;outline-offset:3px}
-@media(max-width:1190px){.ca-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.ca-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:950px){.ca-columns{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.ca-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ca-metric{padding:12px}.ca-top{margin-bottom:15px}.ca-status-list{grid-template-columns:1fr}.ca-panel{padding:15px}.ca-recent{padding:0}.ca-recent td,.ca-recent th{padding:10px}.ca-search .ca-btn{padding:9px}.ca-recent table{min-width:400px}}
 </style>
 <section class="cars-admin-home" aria-labelledby="ws-workspace-title">
     <div class="ca-top">
-        <div><h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else "Dealership overview" }}</h1><p>Manage dealership applications, inventory and billing.</p></div>
+        <div><h1 id="ws-workspace-title">{{ workspace_names[workspace] if workspace else "Dealership overview" }}</h1><p>Manage dealership applications, accounts and inventory.</p></div>
         <div class="ca-actions">
-            <a class="ca-btn" href="{{ url_for('owner_portal.reports') }}">View reports</a>
+            <a class="ca-btn" href="{{ url_for('owner_portal.reports', key='dealerships') }}">Dealership report</a>
             <a class="ca-btn primary" href="{{ url_for('owner_portal.dashboard', tab='dealers', status='pending') }}">Review applications{% if stats.pending_dealers|default(0) %} ({{ stats.pending_dealers }}){% endif %} →</a>
         </div>
     </div>
@@ -93,21 +93,21 @@
         <button class="ca-btn primary" type="submit">Search dealerships</button>
     </form>
     <div class="ca-metrics">
-        {% for key,label,target,action in [('dealers','Total dealerships','dealers','View dealerships'),('pending_dealers','Pending dealership approvals','dealers','Review applications'),('sales','Sales vehicles','sales','View inventory'),('leads','Total inquiries','leads','View inquiries'),('appointments','Confirmed appointments','leads','View inquiry records')] %}
+        {% for key,label,target,action in [('dealers','Total dealerships','dealers','View dealerships'),('pending_dealers','Pending dealership approvals','dealers','Review applications'),('sales','Vehicles in inventory','sales','View inventory')] %}
         <a class="ca-metric{% if key=='pending_dealers' and stats[key]|default(0) %} attention{% endif %}" href="{{ url_for('owner_portal.dashboard', tab=target, status='pending') if key=='pending_dealers' else url_for('owner_portal.dashboard',tab=target) }}">
             <span class="ca-metric-label">{{ label }}</span><strong class="ca-value">{{ '{:,}'.format(stats[key]|default(0)) }}</strong><span class="ca-metric-action">{{ action }} →</span>
         </a>
         {% endfor %}
-        <a class="ca-metric" href="{{ url_for('owner_portal.employee_management') }}">
-            <span class="ca-metric-label">Employees on roster</span><strong class="ca-value">{{ '{:,}'.format(team.current_count|default(0)) }}</strong><span class="ca-metric-action">Manage employees →</span>
+        <a class="ca-metric" href="{{ url_for('owner_portal.dashboard',tab='dealers') }}">
+            <span class="ca-metric-label">Approved dealerships</span><strong class="ca-value">{{ '{:,}'.format(counts.approved|default(0)) }}</strong><span class="ca-metric-action">View dealerships →</span>
         </a>
     </div>
     <section class="ca-panel ca-attention" aria-labelledby="ca-attention-heading">
         <div class="ca-panel-head"><h2 id="ca-attention-heading">Action center</h2></div>
         <div class="ca-attention-grid">
             <a href="{{ url_for('owner_portal.dashboard',tab='dealers',status='pending') }}" data-attention="{{ 'yes' if stats.pending_dealers|default(0) else 'no' }}"><strong>{{ '{:,}'.format(stats.pending_dealers|default(0)) }}</strong><span>Applications awaiting approval →</span></a>
-            <a href="{{ url_for('owner_portal.reports',key='invoices',status='overdue') }}" data-attention="{{ 'yes' if finance.overdue_count|default(0) else 'no' }}"><strong>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</strong><span>Overdue invoices →</span></a>
-            <a href="{{ url_for('owner_portal.wesell_dealer_documents_index') }}" data-attention="{{ 'yes' if compliance.pending_documents|default(0) else 'no' }}"><strong>{{ '{:,}'.format(compliance.pending_documents|default(0)) }}</strong><span>Documents awaiting review →</span></a>
+            <a href="{{ url_for('owner_portal.dashboard',tab='overview',section='department-finance') }}" data-attention="{{ 'yes' if finance.overdue_count|default(0) else 'no' }}"><strong>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</strong><span>Overdue invoices →</span></a>
+            <a href="{{ url_for('owner_portal.dashboard',tab='overview',section='department-compliance') }}" data-attention="{{ 'yes' if compliance.pending_documents|default(0) else 'no' }}"><strong>{{ '{:,}'.format(compliance.pending_documents|default(0)) }}</strong><span>Documents awaiting review →</span></a>
         </div>
     </section>
     <div class="ca-columns">
@@ -119,13 +119,13 @@
             <div class="ca-status-list">{% for label,key in states %}<div class="ca-status ca-{{ key }}"><span class="ca-dot"></span>{{ label }}<strong>{{ '{:,}'.format(counts[key]|default(0)) }}</strong></div>{% endfor %}</div>
         </section>
         <section class="ca-panel" aria-labelledby="ca-finance-heading">
-            <div class="ca-panel-head"><h2 id="ca-finance-heading">Dealership billing</h2><a class="ca-link" href="{{ url_for('owner_portal.wesell_owner_dealer_billing') }}">Manage billing →</a></div>
+            <div class="ca-panel-head"><h2 id="ca-finance-heading">Dealership billing</h2><a class="ca-link" href="{{ url_for('owner_portal.dashboard',tab='overview',section='department-finance') }}">Finance Department →</a></div>
             <p>Outstanding invoice balance</p>
             <div class="ca-money">{{ billing_money(finance.outstanding|default(0)) if billing_money is defined else '$0.00' }}</div>
             <div class="ca-finance-foot">
-                <a href="{{ url_for('owner_portal.reports',key='invoices',status='open') }}">Open invoices<b>{{ '{:,}'.format(finance.open_count|default(0)) }}</b></a>
-                <a class="ca-overdue" href="{{ url_for('owner_portal.reports',key='invoices',status='overdue') }}">Overdue invoices<b>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</b></a>
-                <a href="{{ url_for('owner_portal.reports',key='invoices',status='paid') }}">Marked paid (all time)<b>{{ billing_money(finance.marked_paid|default(0)) if billing_money is defined else '$0.00' }}</b></a>
+                <div class="ca-finance-summary">Open invoices<b>{{ '{:,}'.format(finance.open_count|default(0)) }}</b></div>
+                <div class="ca-finance-summary ca-overdue">Overdue invoices<b>{{ '{:,}'.format(finance.overdue_count|default(0)) }}</b></div>
+                <div class="ca-finance-summary">Marked paid (all time)<b>{{ billing_money(finance.marked_paid|default(0)) if billing_money is defined else '$0.00' }}</b></div>
             </div>
         </section>
     </div>
@@ -143,10 +143,9 @@
             <div class="ca-panel-head"><h2 id="ca-tools-heading">Management tools</h2></div>
             <div class="ca-tools">
                 <a href="{{ url_for('owner_portal.wesell_agreements_index') }}">Dealership agreements <span aria-hidden="true">→</span></a>
-                <a href="{{ url_for('owner_portal.dealership_inventory_sync') }}">Inventory sync <span aria-hidden="true">→</span></a>
-                <a href="{{ url_for('owner_portal.dealership_policy_acceptance') }}">Policy acceptance <span aria-hidden="true">→</span></a>
-                <a href="{{ url_for('owner_portal.dashboard',tab='customers') }}">Registered buyers <span>{{ '{:,}'.format(stats.customers|default(0)) }} →</span></a>
-                <a href="{{ url_for('owner_portal.website_messages') }}">Website messages <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.dashboard',tab='sales') }}">Vehicle inventory <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.wesell_owner_dealer_account_deletions') }}">Account deletion requests <span aria-hidden="true">→</span></a>
+                <a href="{{ url_for('owner_portal.dashboard',tab='overview',section='department-dealerships') }}">All dealership tools <span aria-hidden="true">→</span></a>
             </div>
         </section>
     </div>

@@ -24,7 +24,7 @@ REPORTS = {
         SELECT dealership_name, title, term_months, status, sent_at
         FROM wesell_dealer_agreements ORDER BY sent_at DESC, id
     """),
-    "sales": ("Sales inventory", ("ID", "Year", "Make", "Model", "Dealership", "Price", "Visibility"), """
+    "sales": ("Vehicle inventory", ("ID", "Year", "Make", "Model", "Dealership", "Price", "Visibility"), """
         SELECT v.id, v.year, v.make, v.model, d.name, v.price,
             CASE WHEN v.active=1 AND d.approved=1 AND d.payment_hold_invoice_id IS NULL THEN 'Active' ELSE 'Hidden' END AS visibility
         FROM vehicles v JOIN dealers d ON d.id=v.dealer_id ORDER BY v.id DESC
@@ -69,9 +69,11 @@ REPORTS = {
     """),
 }
 GROUPS = (
-    ("Dealerships", ("dealerships", "agreements", "sales", "inquiries", "invoices")),
+    ("Dealerships", ("dealerships", "agreements", "sales")),
+    ("Sales", ("inquiries",)),
+    ("Finance", ("invoices",)),
+    ("Customer Support", ("customers",)),
     ("Rental Companies", ("rentals", "fleet", "compliance", "commissions", "payments")),
-    ("Customers", ("customers",)),
 )
 STATUSES = {"open": "Open, including overdue", "overdue": "Overdue", "paid": "Paid", "void": "Void"}
 MONEY_COLUMNS = {
